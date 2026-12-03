@@ -7,13 +7,50 @@
   "use strict";
 
   const EXAM_QUESTION_COUNT = 50;
+  const DRILL_QUESTION_COUNT = 20;
   const MARKS_PER_QUESTION = 2;
   const LEADERBOARD_KEY = "idb_mastery_arena_leaderboard_v1";
+  const ANALYTICS_KEY = "idb_mastery_arena_analytics_v1";
   const LAST_PLAYER_KEY = "idb_mastery_arena_last_player_v1";
   const OPTION_KEYS = ["A", "B", "C", "D"];
 
+  const MODULE_META = {
+    1: {
+      id: 1,
+      shortTitle: "Module 1: Architecture & Relational Model",
+      focusTopics: "3-Level Abstraction, Data Dictionary metadata boundary, Physical vs. Logical Independence, Key hierarchy & Referential Integrity"
+    },
+    2: {
+      id: 2,
+      shortTitle: "Module 2: Relational Algebra & SQL Semantics",
+      focusTopics: "RA Division/Join, 8-step SQL Pipeline, GROUP BY Iron Rule, WHERE vs. HAVING, and 3-Valued NULL Logic"
+    },
+    3: {
+      id: 3,
+      shortTitle: "Module 3: Indexing — B+ Trees & Hashing",
+      focusTopics: "Secondary Index Density rule, Order-V B+ Tree split/borrow/merge, Extendable Hashing i_B = i doubling & duplicate-key overflow"
+    },
+    4: {
+      id: 4,
+      shortTitle: "Module 4: Transactions, Serializability, 2PL & Deadlocks",
+      focusTopics: "Precedence Graphs (CSR), Blind Writes (VSR − CSR), ACA/Strict Hierarchy, Strict 2PL, Wait-Die/Wound-Wait original TS retention"
+    },
+    5: {
+      id: 5,
+      shortTitle: "Module 5: Deadlock-Free Protocols, Recovery & ER",
+      focusTopics: "Basic TO vs. Thomas Write Rule, WAL Commit Rule, ARIES Forward Redo (repeat history) + Backward Undo (CLRs), ER schema mapping"
+    },
+    6: {
+      id: 6,
+      shortTitle: "Module 6: Distributed DBs & Two-Phase Commit",
+      focusTopics: "Horizontal/Vertical Fragmentation PK invariance, Transparency layers, 2PC <ready T, L> in-doubt autonomy & Blocking Problem"
+    }
+  };
+
   const state = {
     playerName: "",
+    isPracticeDrill: false,
+    drillTargetModules: [],
     examQuestions: [],
     currentIndex: 0,
     selectedOptions: new Set(),
@@ -22,7 +59,9 @@
     correctCount: 0,
     wrongCount: 0,
     skippedCount: 0,
-    history: [], // { question, selected: string[], status: 'correct'|'wrong'|'skipped', marks: number }
+    history: [], // { question, selected, status, marks, timeSpentSec, falsePositives, falseNegatives, nearMiss }
+    questionStartMs: 0,
+    diagScope: "session",
     elapsedSeconds: 0,
     timerId: null,
     latestRunId: null,
@@ -44,10 +83,15 @@
     startExamForm: document.getElementById("start-exam-form"),
     playerNameInput: document.getElementById("player-name-input"),
     playerNameError: document.getElementById("player-name-error"),
+    landingWeaknessRadar: document.getElementById("landing-weakness-radar"),
     modulesGrid: document.getElementById("modules-grid"),
+    trapsCheatCard: document.getElementById("traps-cheat-card"),
+    toggleTrapsBtn: document.getElementById("toggle-traps-btn"),
+    trapsDrawer: document.getElementById("traps-drawer"),
 
     // Arena HUD & Question Card
     hudPlayerName: document.getElementById("hud-player-name"),
+    hudModePill: document.getElementById("hud-mode-pill"),
     hudQuestionCounter: document.getElementById("hud-question-counter"),
     hudProgressPct: document.getElementById("hud-progress-pct"),
     hudProgressBarWrap: document.getElementById("hud-progress-bar-wrap"),
@@ -82,9 +126,11 @@
     resCorrectCount: document.getElementById("res-correct-count"),
     resWrongCount: document.getElementById("res-wrong-count"),
     resSkippedCount: document.getElementById("res-skipped-count"),
+    weakModuleReport: document.getElementById("weak-module-report"),
     resultsModuleBars: document.getElementById("results-module-bars"),
     resultsReviewList: document.getElementById("results-review-list"),
     playAgainBtn: document.getElementById("play-again-btn"),
+    drillWeakBtn: document.getElementById("drill-weak-btn"),
     resultsLeaderboardBtn: document.getElementById("results-leaderboard-btn"),
     resultsHomeBtn: document.getElementById("results-home-btn"),
 
@@ -187,25 +233,66 @@
     state.confirmCallback = null;
   }
 
-  // ==================== REVISION HUB DRAWERS ====================
-  function initRevisionDrawers() {
-    if (!dom.modulesGrid) return;
-    dom.modulesGrid.addEventListener("click", (e) => {
-      const btn = e.target.closest(".btn-more-info");
-      if (!btn) return;
-      const card = btn.closest(".module-card");
-      const drawerId = btn.getAttribute("aria-controls");
-      const drawer = drawerId ? document.getElementById(drawerId) : null;
-      if (!card || !drawer) return;
+  // ==================== REVISION HUB DRAWERS & TRAPS ====================
+  function setModuleDrawerState(moduleId, open) {
+    const card = document.querySelector(`.module-card[data-module="${moduleId}"]`);
+    const drawer = document.getElementById(`drawer-mod-${moduleId}`);
+    const btn = card ? card.querySelector(".btn-more-info") : null;
+    if (!card || !drawer || !btn) return;
 
-      const isOpen = card.classList.toggle("is-open");
-      btn.setAttribute("aria-expanded", String(isOpen));
-      drawer.setAttribute("aria-hidden", String(!isOpen));
-      const labelSpan = btn.querySelector("span");
-      if (labelSpan) {
-        labelSpan.textContent = isOpen ? "Less Info" : "More Info";
-      }
-    });
+    card.classList.toggle("is-open", open);
+    btn.setAttribute("aria-expanded", String(open));
+    drawer.setAttribute("aria-hidden", String(!open));
+    const labelSpan = btn.querySelector("span");
+    if (labelSpan) {
+      labelSpan.textContent = open ? "Less Info" : "More Info";
+    }
+  }
+
+  function openModuleNotes(moduleId) {
+    switchView("landing");
+    setModuleDrawerState(moduleId, true);
+    const card = document.querySelector(`.module-card[data-module="${moduleId}"]`);
+    if (card) {
+      window.setTimeout(() => {
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 60);
+    }
+  }
+
+  function initRevisionDrawers() {
+    if (dom.modulesGrid) {
+      dom.modulesGrid.addEventListener("click", (e) => {
+        const drillBtn = e.target.closest(".btn-module-drill");
+        if (drillBtn) {
+          const modId = Number(drillBtn.dataset.drillModule);
+          if (modId >= 1 && modId <= 6) {
+            const candidateName = (dom.playerNameInput && dom.playerNameInput.value.trim()) || state.playerName || "Practice Candidate";
+            startPracticeDrill([modId], candidateName);
+          }
+          return;
+        }
+
+        const btn = e.target.closest(".btn-more-info");
+        if (!btn) return;
+        const card = btn.closest(".module-card");
+        if (!card) return;
+        const isCurrentlyOpen = card.classList.contains("is-open");
+        setModuleDrawerState(card.dataset.module, !isCurrentlyOpen);
+      });
+    }
+
+    if (dom.toggleTrapsBtn && dom.trapsCheatCard && dom.trapsDrawer) {
+      dom.toggleTrapsBtn.addEventListener("click", () => {
+        const isOpen = dom.trapsCheatCard.classList.toggle("is-open");
+        dom.toggleTrapsBtn.setAttribute("aria-expanded", String(isOpen));
+        dom.trapsDrawer.setAttribute("aria-hidden", String(!isOpen));
+        const label = dom.toggleTrapsBtn.querySelector("span");
+        if (label) {
+          label.textContent = isOpen ? "Collapse Top 10 Traps" : "Expand Top 10 Traps";
+        }
+      });
+    }
   }
 
   // ==================== TIMER ====================
@@ -226,17 +313,18 @@
     }
   }
 
-  // ==================== EXAM FLOW ====================
-  function startExam(playerName) {
-    const bank = getQuestionBank();
-    if (bank.length === 0) {
-      dom.playerNameError.textContent = "Question bank (ques_data.js) is empty. Please load questions first.";
-      return;
-    }
+  // ==================== EXAM & PRACTICE DRILL FLOW ====================
+  function extractModuleId(moduleString) {
+    const match = String(moduleString || "").match(/Module\s*(\d+)/i);
+    const id = match ? Number(match[1]) : 1;
+    return id >= 1 && id <= 6 ? id : 1;
+  }
 
-    const sampleSize = Math.min(EXAM_QUESTION_COUNT, bank.length);
+  function resetExamRunState(playerName, questions, isDrill, targetModules) {
     state.playerName = playerName;
-    state.examQuestions = fisherYatesSample(bank, sampleSize);
+    state.isPracticeDrill = Boolean(isDrill);
+    state.drillTargetModules = Array.isArray(targetModules) ? targetModules.slice() : [];
+    state.examQuestions = questions;
     state.currentIndex = 0;
     state.selectedOptions.clear();
     state.isSubmitted = false;
@@ -246,17 +334,72 @@
     state.skippedCount = 0;
     state.history = [];
     state.latestRunId = null;
+    state.diagScope = "session";
 
-    try {
-      localStorage.setItem(LAST_PLAYER_KEY, playerName);
-    } catch (_) {
-      // Ignore storage quota errors
+    if (dom.hudModePill) {
+      dom.hudModePill.textContent = isDrill ? "Practice Drill • Unranked" : "Official 50-MSQ Exam";
+      dom.hudModePill.classList.toggle("is-drill", Boolean(isDrill));
     }
 
     dom.hudPlayerName.textContent = playerName;
     switchView("arena");
     startTimer();
     renderCurrentQuestion();
+  }
+
+  function startExam(playerName) {
+    const bank = getQuestionBank();
+    if (bank.length === 0) {
+      dom.playerNameError.textContent = "Question bank (ques_data.js) is empty. Please load questions first.";
+      return;
+    }
+
+    const sampleSize = Math.min(EXAM_QUESTION_COUNT, bank.length);
+    try {
+      localStorage.setItem(LAST_PLAYER_KEY, playerName);
+    } catch (_) {
+      // Ignore storage quota errors
+    }
+
+    resetExamRunState(playerName, fisherYatesSample(bank, sampleSize), false, []);
+  }
+
+  function startPracticeDrill(targetModuleIds, playerNameOverride) {
+    const bank = getQuestionBank();
+    if (bank.length === 0) return;
+
+    const candidateName =
+      (playerNameOverride && String(playerNameOverride).trim()) ||
+      state.playerName ||
+      (dom.playerNameInput && dom.playerNameInput.value.trim()) ||
+      "Practice Candidate";
+
+    const targetSet = new Set(
+      (Array.isArray(targetModuleIds) ? targetModuleIds : [])
+        .map((n) => Number(n))
+        .filter((n) => n >= 1 && n <= 6)
+    );
+
+    let sampled = [];
+    if (targetSet.size === 1) {
+      const onlyId = Array.from(targetSet)[0];
+      const pool = bank.filter((q) => extractModuleId(q.module) === onlyId);
+      sampled = fisherYatesSample(pool, Math.min(DRILL_QUESTION_COUNT, pool.length));
+    } else if (targetSet.size > 1) {
+      const weakPool = bank.filter((q) => targetSet.has(extractModuleId(q.module)));
+      const reviewPool = bank.filter((q) => !targetSet.has(extractModuleId(q.module)));
+      const weakQuota = Math.min(weakPool.length, Math.round(DRILL_QUESTION_COUNT * 0.75));
+      const reviewQuota = Math.min(reviewPool.length, DRILL_QUESTION_COUNT - weakQuota);
+      sampled = fisherYatesSample(
+        fisherYatesSample(weakPool, weakQuota).concat(fisherYatesSample(reviewPool, reviewQuota)),
+        DRILL_QUESTION_COUNT
+      );
+    } else {
+      sampled = fisherYatesSample(bank, Math.min(DRILL_QUESTION_COUNT, bank.length));
+    }
+
+    if (sampled.length === 0) return;
+    resetExamRunState(candidateName, sampled, true, Array.from(targetSet));
   }
 
   function updateHud() {
@@ -283,6 +426,7 @@
 
     state.selectedOptions.clear();
     state.isSubmitted = false;
+    state.questionStartMs = Date.now();
 
     updateHud();
 
@@ -368,14 +512,22 @@
 
     let status = "wrong";
     let earnedMarks = 0;
+    let falsePositives = 0;
+    let falseNegatives = 0;
 
     if (isSkipped) {
       status = "skipped";
       state.skippedCount += 1;
+      falseNegatives = correctSet.size;
     } else {
-      const isExactMatch =
-        selectedArr.length === correctSet.size &&
-        selectedArr.every((opt) => correctSet.has(opt));
+      selectedArr.forEach((opt) => {
+        if (!correctSet.has(opt)) falsePositives += 1;
+      });
+      correctSet.forEach((opt) => {
+        if (!state.selectedOptions.has(opt)) falseNegatives += 1;
+      });
+
+      const isExactMatch = falsePositives === 0 && falseNegatives === 0;
       if (isExactMatch) {
         status = "correct";
         earnedMarks = MARKS_PER_QUESTION;
@@ -387,11 +539,20 @@
       }
     }
 
+    const timeSpentSec = state.questionStartMs > 0
+      ? Math.max(1, Math.round((Date.now() - state.questionStartMs) / 1000))
+      : 1;
+    const nearMiss = status === "wrong" && (falsePositives + falseNegatives === 1);
+
     state.history.push({
       question: q,
       selected: isSkipped ? [] : selectedArr,
       status,
-      marks: earnedMarks
+      marks: earnedMarks,
+      timeSpentSec,
+      falsePositives,
+      falseNegatives,
+      nearMiss
     });
 
     updateHud();
@@ -485,6 +646,374 @@
     }
   }
 
+  // ==================== WEAK-MODULE ANALYSIS ENGINE ====================
+  function createEmptyAggregates() {
+    const out = {};
+    for (let id = 1; id <= 6; id += 1) {
+      out[id] = {
+        moduleId: id,
+        moduleTitle: MODULE_META[id].shortTitle,
+        total: 0,
+        correct: 0,
+        wrong: 0,
+        skipped: 0,
+        totalTimeSec: 0,
+        fpTotal: 0,
+        fnTotal: 0,
+        fpQuestions: 0,
+        fnQuestions: 0,
+        nearMissCount: 0
+      };
+    }
+    return out;
+  }
+
+  function buildModuleAggregates(historyEntries) {
+    const agg = createEmptyAggregates();
+    (Array.isArray(historyEntries) ? historyEntries : []).forEach((entry) => {
+      if (!entry || !entry.question) return;
+      const modId = extractModuleId(entry.question.module);
+      const bucket = agg[modId];
+      if (!bucket) return;
+
+      bucket.total += 1;
+      bucket.totalTimeSec += Number(entry.timeSpentSec) || 0;
+      if (entry.status === "correct") bucket.correct += 1;
+      else if (entry.status === "skipped") bucket.skipped += 1;
+      else bucket.wrong += 1;
+
+      const fp = Number(entry.falsePositives) || 0;
+      const fn = Number(entry.falseNegatives) || 0;
+      bucket.fpTotal += fp;
+      bucket.fnTotal += fn;
+      if (entry.status === "wrong" && fp > 0) bucket.fpQuestions += 1;
+      if (entry.status === "wrong" && fn > 0) bucket.fnQuestions += 1;
+      if (entry.nearMiss) bucket.nearMissCount += 1;
+    });
+    return agg;
+  }
+
+  function loadCumulativeAnalytics() {
+    try {
+      const raw = localStorage.getItem(ANALYTICS_KEY);
+      if (!raw) return { sessionsCount: 0, modules: createEmptyAggregates() };
+      const parsed = JSON.parse(raw);
+      const base = createEmptyAggregates();
+      if (parsed && parsed.modules) {
+        for (let id = 1; id <= 6; id += 1) {
+          if (parsed.modules[id]) {
+            base[id] = { ...base[id], ...parsed.modules[id], moduleId: id, moduleTitle: MODULE_META[id].shortTitle };
+          }
+        }
+      }
+      return { sessionsCount: Number(parsed && parsed.sessionsCount) || 0, modules: base };
+    } catch (_) {
+      return { sessionsCount: 0, modules: createEmptyAggregates() };
+    }
+  }
+
+  function saveSessionToCumulativeAnalytics(historyEntries) {
+    const current = loadCumulativeAnalytics();
+    const sessionAgg = buildModuleAggregates(historyEntries);
+    for (let id = 1; id <= 6; id += 1) {
+      const dst = current.modules[id];
+      const src = sessionAgg[id];
+      dst.total += src.total;
+      dst.correct += src.correct;
+      dst.wrong += src.wrong;
+      dst.skipped += src.skipped;
+      dst.totalTimeSec += src.totalTimeSec;
+      dst.fpTotal += src.fpTotal;
+      dst.fnTotal += src.fnTotal;
+      dst.fpQuestions += src.fpQuestions;
+      dst.fnQuestions += src.fnQuestions;
+      dst.nearMissCount += src.nearMissCount;
+    }
+    current.sessionsCount += 1;
+    try {
+      localStorage.setItem(ANALYTICS_KEY, JSON.stringify(current));
+    } catch (_) {
+      // Ignore storage quota errors
+    }
+    return current;
+  }
+
+  function resetCumulativeAnalytics() {
+    try {
+      localStorage.removeItem(ANALYTICS_KEY);
+    } catch (_) {
+      // Ignore
+    }
+  }
+
+  function analyzeModules(aggByModule) {
+    let totalAttempted = 0;
+    let totalCorrectAll = 0;
+    let totalTimeAll = 0;
+
+    for (let id = 1; id <= 6; id += 1) {
+      const b = aggByModule[id];
+      if (!b || b.total <= 0) continue;
+      totalAttempted += b.total;
+      totalCorrectAll += b.correct;
+      totalTimeAll += b.totalTimeSec;
+    }
+
+    const globalAvgTimeSec = totalAttempted > 0 ? totalTimeAll / totalAttempted : 0;
+    const globalAccuracy = totalAttempted > 0 ? Math.round((totalCorrectAll / totalAttempted) * 100) : 0;
+
+    const evaluated = [];
+    const untested = [];
+
+    for (let id = 1; id <= 6; id += 1) {
+      const b = aggByModule[id];
+      if (!b || b.total <= 0) {
+        untested.push({ moduleId: id, moduleTitle: MODULE_META[id].shortTitle });
+        continue;
+      }
+
+      const accuracy = Math.round((b.correct / b.total) * 100);
+      const errorRate = ((b.wrong + b.skipped) / b.total) * 100;
+      const skipRate = Math.round((b.skipped / b.total) * 100);
+      const avgTimeSec = Math.round(b.totalTimeSec / b.total);
+      const timeRatio = globalAvgTimeSec > 0 ? avgTimeSec / globalAvgTimeSec : 1;
+      const timePenalty = avgTimeSec > 20 && timeRatio > 1.25
+        ? Math.min(15, Math.round((timeRatio - 1) * 20))
+        : 0;
+
+      const weaknessScore = Math.min(100, Math.round(0.70 * errorRate + 0.15 * skipRate + timePenalty));
+      const confidence = b.total >= 5 ? "High Sample" : b.total >= 3 ? "Moderate Sample" : "Early Signal";
+
+      let tierKey = "strong";
+      let tierLabel = "Strong Mastery";
+      if (accuracy < 50 || weaknessScore >= 55) {
+        tierKey = "critical";
+        tierLabel = "Critical Weakness";
+      } else if (accuracy < 75 || weaknessScore >= 30) {
+        tierKey = "practice";
+        tierLabel = "Needs Practice";
+      }
+
+      let rootCauseTag = "Consistent Mastery";
+      let diagnosis = `Scored ${b.correct}/${b.total} (${accuracy}%) with crisp distractor rejection (${avgTimeSec}s avg/question).`;
+
+      if (tierKey !== "strong") {
+        if (skipRate >= 35) {
+          rootCauseTag = "High Skip Rate";
+          diagnosis = `Skipped ${b.skipped}/${b.total} questions (${skipRate}%) due to unfamiliar definitions or edge-case hesitation.`;
+        } else if (b.wrong > 0 && b.fpTotal > b.fnTotal) {
+          rootCauseTag = "MSQ Trap Susceptibility";
+          diagnosis = `Selected ${b.fpTotal} plausible false distractor${b.fpTotal > 1 ? "s" : ""} across ${b.fpQuestions} missed question${b.fpQuestions > 1 ? "s" : ""}. Double-check negative boundary proofs.`;
+        } else if (b.wrong > 0 && b.fnTotal > b.fpTotal) {
+          rootCauseTag = "Incomplete Option Recall";
+          diagnosis = `Missed ${b.fnTotal} valid statement${b.fnTotal > 1 ? "s" : ""} under All-or-Nothing grading (${b.nearMissCount} single-option near miss${b.nearMissCount === 1 ? "" : "es"}).`;
+        } else if (b.nearMissCount >= Math.max(1, Math.ceil(b.wrong / 2)) && b.wrong > 0) {
+          rootCauseTag = "All-or-Nothing Near Misses";
+          diagnosis = `${b.nearMissCount} wrong answer${b.nearMissCount > 1 ? "s" : ""} missed full marks by just 1 option (${avgTimeSec}s avg/q).`;
+        } else if (timePenalty >= 6) {
+          rootCauseTag = "Concept Speed Bottleneck";
+          diagnosis = `Low precision (${accuracy}%) combined with slow pace (${avgTimeSec}s vs ${Math.round(globalAvgTimeSec)}s overall avg).`;
+        } else {
+          rootCauseTag = "Mixed Concept Gaps";
+          diagnosis = `Accuracy ${accuracy}% (${b.wrong} incorrect, ${b.skipped} skipped); revisit lecture invariants before retaking.`;
+        }
+      } else if (timePenalty >= 8) {
+        rootCauseTag = "Accuracy Strong • Pace Slow";
+        diagnosis = `High accuracy (${accuracy}%) but took ${avgTimeSec}s/question — practice timed drills to build speed.`;
+      }
+
+      evaluated.push({
+        moduleId: id,
+        moduleTitle: MODULE_META[id].shortTitle,
+        focusTopics: MODULE_META[id].focusTopics,
+        total: b.total,
+        correct: b.correct,
+        wrong: b.wrong,
+        skipped: b.skipped,
+        accuracy,
+        skipRate,
+        avgTimeSec,
+        fpTotal: b.fpTotal,
+        fnTotal: b.fnTotal,
+        nearMissCount: b.nearMissCount,
+        weaknessScore,
+        confidence,
+        tierKey,
+        tierLabel,
+        rootCauseTag,
+        diagnosis
+      });
+    }
+
+    evaluated.sort((a, b) => {
+      if (b.weaknessScore !== a.weaknessScore) return b.weaknessScore - a.weaknessScore;
+      if (a.accuracy !== b.accuracy) return a.accuracy - b.accuracy;
+      return b.total - a.total;
+    });
+
+    const weakIds = evaluated.filter((m) => m.tierKey !== "strong").map((m) => m.moduleId);
+    const primaryWeak = evaluated.length > 0 && evaluated[0].tierKey !== "strong" ? evaluated[0] : null;
+
+    return {
+      totalAttempted,
+      globalAccuracy,
+      globalAvgTimeSec: Math.round(globalAvgTimeSec),
+      evaluated,
+      untested,
+      weakIds,
+      primaryWeak
+    };
+  }
+
+  function renderLandingWeaknessRadar() {
+    if (!dom.landingWeaknessRadar) return;
+    const cumulative = loadCumulativeAnalytics();
+    const report = analyzeModules(cumulative.modules);
+
+    if (report.totalAttempted === 0) {
+      dom.landingWeaknessRadar.hidden = true;
+      dom.landingWeaknessRadar.innerHTML = "";
+      return;
+    }
+
+    const focusModules = report.evaluated.slice(0, 3);
+    const primaryTarget = report.primaryWeak || report.evaluated[0];
+    const targetIds = report.weakIds.length > 0 ? report.weakIds : [report.evaluated[0].moduleId];
+
+    const pillsHtml = focusModules
+      .map(
+        (m) => `
+          <div class="diag-mod-card tier-${m.tierKey}">
+            <div class="diag-mod-top">
+              <span class="diag-mod-title">${escapeHtml(m.moduleTitle)}</span>
+              <span class="diag-tier-badge">${escapeHtml(m.tierLabel)}</span>
+            </div>
+            <div class="diag-metrics-row">
+              <span class="diag-metric-chip mono">Weakness: ${m.weaknessScore}/100</span>
+              <span class="diag-metric-chip mono">${m.correct}/${m.total} (${m.accuracy}%)</span>
+              <span class="diag-metric-chip">${escapeHtml(m.rootCauseTag)}</span>
+            </div>
+            <p class="diag-cause-text">${escapeHtml(m.diagnosis)}</p>
+            <div class="diag-card-actions">
+              <button type="button" class="btn-link-subtle" data-open-notes="${m.moduleId}">Review Module ${m.moduleId} Notes →</button>
+              <button type="button" class="btn-module-drill" data-radar-drill="${m.moduleId}">Practice Module ${m.moduleId}</button>
+            </div>
+          </div>
+        `
+      )
+      .join("");
+
+    dom.landingWeaknessRadar.hidden = false;
+    dom.landingWeaknessRadar.innerHTML = `
+      <div class="diag-header">
+        <div>
+          <span class="section-kicker">Personal Diagnostic Profile • ${cumulative.sessionsCount} Completed Run${cumulative.sessionsCount === 1 ? "" : "s"}</span>
+          <h3>${primaryTarget ? `Priority Focus: ${escapeHtml(primaryTarget.moduleTitle)}` : "Cumulative Mastery Radar — All Modules Strong"}</h3>
+          <p class="muted-text">Overall historical precision: <strong class="mono">${report.globalAccuracy}%</strong> across <strong class="mono">${report.totalAttempted}</strong> answered MSQs (avg <strong class="mono">${report.globalAvgTimeSec}s/q</strong>).</p>
+        </div>
+        <div class="diag-controls">
+          <button type="button" class="btn btn-amber-outline btn-sm" id="landing-drill-weak-btn" data-target-mods="${targetIds.join(",")}">
+            ${report.weakIds.length > 0 ? `Drill ${report.weakIds.length} Weak Module${report.weakIds.length > 1 ? "s" : ""}` : "Timed Mixed Drill"} (20 MSQs)
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="landing-reset-analytics-btn">Reset Profile</button>
+        </div>
+      </div>
+      <div class="weakness-cards-grid">${pillsHtml}</div>
+    `;
+  }
+
+  function renderWeakModuleReport() {
+    if (!dom.weakModuleReport) return;
+
+    const cumulative = loadCumulativeAnalytics();
+    const useCumulative = state.diagScope === "cumulative" && cumulative.sessionsCount > 0;
+    const agg = useCumulative ? cumulative.modules : buildModuleAggregates(state.history);
+    const report = analyzeModules(agg);
+
+    if (dom.drillWeakBtn) {
+      if (report.weakIds.length > 0) {
+        dom.drillWeakBtn.hidden = false;
+        dom.drillWeakBtn.textContent = `Drill ${report.weakIds.length} Weak Module${report.weakIds.length > 1 ? "s" : ""} (Unranked)`;
+        dom.drillWeakBtn.dataset.targetMods = report.weakIds.join(",");
+      } else {
+        dom.drillWeakBtn.hidden = true;
+      }
+    }
+
+    const weakest = report.evaluated[0] || null;
+    const strongest = report.evaluated.length > 0 ? report.evaluated[report.evaluated.length - 1] : null;
+    const nearMissSum = report.evaluated.reduce((acc, m) => acc + m.nearMissCount, 0);
+
+    const cardsHtml = report.evaluated
+      .map(
+        (m) => `
+          <article class="diag-mod-card tier-${m.tierKey}">
+            <div class="diag-mod-top">
+              <div>
+                <div class="diag-mod-title">${escapeHtml(m.moduleTitle)}</div>
+                <span class="muted-text" style="font-size:11.5px;">${escapeHtml(m.confidence)} • Avg ${m.avgTimeSec}s/q</span>
+              </div>
+              <span class="diag-tier-badge">${escapeHtml(m.tierLabel)}</span>
+            </div>
+            <div class="diag-metrics-row">
+              <span class="diag-metric-chip mono">Weakness Index: ${m.weaknessScore}/100</span>
+              <span class="diag-metric-chip mono">Acc: ${m.correct}/${m.total} (${m.accuracy}%)</span>
+              <span class="diag-metric-chip">${escapeHtml(m.rootCauseTag)}</span>
+            </div>
+            <p class="diag-cause-text">${escapeHtml(m.diagnosis)}</p>
+            <p class="diag-cause-text"><strong>Revise:</strong> ${escapeHtml(m.focusTopics)}</p>
+            <div class="diag-card-actions">
+              <button type="button" class="btn-link-subtle" data-open-notes="${m.moduleId}">Open Module ${m.moduleId} Notes →</button>
+              <button type="button" class="btn-module-drill" data-radar-drill="${m.moduleId}">Drill Module ${m.moduleId}</button>
+            </div>
+          </article>
+        `
+      )
+      .join("");
+
+    const untestedHtml = report.untested.length > 0
+      ? `<p class="muted-text" style="margin-top:12px;font-size:12.5px;">Not yet evaluated in this scope: ${report.untested.map((u) => escapeHtml(u.moduleTitle)).join(" • ")}</p>`
+      : "";
+
+    dom.weakModuleReport.innerHTML = `
+      <div class="diag-header">
+        <div>
+          <span class="section-kicker">Weighted Multi-Factor Diagnostic Engine</span>
+          <h3>Weak-Module Root-Cause Analysis</h3>
+          <p class="muted-text">Ranks modules by composite Weakness Index combining accuracy deficit (70%), skip hesitation (15%), and time-cost penalty (up to 15 pts), plus option-level false-positive vs. missed-option telemetry.</p>
+        </div>
+        <div class="diag-controls">
+          <div class="scope-pill-group" role="group" aria-label="Analysis Scope">
+            <button type="button" class="scope-pill ${!useCumulative ? "active" : ""}" data-diag-scope="session">This Run</button>
+            <button type="button" class="scope-pill ${useCumulative ? "active" : ""}" data-diag-scope="cumulative">Cumulative (${cumulative.sessionsCount})</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="diag-summary-strip">
+        <div class="diag-kpi">
+          <span class="diag-kpi-label">Weakest Module</span>
+          <span class="diag-kpi-val">${weakest ? escapeHtml(weakest.moduleTitle.replace(/^Module \d+:\s*/, "M" + weakest.moduleId + ": ")) : "—"}</span>
+        </div>
+        <div class="diag-kpi">
+          <span class="diag-kpi-label">Strongest Module</span>
+          <span class="diag-kpi-val">${strongest ? escapeHtml(strongest.moduleTitle.replace(/^Module \d+:\s*/, "M" + strongest.moduleId + ": ")) : "—"}</span>
+        </div>
+        <div class="diag-kpi">
+          <span class="diag-kpi-label">Avg Time / Question</span>
+          <span class="diag-kpi-val mono">${report.globalAvgTimeSec}s</span>
+        </div>
+        <div class="diag-kpi">
+          <span class="diag-kpi-label">All-or-Nothing Near Misses</span>
+          <span class="diag-kpi-val mono">${nearMissSum} Qs (1-opt off)</span>
+        </div>
+      </div>
+
+      <div class="weakness-cards-grid">${cardsHtml}</div>
+      ${untestedHtml}
+    `;
+  }
+
   // ==================== RESULTS & LEADERBOARD ====================
   function finishExam() {
     stopTimer();
@@ -493,28 +1022,32 @@
     const percentage = maxScore > 0 ? Math.round((state.score / maxScore) * 100) : 0;
     const formattedTime = formatTime(state.elapsedSeconds);
 
-    // Save to persistent D1 leaderboard (with localStorage fallback if offline/file://)
-    const runId =
-      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-        ? crypto.randomUUID()
-        : `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    saveSessionToCumulativeAnalytics(state.history);
+    renderLandingWeaknessRadar();
 
-    const runRecord = {
-      id: runId,
-      playerName: state.playerName,
-      score: state.score,
-      maxScore,
-      percentage,
-      timeSeconds: state.elapsedSeconds,
-      formattedTime,
-      date: new Date().toLocaleDateString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric"
-      })
-    };
-    state.latestRunId = runRecord.id;
-    void saveLeaderboardEntry(runRecord);
+    if (!state.isPracticeDrill) {
+      const runId =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+      const runRecord = {
+        id: runId,
+        playerName: state.playerName,
+        score: state.score,
+        maxScore,
+        percentage,
+        timeSeconds: state.elapsedSeconds,
+        formattedTime,
+        date: new Date().toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric"
+        })
+      };
+      state.latestRunId = runRecord.id;
+      void saveLeaderboardEntry(runRecord);
+    }
 
     // Populate Results Scorecard
     let tier = "Keep Practicing";
@@ -530,9 +1063,11 @@
       headline = `Good Progress, ${state.playerName}!`;
     }
 
-    dom.resultsTierBadge.textContent = tier;
+    dom.resultsTierBadge.textContent = state.isPracticeDrill ? `Unranked Practice Drill • ${tier}` : tier;
     dom.resultsHeadline.textContent = headline;
-    dom.resultsSubtext.textContent = `Evaluated across ${totalQuestions} randomly sampled MSQs under strict all-or-nothing grading (+2 / 0 marks).`;
+    dom.resultsSubtext.textContent = state.isPracticeDrill
+      ? `Targeted unranked drill across ${totalQuestions} MSQs complete. Cumulative module diagnostics have been updated without affecting the official leaderboard.`
+      : `Evaluated across ${totalQuestions} randomly sampled MSQs under strict all-or-nothing grading (+2 / 0 marks).`;
 
     dom.resTotalMarks.textContent = String(state.score);
     const denomEl = dom.resTotalMarks.nextElementSibling;
@@ -544,6 +1079,7 @@
     dom.resWrongCount.textContent = String(state.wrongCount);
     dom.resSkippedCount.textContent = String(state.skippedCount);
 
+    renderWeakModuleReport();
     renderModuleBreakdown();
     state.activeReviewFilter = "all";
     syncReviewFilterButtons();
@@ -851,8 +1387,65 @@
 
     // Results buttons
     dom.playAgainBtn.addEventListener("click", () => startExam(state.playerName));
+    if (dom.drillWeakBtn) {
+      dom.drillWeakBtn.addEventListener("click", () => {
+        const mods = (dom.drillWeakBtn.dataset.targetMods || "")
+          .split(",")
+          .filter(Boolean)
+          .map(Number);
+        startPracticeDrill(mods, state.playerName);
+      });
+    }
     dom.resultsHomeBtn.addEventListener("click", () => switchView("landing"));
     dom.resultsLeaderboardBtn.addEventListener("click", openLeaderboard);
+
+    // Weak-module report & landing radar interactive delegations
+    function handleDiagnosticClicks(e) {
+      const notesBtn = e.target.closest("[data-open-notes]");
+      if (notesBtn) {
+        openModuleNotes(notesBtn.dataset.openNotes);
+        return;
+      }
+
+      const singleDrill = e.target.closest("[data-radar-drill]");
+      if (singleDrill) {
+        startPracticeDrill([Number(singleDrill.dataset.radarDrill)]);
+        return;
+      }
+
+      const scopeBtn = e.target.closest("[data-diag-scope]");
+      if (scopeBtn) {
+        state.diagScope = scopeBtn.dataset.diagScope === "cumulative" ? "cumulative" : "session";
+        renderWeakModuleReport();
+        return;
+      }
+
+      const multiDrill = e.target.closest("#landing-drill-weak-btn");
+      if (multiDrill) {
+        const mods = (multiDrill.dataset.targetMods || "").split(",").filter(Boolean).map(Number);
+        startPracticeDrill(mods);
+        return;
+      }
+
+      const resetBtn = e.target.closest("#landing-reset-analytics-btn");
+      if (resetBtn) {
+        openConfirm(
+          "Reset Diagnostic Profile?",
+          "This clears your local per-module weakness & accuracy history. Leaderboard entries remain untouched.",
+          () => {
+            resetCumulativeAnalytics();
+            renderLandingWeaknessRadar();
+          }
+        );
+      }
+    }
+
+    if (dom.weakModuleReport) {
+      dom.weakModuleReport.addEventListener("click", handleDiagnosticClicks);
+    }
+    if (dom.landingWeaknessRadar) {
+      dom.landingWeaknessRadar.addEventListener("click", handleDiagnosticClicks);
+    }
 
     // Review filter chips
     document.querySelectorAll(".filter-chip").forEach((chip) => {
@@ -930,8 +1523,16 @@
     }
 
     initRevisionDrawers();
+    renderLandingWeaknessRadar();
     bindEvents();
     switchView("landing");
+
+    // Expose pure analytical helpers for deterministic testing / diagnostics
+    window.IDBWeaknessAnalyzer = {
+      extractModuleId,
+      buildModuleAggregates,
+      analyzeModules
+    };
   }
 
   init();

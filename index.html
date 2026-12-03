@@ -123,14 +123,17 @@
           </div>
         </div>
 
+        <!-- Cumulative Weakness Radar (Shown once player completes at least 1 exam/drill) -->
+        <section class="weakness-radar-section surface-card" id="landing-weakness-radar" hidden aria-label="Personal Weak-Module Radar"></section>
+
         <!-- 6-Module Course Quick-Revision Hub -->
         <section class="revision-section" aria-labelledby="revision-heading">
           <div class="section-header">
             <div>
-              <span class="section-kicker">Interactive Syllabus Companion</span>
-              <h2 id="revision-heading">IDB Course Quick-Revision Hub (Lectures 1–13)</h2>
+              <span class="section-kicker">Prof. Nitin Awathare • IIT Jodhpur • Lectures 1–13 Study Reference</span>
+              <h2 id="revision-heading">IDB Course Explanatory Notes &amp; Revision Hub</h2>
             </div>
-            <p class="section-desc">Expand any module card for formal formulas, plain-English analogies, SQL/protocol execution rules, and classic exam traps.</p>
+            <p class="section-desc">Expand any module card for structured lecture breakdowns, comparison tables, internal DBMS architectures, mathematical invariants, and exam traps.</p>
           </div>
 
           <div class="modules-grid" id="modules-grid">
@@ -138,12 +141,15 @@
             <article class="module-card surface-card" data-module="1">
               <div class="module-top">
                 <span class="module-tag">Module 1 • Lectures 1–2</span>
-                <h3>Database Architecture &amp; Relational Model</h3>
+                <h3>Database Foundations, Architecture &amp; Relational Model</h3>
                 <p class="module-summary">
-                  Why DBMS replaces flat files, ANSI-SPARC 3-level abstraction, physical vs. logical data independence, schema/instance separation, query processor vs. storage manager, keys, referential integrity, and 1NF atomicity.
+                  Legacy flat-file flaws (and OS 1 GB / 4 GB file-size nuances), 3-Level ANSI-SPARC abstraction &amp; data independence, Schema vs. Instance, Query Processor vs. Storage Manager (Buffer Pinning, RIDs, 2-Tier vs. 3-Tier), Relational tuples, 1NF atomicity, <code>NULL</code> semantics, and Key constraints.
                 </p>
               </div>
               <div class="module-actions">
+                <button type="button" class="btn-module-drill" data-drill-module="1" title="Practice only Module 1 MSQs (Unranked)">
+                  Drill Module 1
+                </button>
                 <button type="button" class="btn-more-info" aria-expanded="false" aria-controls="drawer-mod-1">
                   <span>More Info</span>
                   <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
@@ -152,25 +158,69 @@
               <div class="module-drawer" id="drawer-mod-1" aria-hidden="true">
                 <div class="drawer-inner">
                   <div class="drawer-block">
-                    <h4>Key Formulas &amp; Invariants</h4>
-                    <div class="mono-box">Superkey (K): ∀ t₁ ≠ t₂ ∈ r, t₁[K] ≠ t₂[K]
-Candidate Key: Minimal Superkey (no proper subset K' ⊂ K is a superkey)
-Foreign Key R(A) → S(PK): ∀ t ∈ r(R), t[A] = NULL ∨ ∃ s ∈ r(S) s.t. t[A] = s[PK]</div>
-                  </div>
-                  <div class="drawer-block">
-                    <h4>Plain-English Analogy</h4>
-                    <p>Think of the 3-level architecture like a restaurant: the <strong>View Level</strong> is a tailored menu (vegetarian vs. full), the <strong>Logical Level</strong> is the master recipe book, and the <strong>Physical Level</strong> is how ingredients are boxed in the pantry. Moving shelves in the pantry (changing indexes/file org) never requires rewriting recipes (Physical Data Independence).</p>
-                  </div>
-                  <div class="drawer-block">
-                    <h4>Architecture &amp; Rules</h4>
+                    <h4>1.1 Legacy Flat-File Systems vs. Modern DBMS</h4>
                     <ul>
-                      <li><strong>Flat-File Flaws:</strong> Redundancy, update/insertion/deletion anomalies, integrity loss, atomicity failures on crash, concurrent-access races, and rigid security.</li>
-                      <li><strong>Query Processor vs. Storage Manager:</strong> DDL interpreter, DML compiler &amp; query optimizer sit above Buffer Manager, File Manager, Authorization &amp; Transaction Manager.</li>
-                      <li><strong>1NF Rule:</strong> Every domain is atomic — no repeating groups, arrays, or nested tables inside a cell.</li>
+                      <li><strong>Data Redundancy &amp; Inconsistency:</strong> Same facts duplicated across department files; updating one creates contradictory states.</li>
+                      <li><strong>Difficulty in Accessing Data:</strong> Ad-hoc queries require writing custom procedural scripts (e.g., C++/Python).</li>
+                      <li><strong>Data Isolation &amp; Integrity Problems:</strong> Scattered formats hinder joins; constraints (<code>balance ≥ 0</code>, <code>GPA ≤ 10.0</code>) stay buried in app code rather than centralized DDL.</li>
+                      <li><strong>Lack of Atomicity &amp; Concurrent Anomalies:</strong> Crashes leave partial debits/credits; parallel updates trigger lost updates.</li>
+                      <li><strong>Security Vulnerabilities:</strong> OS permissions are file-level rather than row/column-level views.</li>
+                      <li><strong>File Size &amp; OS Limits Note:</strong> Fixed 1 GB or 4 GB limits (e.g., FAT32 32-bit offsets) are OS/filesystem artifacts, <em>not</em> inherent theoretical flat-file flaws; DBMSs bypass them via multi-block storage segmentation.</li>
                     </ul>
                   </div>
+
+                  <div class="drawer-block">
+                    <h4>1.2 Three-Level Data Abstraction, Independence &amp; Schemas</h4>
+                    <div class="mono-box">+-------------------------------------------------------------+
+|  VIEW LEVEL (External) : Custom Views per User Role         |
+|    e.g., Student Portal vs. Payroll View (Hides salary)     |
++------------------------------+------------------------------+
+                               |  &lt;-- Logical Data Independence (Harder!)
++------------------------------v------------------------------+
+|  LOGICAL LEVEL (Conceptual) : Tables, Attributes, Keys      |
+|    e.g., Student(ID, Name, Dept)                            |
++------------------------------+------------------------------+
+                               |  &lt;-- Physical Data Independence (Easier)
++------------------------------v------------------------------+
+|  PHYSICAL LEVEL (Internal) : Disk Blocks, B+ Trees, Offsets |
+|    e.g., Slotted pages, heap/sorted files                   |
++-------------------------------------------------------------+</div>
+                    <div class="notes-table-wrap">
+                      <table class="notes-table">
+                        <thead>
+                          <tr><th>Dimension</th><th>Database Schema</th><th>Database Instance</th></tr>
+                        </thead>
+                        <tbody>
+                          <tr><td><strong>Nature</strong></td><td>Logical structural blueprint (<code>int salary;</code>)</td><td>Snapshot of actual rows at time <code>t</code> (<code>75000</code>)</td></tr>
+                          <tr><td><strong>Change Freq.</strong></td><td>Rarely modified (schema evolution)</td><td>Continuously modified (<code>INSERT/UPDATE/DELETE</code>)</td></tr>
+                          <tr><td><strong>Language</strong></td><td>DDL (<code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>)</td><td>DML (<code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>)</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div class="drawer-block">
+                    <h4>1.3 Internal DBMS Engine &amp; Tiered Architectures</h4>
+                    <ul>
+                      <li><strong>Query Processor:</strong> DDL Interpreter updates the <strong>Data Dictionary</strong> (stores <em>metadata only</em>: schemas, indexes, stats — never user tuples!). DML Compiler + Optimizer selects lowest-cost plan; Evaluation Engine executes physical operators (Volcano Iterator: <code>open()</code>, <code>next()</code>, <code>close()</code>).</li>
+                      <li><strong>Storage Manager:</strong> Authorization &amp; Integrity Manager, Transaction Manager (ACID), File Manager (page allocation, <code>RID = [Page_ID, Slot_Index]</code>), and Buffer Manager (cache frames with <code>pin_count &gt; 0</code> preventing eviction + <code>dirty_bit</code> forcing disk flush).</li>
+                      <li><strong>2-Tier vs. 3-Tier:</strong> 2-Tier connects client directly to DB via JDBC/ODBC (tightly coupled); 3-Tier places an Application Server between UI client and DB for pooling, business rules, and scale.</li>
+                    </ul>
+                  </div>
+
+                  <div class="drawer-block">
+                    <h4>1.4 Relational Model, Set Semantics &amp; Key Hierarchy</h4>
+                    <div class="mono-box">Relation Schema: R(A₁, A₂, ..., Aₙ)
+Instance: r(R) ⊆ dom(A₁) × dom(A₂) × ... × dom(Aₙ)   |   Tuple: t = ⟨v₁, ..., vₙ⟩ (Set: order irrelevant)
+1NF Atomicity: Every attribute domain is indivisible (no nested sets/arrays inside cells)
+Superkey K:      ∀ t₁, t₂ ∈ r: t₁[K] = t₂[K] ⇒ t₁ = t₂
+Candidate Key:   Minimal Superkey (removing any attribute breaks uniqueness)
+Primary Key:     Chosen Candidate Key; enforces Entity Integrity (No NULL, unique)
+Foreign Key α→β: ∀ t₁ ∈ r₁: t₁[α] ∈ Π_β(r₂) ∨ t₁[α] IS NULL (Referential Integrity)</div>
+                  </div>
+
                   <div class="drawer-trap">
-                    <strong>Top Exam Trap:</strong> A Primary Key is <em>chosen</em> from Candidate Keys and forbids <code>NULL</code>, whereas a Foreign Key <em>can</em> hold <code>NULL</code> (unless constrained <code>NOT NULL</code>) and still satisfy referential integrity! Also, a relation can have multiple Candidate Keys, not just one.
+                    <strong>Top Exam Traps:</strong> Data Dictionary stores <em>metadata only</em> (never table rows). Logical Data Independence is harder than Physical Data Independence because apps couple directly to logical columns. A Foreign Key <em>can</em> be <code>NULL</code> unless constrained <code>NOT NULL</code>, whereas a Primary Key can never be <code>NULL</code>.
                   </div>
                 </div>
               </div>
@@ -180,12 +230,15 @@ Foreign Key R(A) → S(PK): ∀ t ∈ r(R), t[A] = NULL ∨ ∃ s ∈ r(S) s.t. 
             <article class="module-card surface-card" data-module="2">
               <div class="module-top">
                 <span class="module-tag">Module 2 • Lectures 2–3</span>
-                <h3>Relational Algebra &amp; SQL Semantics</h3>
+                <h3>Relational Algebra &amp; Complete SQL Semantics</h3>
                 <p class="module-summary">
-                  Procedural RA operators (<code>σ</code>, <code>Π</code>, <code>×</code>, <code>⋈</code>, <code>∪</code>, <code>∩</code>, <code>−</code>), strict SQL logical execution order, <code>GROUP BY</code> projection invariants, three-valued <code>NULL</code> logic, set operations, and virtual vs. materialized views.
+                  Procedural RA operators (<code>σ</code>, <code>Π</code>, <code>×</code>, <code>⋈</code>, <code>∪</code>, <code>∩</code>, <code>−</code>, <code>÷</code>), exact 8-step SQL logical execution pipeline, <code>GROUP BY</code> Iron Rule, <code>WHERE</code> vs. <code>HAVING</code>, Three-Valued <code>NULL</code> Logic (3VL), Set vs. Bag operators, and Virtual vs. Materialized Views.
                 </p>
               </div>
               <div class="module-actions">
+                <button type="button" class="btn-module-drill" data-drill-module="2" title="Practice only Module 2 MSQs (Unranked)">
+                  Drill Module 2
+                </button>
                 <button type="button" class="btn-more-info" aria-expanded="false" aria-controls="drawer-mod-2">
                   <span>More Info</span>
                   <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
@@ -194,26 +247,60 @@ Foreign Key R(A) → S(PK): ∀ t ∈ r(R), t[A] = NULL ∨ ∃ s ∈ r(S) s.t. 
               <div class="module-drawer" id="drawer-mod-2" aria-hidden="true">
                 <div class="drawer-inner">
                   <div class="drawer-block">
-                    <h4>Key Formulas &amp; Execution Order</h4>
-                    <div class="mono-box">SQL Order: FROM → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT
-RA Join: R ⋈_θ S ≡ σ_θ(R × S) | Division / Set Diff: R ∩ S ≡ R − (R − S)
-3-Valued Logic: TRUE ∧ UNKNOWN = UNKNOWN; FALSE ∧ UNKNOWN = FALSE; TRUE ∨ UNKNOWN = TRUE</div>
+                    <h4>2.1 Procedural Relational Algebra (Set Semantics)</h4>
+                    <div class="mono-box">Selection:     σ_p(R) — filters rows; cascade σ_{p₁ ∧ p₂}(R) ≡ σ_{p₁}(σ_{p₂}(R))
+Projection:    Π_{A₁,...,Aₖ}(R) — keeps specified columns &amp; eliminates duplicate rows
+Cartesian:     R × S — arity = arity(R) + arity(S); cardinality = |R| × |S|
+Set Ops:       R ∪ S, R − S require Union Compatibility (same arity &amp; compatible domains)
+Intersection:  R ∩ S ≡ R − (R − S)
+Natural Join:  R ⋈ S ≡ Π_{R ∪ S}(σ_{R.A₁=S.A₁ ∧ ... ∧ R.Aₖ=S.Aₖ}(R × S))   (0 ≤ |R ⋈ S| ≤ |R|×|S|)
+Division:      R ÷ S ≡ Π_A(R) − Π_A((Π_A(R) × S) − R)   ("for all elements of S")</div>
                   </div>
+
                   <div class="drawer-block">
-                    <h4>Plain-English Analogy</h4>
-                    <p>SQL is like a factory assembly line: <code>FROM</code> brings raw crates in, <code>WHERE</code> discards defective individual items, <code>GROUP BY</code> packs survivors into boxes, <code>HAVING</code> discards bad boxes, and only then does <code>SELECT</code> print the shipping labels (aliases).</p>
-                  </div>
-                  <div class="drawer-block">
-                    <h4>Core SQL &amp; RA Rules</h4>
+                    <h4>2.2 SQL Logical Execution Pipeline &amp; GROUP BY Iron Rule</h4>
+                    <div class="mono-box">FROM/JOIN (1) → WHERE (2) → GROUP BY (3) → HAVING (4) → SELECT (5) → DISTINCT (6) → ORDER BY (7) → LIMIT (8)</div>
                     <ul>
-                      <li><strong>GROUP BY Invariant:</strong> Every non-aggregated column in <code>SELECT</code> or <code>ORDER BY</code> (unless functionally dependent on PK in SQL:1999+) must appear in <code>GROUP BY</code>.</li>
-                      <li><strong>NULL Trap:</strong> <code>x = NULL</code> evaluates to <code>UNKNOWN</code> (never <code>TRUE</code>); <code>WHERE</code> only passes <code>TRUE</code>! Use <code>IS NULL</code>. Aggregates like <code>COUNT(col)</code> ignore <code>NULL</code>, while <code>COUNT(*)</code> counts rows.</li>
-                      <li><strong>Set vs. Bag:</strong> Pure RA (<code>Π</code>, <code>∪</code>, <code>∩</code>, <code>−</code>) removes duplicates (sets). SQL preserves duplicates (bags) unless <code>DISTINCT</code> or <code>UNION</code>/<code>INTERSECT</code>/<code>EXCEPT</code> (without <code>ALL</code>) is used.</li>
-                      <li><strong>Views:</strong> Virtual views store only the query definition; Materialized views store precomputed tuples and incur maintenance cost on base-table writes.</li>
+                      <li><strong>GROUP BY Iron Rule:</strong> Any unaggregated attribute listed in <code>SELECT</code> <em>must</em> appear in <code>GROUP BY</code> (otherwise grouping is non-deterministic).</li>
+                      <li><strong>Alias Visibility:</strong> <code>SELECT</code> aliases exist at Step 5; referencing them in <code>WHERE</code> (Step 2) or <code>HAVING</code> (Step 4) fails in standard SQL, whereas <code>ORDER BY</code> (Step 7) sees them.</li>
+                    </ul>
+                    <div class="notes-table-wrap">
+                      <table class="notes-table">
+                        <thead>
+                          <tr><th>Feature</th><th><code>WHERE</code> Clause</th><th><code>HAVING</code> Clause</th></tr>
+                        </thead>
+                        <tbody>
+                          <tr><td><strong>Target</strong></td><td>Individual tuples</td><td>Aggregated groups</td></tr>
+                          <tr><td><strong>Timing</strong></td><td>Pre-grouping (Step 2)</td><td>Post-grouping (Step 4)</td></tr>
+                          <tr><td><strong>Aggregates Allowed?</strong></td><td>No (syntax error)</td><td>Yes (<code>COUNT</code>, <code>AVG</code>, <code>SUM</code>, etc.)</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div class="drawer-block">
+                    <h4>2.3 Three-Valued Logic (3VL), Aggregates &amp; Views</h4>
+                    <div class="notes-table-wrap">
+                      <table class="notes-table">
+                        <thead>
+                          <tr><th>Predicate Expression</th><th>Result</th><th><code>WHERE</code> / Aggregate Behavior</th></tr>
+                        </thead>
+                        <tbody>
+                          <tr><td><code>salary = NULL</code> or <code>NULL ≠ NULL</code></td><td><code>UNKNOWN</code></td><td><code>WHERE</code> retains strictly <code>TRUE</code> (drops <code>FALSE</code> &amp; <code>UNKNOWN</code>)</td></tr>
+                          <tr><td><code>TRUE ∧ UNKNOWN</code> / <code>FALSE ∨ UNKNOWN</code></td><td><code>UNKNOWN</code></td><td><code>NOT UNKNOWN = UNKNOWN</code></td></tr>
+                          <tr><td><code>FALSE ∧ UNKNOWN</code> / <code>TRUE ∨ UNKNOWN</code></td><td><code>FALSE</code> / <code>TRUE</code></td><td>Short-circuit identity determines truth value</td></tr>
+                          <tr><td><code>SUM/AVG/MIN/MAX/COUNT(col)</code></td><td>Ignores <code>NULL</code></td><td>All-NULL <code>SUM(col)</code> → <code>NULL</code>; all-NULL <code>COUNT(col)</code> → <code>0</code>; <code>COUNT(*)</code> counts all rows</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <ul>
+                      <li><strong>Set vs. Bag:</strong> Standard SQL queries preserve duplicates (Multiset/Bag). <code>UNION</code>, <code>INTERSECT</code>, and <code>EXCEPT</code> deduplicate automatically; add <code>ALL</code> to keep duplicates.</li>
+                      <li><strong>Virtual vs. Materialized Views:</strong> Virtual Views (<code>CREATE VIEW</code>) store only the SQL definition (0 tuple storage, rewritten on demand); Materialized Views persist computed rows on disk for instant reads and require full or incremental refreshes on base-table writes.</li>
                     </ul>
                   </div>
+
                   <div class="drawer-trap">
-                    <strong>Top Exam Trap:</strong> Referring to a <code>SELECT</code> alias inside <code>WHERE</code> fails because <code>WHERE</code> runs <em>before</em> <code>SELECT</code>! Also, <code>NOT IN (subquery)</code> returns 0 rows if the subquery yields even a single <code>NULL</code>, because <code>x ≠ NULL</code> is <code>UNKNOWN</code>.
+                    <strong>Top Exam Traps:</strong> Placing <code>AVG(score) &gt; 80</code> inside <code>WHERE</code> violates SQL order. Selecting <code>name</code> alongside <code>DEPT_ID, AVG(salary)</code> grouped only by <code>DEPT_ID</code> violates the GROUP BY Iron Rule. <code>NOT IN (subquery)</code> returns 0 rows if any subquery value is <code>NULL</code>.
                   </div>
                 </div>
               </div>
@@ -223,12 +310,15 @@ RA Join: R ⋈_θ S ≡ σ_θ(R × S) | Division / Set Diff: R ∩ S ≡ R − (
             <article class="module-card surface-card" data-module="3">
               <div class="module-top">
                 <span class="module-tag">Module 3 • Lectures 4–5</span>
-                <h3>Indexing Architectures — B+ Trees &amp; Hashing</h3>
+                <h3>Database Indexing Architectures — B+ Trees &amp; Hashing</h3>
                 <p class="module-summary">
-                  Clustered vs. non-clustered indexes, dense vs. sparse rule for secondary indexes, double-update write overhead, B+ Tree order <code>V</code> bounds &amp; split/borrow/merge mechanics, and Static vs. Extendable Hashing.
+                  Index performance metrics, Double Update Problem, Clustered vs. Non-Clustered &amp; Dense vs. Sparse density rules, Order <code>V</code> B+ Tree bounds, leaf/internal splits, deletion borrow vs. merge, Static Hashing degradation, and Extendable Hashing pointer formulas.
                 </p>
               </div>
               <div class="module-actions">
+                <button type="button" class="btn-module-drill" data-drill-module="3" title="Practice only Module 3 MSQs (Unranked)">
+                  Drill Module 3
+                </button>
                 <button type="button" class="btn-more-info" aria-expanded="false" aria-controls="drawer-mod-3">
                   <span>More Info</span>
                   <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
@@ -237,28 +327,49 @@ RA Join: R ⋈_θ S ≡ σ_θ(R × S) | Division / Set Diff: R ∩ S ≡ R − (
               <div class="module-drawer" id="drawer-mod-3" aria-hidden="true">
                 <div class="drawer-inner">
                   <div class="drawer-block">
-                    <h4>Key Formulas &amp; B+ Tree / Hashing Bounds</h4>
-                    <div class="mono-box">B+ Tree (order n = max pointers per node):
-  Internal: ⌈n/2⌉ ≤ children ≤ n  |  ⌈n/2⌉ − 1 ≤ keys ≤ n − 1
-  Leaf:     ⌈(n−1)/2⌉ ≤ keys ≤ n − 1  (root leaf ≥ 1 key; root internal ≥ 2 children)
-Extendable Hashing:
-  Directory size = 2^i | Bucket pointers to B = 2^(i − i_B)
-  Split when bucket overflows: if i_B = i → double directory (i ← i + 1), else split bucket (i_B ← i_B + 1)</div>
-                  </div>
-                  <div class="drawer-block">
-                    <h4>Plain-English Analogy</h4>
-                    <p>A <strong>Clustered (Primary) Index</strong> is like a dictionary sorted alphabetically — words live in physical page order, so a sparse header per page works. A <strong>Secondary Index</strong> is like a back-of-the-book index sorted by topic while the book stays in chapter order — it <em>must</em> be dense (every record pointed to), and moving a page forces updating both the book and every index.</p>
-                  </div>
-                  <div class="drawer-block">
-                    <h4>Core Indexing Mechanics</h4>
+                    <h4>3.1 Indexing Fundamentals &amp; Double Update Problem</h4>
                     <ul>
-                      <li><strong>Dense vs. Sparse:</strong> Secondary (non-clustering) indexes <em>must</em> be dense because data records are not ordered by the secondary search key.</li>
-                      <li><strong>B+ Tree Splits:</strong> Leaf splits <em>copy up</em> the separator key (data stays in leaf); internal splits <em>push up</em> the middle key (removed from child).</li>
-                      <li><strong>Duplicate-Key Overflow in Extendable Hashing:</strong> If &gt; bucket-capacity records share the exact same hash prefix (e.g., identical keys), infinite directory doubling fails; an overflow bucket chain is required.</li>
+                      <li><strong>5 Evaluation Metrics:</strong> Access Types (point vs. range), Access Time, Insertion Time, Deletion Time, and Space Overhead.</li>
+                      <li><strong>Double Update Problem:</strong> Maintaining 8 indexes on a table multiplies 1 tuple <code>INSERT</code>/<code>DELETE</code> into 1 heap write + 8 separate index updates (9 total disk mutations).</li>
+                      <li><strong>Clustered vs. Non-Clustered:</strong> Clustered (Primary) aligns physical file order with search key (at most 1 per table). Non-Clustered (Secondary) keeps separate sorted <code>⟨key, RID⟩</code> pairs over unordered heap data.</li>
+                      <li><strong>Dense vs. Sparse Density Rule:</strong> Clustered indexes can be Sparse (1 entry/page). A <strong>Secondary (Non-Clustered) Index must ALWAYS be Dense</strong> (1 entry per record) because skipping records loses physical page locations.</li>
                     </ul>
                   </div>
+
+                  <div class="drawer-block">
+                    <h4>3.2 Self-Balancing B+ Trees (Order V Definition)</h4>
+                    <div class="mono-box">Internal Node Capacity (Non-Root): V ≤ keys ≤ 2V   |   (k + 1) Child Pointers
+Root Node Minimum:                 ≥ 1 key (≥ 2 children) when non-leaf
+Leaf Node Capacity (Non-Root):     V ≤ data-entry keys ≤ 2V  +  prev/next sibling pointers
+Leaf Split (2V+1 keys):            Left keeps ⌈(2V+1)/2⌉; Right keeps rest; COPY UP smallest right key
+Internal Split (2V+1 keys):        PUSH UP exact median key into parent (removed from both children)
+Deletion (&lt; V keys):               1. Borrow from sibling (&gt; V keys) + update parent separator
+                                   2. Merge with sibling (= V keys) + pull down separator (root 0-key → height − 1)</div>
+                    <p class="drawer-note">Range queries like <code>WHERE key BETWEEN 25 AND 75</code> run in <code>O(log n)</code> traversal to the start leaf followed by sequential sibling-pointer traversal (no extra tree climbs).</p>
+                  </div>
+
+                  <div class="drawer-block">
+                    <h4>3.3 Static Hashing vs. Extendable Hashing</h4>
+                    <div class="notes-table-wrap">
+                      <table class="notes-table">
+                        <thead>
+                          <tr><th>Property</th><th>Static Hashing</th><th>Extendable Hashing</th></tr>
+                        </thead>
+                        <tbody>
+                          <tr><td><strong>Addressing</strong></td><td>Fixed <code>bucket_id = h(K) mod M</code></td><td>Dynamic directory of size <code>2^i</code> (Global Depth <code>i</code>)</td></tr>
+                          <tr><td><strong>Pointers to Bucket <code>B</code></strong></td><td>Direct fixed mapping</td><td><code>2^(i − i_B)</code> pointers (Local Depth <code>i_B</code>)</td></tr>
+                          <tr><td><strong>Growth / Skew</strong></td><td>Overflow chains degrade <code>O(1) → O(N)</code>; full rehash expensive</td><td>Incremental: split only overflowing bucket</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="mono-box">Extendable Split Cases (on Bucket B overflow):
+  Case 1 (i_B &lt; i): Split B using (i_B + 1)-th hash bit; i_B ← i_B + 1; Directory stays size 2^i.
+  Case 2 (i_B = i): Double Directory: i ← i + 1 (2^i → 2^(i+1)); map d → d0, d1; then split B.
+  Duplicate-Key Edge Case: &gt; Bucket Capacity C identical keys → doubling fails → use overflow bucket chain!</div>
+                  </div>
+
                   <div class="drawer-trap">
-                    <strong>Top Exam Trap:</strong> Confusing B+ Tree <code>n</code> (max pointers/fanout) with max keys <code>n − 1</code>, or forgetting that leaf deletion underflow borrows/merges with a sibling while updating the parent separator key cleanly. Also, static hashing degrades to linear bucket scans if load grows without expensive full rehashing.
+                    <strong>Top Exam Traps:</strong> Treating Secondary Sparse Indexes as valid (impossible — secondary must be dense!). Confusing Extendable Hashing <code>i_B &lt; i</code> (local split only) with <code>i_B = i</code> (doubles directory). Forgetting overflow chains remain necessary for &gt; <code>C</code> duplicate identical keys.
                   </div>
                 </div>
               </div>
@@ -268,12 +379,15 @@ Extendable Hashing:
             <article class="module-card surface-card" data-module="4">
               <div class="module-top">
                 <span class="module-tag">Module 4 • Lectures 6–8</span>
-                <h3>Transactions, Serializability, 2PL &amp; Deadlocks</h3>
+                <h3>Transactions, ACID, Serializability, 2PL &amp; Deadlocks</h3>
                 <p class="module-summary">
-                  Transaction state machine, ACID properties, dirty read / lost update / inconsistent analysis anomalies, Conflict &amp; View Serializability, Precedence Graphs, Recoverable &amp; Cascadeless schedules, Basic vs. Strict 2PL, and Wait-Die / Wound-Wait.
+                  Transaction state machine, ACID component mapping, Lost Update / Dirty Read / Inconsistent Analysis anomalies, Conflict vs. View Serializability (<code>CSR ⊂ VSR</code> + Blind Writes), Recoverable / ACA / Strict hierarchy, Basic / Strict / Rigorous 2PL, and Wait-Die / Wound-Wait / Wait-For Graphs.
                 </p>
               </div>
               <div class="module-actions">
+                <button type="button" class="btn-module-drill" data-drill-module="4" title="Practice only Module 4 MSQs (Unranked)">
+                  Drill Module 4
+                </button>
                 <button type="button" class="btn-more-info" aria-expanded="false" aria-controls="drawer-mod-4">
                   <span>More Info</span>
                   <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
@@ -282,27 +396,48 @@ Extendable Hashing:
               <div class="module-drawer" id="drawer-mod-4" aria-hidden="true">
                 <div class="drawer-inner">
                   <div class="drawer-block">
-                    <h4>Key Rules &amp; Hierarchy</h4>
-                    <div class="mono-box">Conflict Pair: Same item X, different Tx (Ti ≠ Tj), at least one is Write (R-W, W-R, W-W)
-Precedence Graph: Edge Ti → Tj if op in Ti precedes conflicting op in Tj; CSR ⟺ Acyclic
-Strict ⊆ Cascadeless (ACA) ⊆ Recoverable
-Wait-Die (Non-preemptive): Older (TS(Ti) &lt; TS(Tj)) waits; Younger dies
-Wound-Wait (Preemptive):   Older wounds (aborts) Younger; Younger waits</div>
-                  </div>
-                  <div class="drawer-block">
-                    <h4>Plain-English Analogy</h4>
-                    <p><strong>Strict 2PL</strong> is like refusing to hand out drafts of a signed contract until the ink dries (commit/abort): holding exclusive locks until commit guarantees no one can read uncommitted data (Cascadeless) and no one overwrites your rollback state (Recoverable).</p>
-                  </div>
-                  <div class="drawer-block">
-                    <h4>Concurrency Invariants</h4>
+                    <h4>4.1 Transaction Lifecycle &amp; ACID Guarantees</h4>
+                    <div class="mono-box">[Active] --(final op)--&gt; [Partially Committed] --(WAL flush)--&gt; [Committed]
+   |                          |
+   +-----(failure/abort)------+-----&gt; [Failed] --(Undo rollback)--&gt; [Aborted]</div>
                     <ul>
-                      <li><strong>View vs. Conflict Serializability:</strong> Every CSR schedule is VSR, but VSR − CSR requires a <em>blind write</em> (writing X without having read X).</li>
-                      <li><strong>Basic 2PL Lock Point:</strong> Serialization order matches the order of Lock Points (when a Tx acquires its final lock), yet Basic 2PL can still suffer cascading aborts and deadlocks!</li>
-                      <li><strong>Wait-For Graph:</strong> Directed edge <code>Tᵢ → Tⱼ</code> means <code>Tᵢ</code> is waiting for a lock held by <code>Tⱼ</code>. Cycle ⟺ Deadlock.</li>
+                      <li><strong>Atomicity</strong> (Recovery Manager/Undo), <strong>Consistency</strong> (App Logic + Constraints), <strong>Isolation</strong> (Concurrency Control Manager), <strong>Durability</strong> (Recovery Manager/WAL Redo).</li>
+                      <li><strong>Anomalies:</strong> Lost Update (<code>W₁(A)...W₂(A)</code>), Dirty Read (<code>W₁(A)...R₂(A)...Abort₁</code>), Inconsistent Analysis / Unrepeatable Read (<code>R₁(A)...W₂(A)...R₁(A)</code>).</li>
                     </ul>
                   </div>
+
+                  <div class="drawer-block">
+                    <h4>4.2 Serializability &amp; Schedule Recoverability Hierarchy</h4>
+                    <div class="mono-box">Conflict Pair: Tⱼ ≠ Tₖ, same item Q, ≥ 1 Write (R-W, W-R, W-W)
+Precedence Graph: Edge Tᵢ → Tⱼ if op(Tᵢ) precedes conflicting op(Tⱼ). Acyclic ⟺ CSR!
+View Equivalence: Same (1) Initial Reads, (2) Read-From Sources, (3) Final Writes.
+Strictness: CSR ⊂ VSR (NP-Complete; VSR − CSR requires a Blind Write W(Q) with no prior R(Q))
+Recoverability: Strict ⊂ Cascadeless (ACA) ⊂ Recoverable</div>
+                  </div>
+
+                  <div class="drawer-block">
+                    <h4>4.3 Two-Phase Locking (2PL) &amp; Deadlock Handling</h4>
+                    <ul>
+                      <li><strong>Basic 2PL:</strong> Growing phase (acquire only) → <strong>Lock Point</strong> (last lock acquired; defines CSR order!) → Shrinking phase (release only). Does NOT prevent deadlocks or cascading aborts!</li>
+                      <li><strong>Strict 2PL:</strong> Holds all Exclusive (<code>X</code>) locks until commit/abort (guarantees ACA &amp; Strict schedules; deadlocks still possible).</li>
+                      <li><strong>Rigorous 2PL:</strong> Holds BOTH Shared (<code>S</code>) and <code>X</code> locks until commit/abort (serial order equals commit order).</li>
+                    </ul>
+                    <div class="notes-table-wrap">
+                      <table class="notes-table">
+                        <thead>
+                          <tr><th>Rule (Older <code>TS(Tᵢ) &lt; TS(Tⱼ)</code>)</th><th>Wait-Die (Non-Preemptive)</th><th>Wound-Wait (Preemptive)</th></tr>
+                        </thead>
+                        <tbody>
+                          <tr><td><strong>Older wants Younger's lock</strong></td><td><code>Tᵢ</code> <strong>WAITS</strong></td><td><code>Tᵢ</code> <strong>WOUNDS</strong> (aborts) <code>Tⱼ</code></td></tr>
+                          <tr><td><strong>Younger wants Older's lock</strong></td><td><code>Tⱼ</code> <strong>DIES</strong> (self-aborts)</td><td><code>Tⱼ</code> <strong>WAITS</strong></td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <p class="drawer-note"><strong>Starvation Invariant:</strong> Aborted transactions in Wait-Die / Wound-Wait MUST keep their <em>original</em> startup timestamp <code>TS</code> upon restart! Deadlock Detection checks cycles in the Wait-For Graph (<code>Tᵢ → Tⱼ</code>) and aborts a lowest-cost victim.</p>
+                  </div>
+
                   <div class="drawer-trap">
-                    <strong>Top Exam Trap:</strong> Wait-Die and Wound-Wait preserve the transaction's <em>original</em> timestamp <code>TS(T)</code> upon restart so the restarted transaction eventually becomes the oldest and never starves! Also, Strict 2PL prevents cascading aborts, NOT deadlocks.
+                    <strong>Top Exam Traps:</strong> Claiming Strict 2PL is deadlock-free (FALSE — locks can still cycle!). Assigning a fresh timestamp on Wait-Die restart causes permanent starvation. Non-CSR schedules are only VSR if they contain blind writes.
                   </div>
                 </div>
               </div>
@@ -312,12 +447,15 @@ Wound-Wait (Preemptive):   Older wounds (aborts) Younger; Younger waits</div>
             <article class="module-card surface-card" data-module="5">
               <div class="module-top">
                 <span class="module-tag">Module 5 • Lectures 9–12</span>
-                <h3>Deadlock-Free Protocols, Recovery &amp; ER Modeling</h3>
+                <h3>Deadlock-Free Protocols, Crash Recovery &amp; ER Mapping</h3>
                 <p class="module-summary">
-                  Timestamp Ordering (<code>R-TS</code>/<code>W-TS</code>), Thomas Write Rule (VSR without CSR), 3-Phase Validation (Optimistic) protocol, WAL log records <code>&lt;Tᵢ, X, V₁, V₂&gt;</code>, fuzzy/non-fuzzy checkpoints, Redo/Undo + CLRs, and ER-to-Relational mapping.
+                  Timestamp Ordering (<code>R-TS</code>/<code>W-TS</code>), Thomas Write Rule, 3-Phase Optimistic Validation, Stable Storage, Write-Ahead Logging (<code>⟨Tᵢ, X, V₁, V₂⟩</code>), Checkpoints, ARIES Redo/Undo + CLRs, and complete ER-to-Relational table conversion rules.
                 </p>
               </div>
               <div class="module-actions">
+                <button type="button" class="btn-module-drill" data-drill-module="5" title="Practice only Module 5 MSQs (Unranked)">
+                  Drill Module 5
+                </button>
                 <button type="button" class="btn-more-info" aria-expanded="false" aria-controls="drawer-mod-5">
                   <span>More Info</span>
                   <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
@@ -326,29 +464,44 @@ Wound-Wait (Preemptive):   Older wounds (aborts) Younger; Younger waits</div>
               <div class="module-drawer" id="drawer-mod-5" aria-hidden="true">
                 <div class="drawer-inner">
                   <div class="drawer-block">
-                    <h4>Key Formulas &amp; Log Syntax</h4>
-                    <div class="mono-box">Timestamp Ordering (Ti):
-  Read(X):  if TS(Ti) &lt; W-TS(X) → abort; else R-TS(X) ← max(R-TS(X), TS(Ti))
-  Write(X): if TS(Ti) &lt; R-TS(X) → abort;
-            if TS(Ti) &lt; W-TS(X) → abort (Basic TO) OR ignore write (Thomas Write Rule)
-WAL Recovery:
-  Redo Phase (Forward from last checkpoint): apply V₂ for all &lt;Ti, X, V₁, V₂&gt; (including CLRs)
-  Undo Phase (Backward to oldest active Ti): restore V₁ for uncommitted Ti; write &lt;Ti, X, V₁&gt; CLR</div>
+                    <h4>5.1 Deadlock-Free Concurrency Protocols</h4>
+                    <div class="mono-box">Basic Timestamp Ordering (Ti):
+  Read(Q):  if TS(Ti) &lt; W-TS(Q) → abort &amp; restart; else R-TS(Q) ← max(R-TS(Q), TS(Ti))
+  Write(Q): if TS(Ti) &lt; R-TS(Q) → abort &amp; restart
+            if TS(Ti) &lt; W-TS(Q) → abort (Basic TO)  |  IGNORE write (Thomas Write Rule → VSR!)
+Optimistic (Validation) 3 Phases:
+  1. Read &amp; Execution (local private copies)  2. Validation (overlap vs Finish/Write-sets)  3. Write</div>
                   </div>
+
                   <div class="drawer-block">
-                    <h4>Plain-English Analogy</h4>
-                    <p><strong>Write-Ahead Logging (WAL)</strong> is like writing an immutable bank ledger entry <em>before</em> touching the cash drawer: if power fails mid-transaction, the ledger lets you Undo half-finished withdrawals (<code>V₁</code>) and Redo committed deposits (<code>V₂</code>) that hadn't hit disk yet.</p>
-                  </div>
-                  <div class="drawer-block">
-                    <h4>Recovery &amp; ER Mapping Rules</h4>
+                    <h4>5.2 Storage, WAL, Checkpoints &amp; ARIES Recovery</h4>
                     <ul>
-                      <li><strong>Optimistic (Validation) Protocol:</strong> Read → Validation → Write phases; validates <code>Finish(Tᵢ) &lt; Start(Tⱼ)</code> or disjoint write/read sets in overlapping windows.</li>
-                      <li><strong>CLR (Compensation Log Record):</strong> Written as <code>&lt;Tᵢ, X, V₁&gt;</code> during Undo so a crash <em>during recovery</em> never repeats an undo endlessly (idempotent recovery).</li>
-                      <li><strong>ER Mapping:</strong> 1:N merges FK onto the N-side (mandatory if total participation on N-side); M:N requires a separate junction table; Weak Entity borrows owner PK as part of its PK + total participation.</li>
+                      <li><strong>Storage Hierarchy:</strong> Volatile (RAM/Cache) → Non-Volatile (SSD/HDD, loses to head crash) → Stable Storage (RAID-1 mirroring + remote replication).</li>
+                      <li><strong>WAL Rules:</strong> Write <code>⟨Tᵢ, X, V₁, V₂⟩</code> log before dirty page hits disk; force-flush <code>⟨Tᵢ, commit⟩</code> before commit completes.</li>
+                      <li><strong>Checkpointing:</strong> Halt new admissions → flush dirty frames → write <code>⟨checkpoint L⟩</code> (active <code>Undo-List</code>) → resume.</li>
+                      <li><strong>Two-Phase Recovery:</strong> <strong>Redo (Forward from checkpoint)</strong> replays <em>every</em> logged update <code>V₂</code> ("repeating history" — even transactions that later aborted!) and tracks active losers in <code>Undo-List</code>. <strong>Undo (Backward to crash origin)</strong> restores <code>V₁</code> for <code>Undo-List</code> winners/losers, writing idempotent CLRs <code>⟨Tᵢ, X, V₁⟩</code> followed by <code>⟨Tᵢ, abort⟩</code>.</li>
                     </ul>
                   </div>
+
+                  <div class="drawer-block">
+                    <h4>5.3 ER Diagram Notations &amp; Relational Schema Mapping</h4>
+                    <div class="notes-table-wrap">
+                      <table class="notes-table">
+                        <thead>
+                          <tr><th>ER Construct</th><th>Notation</th><th>Relational Table Transformation</th></tr>
+                        </thead>
+                        <tbody>
+                          <tr><td><strong>Strong / Weak Entity</strong></td><td>Single / Double Rect</td><td>Own table; Weak borrows <code>Owner_PK</code> + Discriminator as composite PK (double diamond)</td></tr>
+                          <tr><td><strong>1:N Relationship</strong></td><td>Arrow on 1-side</td><td>Embed 1-side's PK as Foreign Key inside the <strong>N-side table</strong> (<code>NOT NULL</code> if double-line total)</td></tr>
+                          <tr><td><strong>M:N Relationship</strong></td><td>Single Diamond</td><td>Create separate junction table <code>{E1_PK, E2_PK, rel_attrs}</code></td></tr>
+                          <tr><td><strong>Multivalued / Derived</strong></td><td>Double / Dashed Oval</td><td>Separate table <code>{Entity_PK, Value}</code>; Derived omitted (computed at runtime)</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
                   <div class="drawer-trap">
-                    <strong>Top Exam Trap:</strong> During Two-Phase Recovery, the <strong>Redo</strong> phase replays updates for <em>all</em> transactions logged since the checkpoint — even transactions that later aborted (to bring the database to the exact crash state before Backward Undo cleanly reverses the losers)!
+                    <strong>Top Exam Traps:</strong> Thinking Redo skips updates from aborted transactions (FALSE — ARIES repeats full history before Backward Undo reverses losers). Ignoring obsolete writes via Thomas Write Rule requires <code>TS(Tᵢ) ≥ R-TS(Q)</code> AND <code>TS(Tᵢ) &lt; W-TS(Q)</code>.
                   </div>
                 </div>
               </div>
@@ -358,12 +511,15 @@ WAL Recovery:
             <article class="module-card surface-card" data-module="6">
               <div class="module-top">
                 <span class="module-tag">Module 6 • Lectures 11 &amp; 13</span>
-                <h3>Distributed Databases &amp; Two-Phase Commit</h3>
+                <h3>Distributed Databases &amp; Two-Phase Commit (2PC)</h3>
                 <p class="module-summary">
-                  Homogeneous vs. heterogeneous DDBMS, Horizontal (<code>σ</code>/<code>∪</code>) vs. Vertical (<code>Π</code>/PK/<code>⋈</code>) fragmentation correctness rules, Transparency layers, and Two-Phase Commit (2PC) Prepare/Decision phases, <code>&lt;ready T, L&gt;</code>, and the Blocking Problem.
+                  Homogeneous vs. Heterogeneous DDBMS, Horizontal (<code>σ</code>/<code>∪</code> + Partition Pruning) vs. Vertical (<code>Π</code>/PK/<code>⋈</code>) fragmentation correctness rules, 3 Transparency levels, and 2PC Prepare/Vote/Decision phases, <code>⟨ready T, L⟩</code> in-doubt autonomy, and the Blocking Problem.
                 </p>
               </div>
               <div class="module-actions">
+                <button type="button" class="btn-module-drill" data-drill-module="6" title="Practice only Module 6 MSQs (Unranked)">
+                  Drill Module 6
+                </button>
                 <button type="button" class="btn-more-info" aria-expanded="false" aria-controls="drawer-mod-6">
                   <span>More Info</span>
                   <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
@@ -372,31 +528,76 @@ WAL Recovery:
               <div class="module-drawer" id="drawer-mod-6" aria-hidden="true">
                 <div class="drawer-inner">
                   <div class="drawer-block">
-                    <h4>Key Correctness &amp; 2PC State Rules</h4>
-                    <div class="mono-box">Fragmentation Correctness (R → R₁, ..., Rₙ):
-  1. Completeness: Every tuple/attr of R appears in ≥ 1 Rᵢ
-  2. Reconstruction: Horizontal R = R₁ ∪ ... ∪ Rₙ | Vertical R = R₁ ⋈ ... ⋈ Rₙ (each Rᵢ keeps PK!)
-  3. Disjointness: Horizontal Rᵢ ∩ Rⱼ = ∅ | Vertical non-PK attrs disjoint
-2PC Log States: &lt;prepare T&gt; → &lt;ready T&gt; (in-doubt!) → &lt;commit T&gt; / &lt;abort T&gt;</div>
-                  </div>
-                  <div class="drawer-block">
-                    <h4>Plain-English Analogy</h4>
-                    <p><strong>2PC</strong> is like a wedding officiant asking two partners, "Are you ready to commit?" If both force-write <code>&lt;ready T&gt;</code> ("I do") and then the officiant vanishes before announcing the marriage, both partners are stuck holding their breath (<strong>Blocking Problem</strong>) — neither can unilaterally walk away or declare victory without risking split-brain!</p>
-                  </div>
-                  <div class="drawer-block">
-                    <h4>Transparency &amp; Failure Rules</h4>
+                    <h4>6.1 DDBMS Taxonomies, Fragmentation &amp; Transparency</h4>
+                    <div class="notes-table-wrap">
+                      <table class="notes-table">
+                        <thead>
+                          <tr><th>Aspect</th><th>Horizontal Fragmentation</th><th>Vertical Fragmentation</th></tr>
+                        </thead>
+                        <tbody>
+                          <tr><td><strong>Operator</strong></td><td><code>Rᵢ = σ_{pᵢ}(R)</code> (partitions rows)</td><td><code>Rᵢ = Π_{Lᵢ}(R)</code> (partitions columns + mandatory PK!)</td></tr>
+                          <tr><td><strong>Reconstruction</strong></td><td><code>R = R₁ ∪ R₂ ∪ ... ∪ Rₙ</code></td><td><code>R = R₁ ⋈ R₂ ⋈ ... ⋈ Rₙ</code> (natural join on PK)</td></tr>
+                          <tr><td><strong>Disjointness</strong></td><td><code>Rᵢ ∩ Rⱼ = ∅</code> (disjoint predicates)</td><td>Non-PK attributes pairwise disjoint across sites</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
                     <ul>
-                      <li><strong>Transparency Layers:</strong> Fragmentation (user queries logical table), Replication (system picks replica), Location (site address hidden).</li>
-                      <li><strong>Before <code>&lt;ready T&gt;</code>:</strong> If a participant crashes or times out before force-writing <code>&lt;ready T&gt;</code>, it can safely abort locally (coordinator will abort too).</li>
-                      <li><strong>In-Doubt Window:</strong> Once a participant force-writes <code>&lt;ready T&gt;</code>, it surrenders unilateral abort/commit authority; if the coordinator crashes before sending the decision, the participant must block holding locks until the coordinator recovers.</li>
+                      <li><strong>Homogeneous vs. Heterogeneous:</strong> Homogeneous runs identical DBMS software &amp; schema uniformly; Heterogeneous bridges diverse engines (e.g., PostgreSQL + Oracle) via wrappers/gateways.</li>
+                      <li><strong>3 Transparencies:</strong> Fragmentation (apps query logical table; optimizer does <em>Partition Pruning</em>), Replication (replica selection hidden), Location (physical IP/site hidden).</li>
                     </ul>
                   </div>
+
+                  <div class="drawer-block">
+                    <h4>6.2 Two-Phase Commit (2PC) &amp; The Blocking Problem</h4>
+                    <div class="mono-box">[Coordinator TC]                         [Cohort Participants P₁..Pₙ]
+  Flush &lt;prepare T&gt; ----(PREPARE T)----&gt; Validate constraints, flush undo/redo
+                                         Force-write &lt;ready T, L&gt; (if YES) OR &lt;abort T&gt; (if NO)
+                    &lt;---(READY / NO)---- Wait in IN-DOUBT state (holds X locks L!)
+  All YES → Flush &lt;commit T&gt; --(COMMIT)-&gt; Flush &lt;commit T&gt;, release locks L, send ACK
+  Any NO  → Flush &lt;abort T&gt;  --(ABORT)--&gt; Undo V₁, release locks L, send ACK</div>
+                    <ul>
+                      <li><strong>Before <code>⟨ready T, L⟩</code>:</strong> Participant still retains autonomy and can safely abort unilaterally on crash/timeout.</li>
+                      <li><strong>In-Doubt &amp; The 2PC Blocking Problem:</strong> Once a participant force-writes <code>⟨ready T, L⟩</code>, it permanently surrenders unilateral abort/commit authority! If the Coordinator crashes before sending Phase-2 decision, ready participants remain <strong>blocked holding locks <code>L</code></strong> until Coordinator recovers. Logging lock list <code>L</code> in <code>⟨ready T, L⟩</code> lets rebooted sites re-acquire <code>L</code> while letting unrelated local transactions proceed.</li>
+                    </ul>
+                  </div>
+
                   <div class="drawer-trap">
-                    <strong>Top Exam Trap:</strong> Why must every vertical fragment include the Primary Key (or tuple-ID)? Without the shared key, <code>R₁ ⋈ R₂</code> causes lossy spurious tuples! Also, 2PC ensures <em>atomicity</em> across sites, NOT deadlock-freedom or non-blocking availability under coordinator failure.
+                    <strong>Top Exam Traps:</strong> Omitting the Primary Key in a vertical fragment breaks lossless reconstruction (spurious tuples on <code>⋈</code>). Assuming a site that logged <code>⟨ready T, L⟩</code> can time out and abort locally violates distributed atomicity (split-brain commit/abort).
                   </div>
                 </div>
               </div>
             </article>
+          </div>
+
+          <!-- Master Exam Cheat Sheet: Top 10 High-Yield MSQ Traps -->
+          <div class="traps-cheat-card surface-card" id="traps-cheat-card">
+            <div class="traps-cheat-head">
+              <div>
+                <span class="section-kicker">Last-Minute Exam Checklist</span>
+                <h3>Master Exam Cheat Sheet: Top 10 High-Yield MSQ Traps</h3>
+                <p class="muted-text">Distilled edge cases across Lectures 1–13 that decide All-or-Nothing MSQ grading.</p>
+              </div>
+              <button type="button" class="btn-more-info" id="toggle-traps-btn" aria-expanded="false" aria-controls="traps-drawer">
+                <span>Expand Top 10 Traps</span>
+                <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+              </button>
+            </div>
+            <div class="module-drawer" id="traps-drawer" aria-hidden="true">
+              <div class="drawer-inner">
+                <div class="traps-grid">
+                  <div class="trap-item"><strong>1. Data Dictionary Contents</strong><span>Stores <em>metadata only</em> (table schemas, constraints, index layouts, table stats) — never stores user data tuples.</span></div>
+                  <div class="trap-item"><strong>2. Flat-File OS Limit Nuance</strong><span>1 GB / 4 GB limits (e.g., FAT32 32-bit offsets) are OS/filesystem constraints, not theoretical flat-file flaws; DBMSs use multi-block segmentation.</span></div>
+                  <div class="trap-item"><strong>3. SQL GROUP BY Iron Rule</strong><span>Any non-aggregated column in <code>SELECT</code> must appear in <code>GROUP BY</code>, and <code>SELECT</code> aliases cannot be referenced in <code>WHERE</code> or <code>HAVING</code>.</span></div>
+                  <div class="trap-item"><strong>4. Secondary Index Density</strong><span>A Non-Clustered (Secondary) Index <em>must ALWAYS be Dense</em>; sparse secondary indexes lose track of non-contiguous heap tuples.</span></div>
+                  <div class="trap-item"><strong>5. Extendable Hashing Doubling</strong><span>Bucket overflow only doubles the directory when <code>i_B = i</code>; if <code>i_B &lt; i</code>, only split locally! &gt; <code>C</code> duplicate identical keys still require overflow chains.</span></div>
+                  <div class="trap-item"><strong>6. 2PL &amp; Timestamp Starvation</strong><span>Strict 2PL prevents cascading aborts (not deadlocks!). Wait-Die &amp; Wound-Wait MUST keep original startup <code>TS</code> on restart to prevent starvation.</span></div>
+                  <div class="trap-item"><strong>7. Thomas Write Rule Guard</strong><span>Ignoring obsolete writes applies only when <code>TS(Tᵢ) ≥ R-TS(Q)</code> AND <code>TS(Tᵢ) &lt; W-TS(Q)</code>; violating <code>R-TS(Q)</code> always aborts <code>Tᵢ</code>.</span></div>
+                  <div class="trap-item"><strong>8. ARIES Redo Repeats History</strong><span>Forward Redo replays updates (<code>V₂</code>) for <em>all</em> transactions logged since the checkpoint — even losers — before Backward Undo reverses losers via CLRs.</span></div>
+                  <div class="trap-item"><strong>9. ER Mapping Mechanics</strong><span>Weak Entities borrow Owner PK + Discriminator; 1:N FK merges into the N-side; M:N always needs a junction table; Derived attributes are omitted.</span></div>
+                  <div class="trap-item"><strong>10. 2PC In-Doubt Autonomy</strong><span>Once a participant force-writes <code>⟨ready T, L⟩</code>, it permanently loses unilateral abort autonomy and must block on Coordinator crash until Phase 2 arrives.</span></div>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       </div>
@@ -408,7 +609,10 @@ WAL Recovery:
         <!-- Top HUD Bar -->
         <div class="hud-bar surface-card">
           <div class="hud-item hud-player">
-            <span class="hud-label">Candidate</span>
+            <div class="hud-label-row">
+              <span class="hud-label">Candidate</span>
+              <span class="hud-mode-pill" id="hud-mode-pill">Official Exam</span>
+            </div>
             <span class="hud-value" id="hud-player-name">—</span>
           </div>
 
@@ -537,6 +741,9 @@ WAL Recovery:
             <button type="button" class="btn btn-primary btn-lg" id="play-again-btn">
               Play Again (New Random 50 MSQs)
             </button>
+            <button type="button" class="btn btn-amber-outline" id="drill-weak-btn" hidden>
+              Drill Weak Modules (Unranked)
+            </button>
             <button type="button" class="btn btn-secondary" id="results-leaderboard-btn">
               View Leaderboard
             </button>
@@ -545,6 +752,9 @@ WAL Recovery:
             </button>
           </div>
         </div>
+
+        <!-- Weak-Module Diagnostic Analysis Engine -->
+        <section class="weakness-report-card surface-card" id="weak-module-report" aria-label="Weak-Module Analysis Report"></section>
 
         <!-- Module-wise Accuracy Bars -->
         <div class="module-breakdown-card surface-card">
