@@ -13,6 +13,7 @@
   const PROFILES_KEY = "idb_mastery_arena_profiles_v2";
   const LEGACY_ANALYTICS_KEY = "idb_mastery_arena_analytics_v1";
   const LEGACY_PLAYER_KEY = "idb_mastery_arena_last_player_v1";
+  const SESSION_STORAGE_KEY = "idb_mastery_arena_session_v1";
   const OPTION_KEYS = ["A", "B", "C", "D"];
 
   const MODULE_META = {
@@ -52,6 +53,10 @@
     playerName: "",
     unlockedPlayerKey: null,
     unlockedPinHash: null,
+    authToken: null,
+    currentProfile: null,
+    authMode: "signin",
+    postAuthRedirect: "landing",
     isPracticeDrill: false,
     isAnonymousDrill: false,
     drillTargetModules: [],
@@ -78,19 +83,29 @@
       landing: document.getElementById("view-landing"),
       arena: document.getElementById("view-arena"),
       results: document.getElementById("view-results"),
+      signin: document.getElementById("view-signin"),
       analysis: document.getElementById("view-analysis")
     },
     brandHome: document.getElementById("brand-home"),
     bankCountPill: document.getElementById("bank-count-pill"),
     navAnalysisBtn: document.getElementById("nav-analysis-btn"),
     navLeaderboardBtn: document.getElementById("nav-leaderboard-btn"),
-    landingAnalysisBtn: document.getElementById("landing-analysis-btn"),
+    navSigninBtn: document.getElementById("nav-signin-btn"),
+    navUserPill: document.getElementById("nav-user-pill"),
+    navUserName: document.getElementById("nav-user-name"),
+    navSignoutBtn: document.getElementById("nav-signout-btn"),
+
+    // Landing Entry Card (Guest vs Signed-In)
+    entryGuestBox: document.getElementById("entry-guest-box"),
+    entrySignedinBox: document.getElementById("entry-signedin-box"),
+    entryPlayerName: document.getElementById("entry-player-name"),
+    landingSigninBtn: document.getElementById("landing-signin-btn"),
+    landingSignupBtn: document.getElementById("landing-signup-btn"),
     landingLeaderboardBtn: document.getElementById("landing-leaderboard-btn"),
-    startExamForm: document.getElementById("start-exam-form"),
-    playerNameInput: document.getElementById("player-name-input"),
-    playerNameError: document.getElementById("player-name-error"),
-    playerPinInput: document.getElementById("player-pin-input"),
-    playerPinError: document.getElementById("player-pin-error"),
+    startExamBtn: document.getElementById("start-exam-btn"),
+    landingAnalysisBtn: document.getElementById("landing-analysis-btn"),
+    landingLeaderboardAuthBtn: document.getElementById("landing-leaderboard-auth-btn"),
+    landingSignoutBtn: document.getElementById("landing-signout-btn"),
     modulesGrid: document.getElementById("modules-grid"),
     trapsCheatCard: document.getElementById("traps-cheat-card"),
     toggleTrapsBtn: document.getElementById("toggle-traps-btn"),
@@ -142,12 +157,25 @@
     resultsLeaderboardBtn: document.getElementById("results-leaderboard-btn"),
     resultsHomeBtn: document.getElementById("results-home-btn"),
 
+    // Sign In View
+    authPageTitle: document.getElementById("auth-page-title"),
+    authPageSub: document.getElementById("auth-page-sub"),
+    authTabSignin: document.getElementById("auth-tab-signin"),
+    authTabSignup: document.getElementById("auth-tab-signup"),
+    authForm: document.getElementById("auth-form"),
+    authNameInput: document.getElementById("auth-name-input"),
+    authPinInput: document.getElementById("auth-pin-input"),
+    toggleAuthPinBtn: document.getElementById("toggle-auth-pin-btn"),
+    authConfirmGroup: document.getElementById("auth-confirm-group"),
+    authConfirmInput: document.getElementById("auth-confirm-input"),
+    authError: document.getElementById("auth-error"),
+    authSubmitBtn: document.getElementById("auth-submit-btn"),
+    authBackHomeBtn: document.getElementById("auth-back-home-btn"),
+
     // Personal Analysis View
     analysisLockCard: document.getElementById("analysis-lock-card"),
-    analysisUnlockForm: document.getElementById("analysis-unlock-form"),
-    unlockNameInput: document.getElementById("unlock-name-input"),
-    unlockPinInput: document.getElementById("unlock-pin-input"),
-    unlockError: document.getElementById("unlock-error"),
+    analysisGotoSigninBtn: document.getElementById("analysis-goto-signin-btn"),
+    analysisGotoSignupBtn: document.getElementById("analysis-goto-signup-btn"),
     analysisBackHomeBtn: document.getElementById("analysis-back-home-btn"),
     analysisDashboard: document.getElementById("analysis-dashboard"),
     analysisPlayerTitle: document.getElementById("analysis-player-title"),
@@ -381,10 +409,7 @@
 
   function startExam(playerName) {
     const bank = getQuestionBank();
-    if (bank.length === 0) {
-      dom.playerNameError.textContent = "Question bank (ques_data.js) is empty. Please load questions first.";
-      return;
-    }
+    if (bank.length === 0) return;
 
     const sampleSize = Math.min(EXAM_QUESTION_COUNT, bank.length);
     resetExamRunState(playerName, fisherYatesSample(bank, sampleSize), false, [], false);
@@ -897,12 +922,242 @@
     }
   }
 
+  function persistSessionToBrowser() {
+    try {
+      if (state.unlockedPlayerKey && state.playerName) {
+        sessionStorage.setItem(
+          SESSION_STORAGE_KEY,
+          JSON.stringify({
+            playerKey: state.unlockedPlayerKey,
+            playerName: state.playerName,
+            authToken: state.authToken || null,
+            pinHash: state.unlockedPinHash || null
+          })
+        );
+      } else {
+        sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      }
+    } catch (_) {
+      // Ignore storage errors
+    }
+  }
+
+  function restoreSessionFromBrowser() {
+    try {
+      const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.playerKey && parsed.playerName) {
+        state.unlockedPlayerKey = parsed.playerKey;
+        state.playerName = parsed.playerName;
+        state.authToken = parsed.authToken || null;
+        state.unlockedPinHash = parsed.pinHash || null;
+        if (!isApiAvailable()) {
+          state.currentProfile = getPlayerProfile(state.unlockedPlayerKey);
+        }
+      }
+    } catch (_) {
+      // Ignore
+    }
+  }
+
+  function syncAuthUI() {
+    const signedIn = Boolean(state.unlockedPlayerKey && state.playerName);
+    if (dom.navSigninBtn) dom.navSigninBtn.hidden = signedIn;
+    if (dom.navUserPill) dom.navUserPill.hidden = !signedIn;
+    if (dom.navUserName) dom.navUserName.textContent = state.playerName || "Player";
+
+    if (dom.entryGuestBox) dom.entryGuestBox.hidden = signedIn;
+    if (dom.entrySignedinBox) dom.entrySignedinBox.hidden = !signedIn;
+    if (dom.entryPlayerName) dom.entryPlayerName.textContent = state.playerName || "Player";
+  }
+
   function lockPersonalProfile() {
     state.unlockedPlayerKey = null;
     state.unlockedPinHash = null;
+    state.authToken = null;
+    state.currentProfile = null;
     state.playerName = "";
-    if (dom.playerNameInput) dom.playerNameInput.value = "";
-    if (dom.playerPinInput) dom.playerPinInput.value = "";
+    persistSessionToBrowser();
+    syncAuthUI();
+  }
+
+  function setAuthMode(mode) {
+    state.authMode = mode === "signup" ? "signup" : "signin";
+    const isSignup = state.authMode === "signup";
+    if (dom.authTabSignin) {
+      dom.authTabSignin.classList.toggle("active", !isSignup);
+      dom.authTabSignin.setAttribute("aria-selected", String(!isSignup));
+    }
+    if (dom.authTabSignup) {
+      dom.authTabSignup.classList.toggle("active", isSignup);
+      dom.authTabSignup.setAttribute("aria-selected", String(isSignup));
+    }
+    if (dom.authConfirmGroup) dom.authConfirmGroup.hidden = !isSignup;
+    if (dom.authConfirmInput) dom.authConfirmInput.required = isSignup;
+    if (dom.authPageTitle) {
+      dom.authPageTitle.textContent = isSignup ? "Create Your Player Account" : "Sign In to IDB Mastery Arena";
+    }
+    if (dom.authSubmitBtn) {
+      dom.authSubmitBtn.textContent = isSignup ? "Create Account & Continue" : "Sign In & Continue";
+    }
+    if (dom.authPinInput) {
+      dom.authPinInput.setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
+    }
+    if (dom.authError) dom.authError.textContent = "";
+  }
+
+  function openSignInPage(mode, postRedirect) {
+    state.postAuthRedirect = postRedirect || "landing";
+    setAuthMode(mode || "signin");
+    if (dom.authForm) dom.authForm.reset();
+    if (dom.authPinInput) dom.authPinInput.type = "password";
+    if (dom.toggleAuthPinBtn) dom.toggleAuthPinBtn.textContent = "Show";
+    switchView("signin");
+    if (dom.authNameInput) dom.authNameInput.focus();
+  }
+
+  async function authenticatePlayer(mode, playerName, pin) {
+    const cleanName = String(playerName || "").trim();
+    const cleanPin = String(pin || "");
+    if (!cleanName) return { ok: false, error: "Please enter your Player Name." };
+    if (cleanPin.length < 4) return { ok: false, error: "Passcode must be at least 4 characters." };
+
+    if (isApiAvailable()) {
+      const endpoint = mode === "signup" ? "/api/auth/signup" : "/api/auth/signin";
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ playerName: cleanName, pin: cleanPin })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          return { ok: false, error: data?.error || "Authentication failed." };
+        }
+        return {
+          ok: true,
+          token: data.token,
+          profile: {
+            playerKey: data.profile.playerKey,
+            playerName: data.profile.playerName,
+            sessionsCount: Number(data.profile.sessionsCount) || 0,
+            modules: hydrateProfileModules(data.profile.modules),
+            runs: Array.isArray(data.profile.runs) ? data.profile.runs : []
+          }
+        };
+      } catch (_) {
+        // Fallback below only if network unreachable
+      }
+    }
+
+    const resLocal = await verifyOrCreatePlayerProfile(cleanName, cleanPin, mode === "signin");
+    if (!resLocal.ok) return resLocal;
+    return {
+      ok: true,
+      token: null,
+      pinHash: resLocal.pinHash,
+      profile: resLocal.profile
+    };
+  }
+
+  async function fetchActivePlayerProfile() {
+    if (!state.unlockedPlayerKey) return null;
+
+    if (isApiAvailable() && state.authToken) {
+      try {
+        const res = await fetch("/api/analysis", {
+          headers: { Authorization: `Bearer ${state.authToken}` },
+          cache: "no-store"
+        });
+        if (res.status === 401) {
+          lockPersonalProfile();
+          return null;
+        }
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.profile) {
+            state.currentProfile = {
+              playerKey: data.profile.playerKey,
+              playerName: data.profile.playerName,
+              sessionsCount: Number(data.profile.sessionsCount) || 0,
+              modules: hydrateProfileModules(data.profile.modules),
+              runs: Array.isArray(data.profile.runs) ? data.profile.runs : []
+            };
+            return state.currentProfile;
+          }
+        }
+      } catch (_) {
+        // Fallback below
+      }
+    }
+
+    state.currentProfile = getPlayerProfile(state.unlockedPlayerKey) || state.currentProfile;
+    return state.currentProfile;
+  }
+
+  async function persistSessionAnalytics(historyEntries, runSummary) {
+    if (!state.unlockedPlayerKey || state.isAnonymousDrill) return;
+
+    const deltaAgg = buildModuleAggregates(historyEntries);
+    if (isApiAvailable() && state.authToken) {
+      try {
+        const res = await fetch("/api/analysis/session", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${state.authToken}`
+          },
+          body: JSON.stringify({ modulesDelta: deltaAgg, runSummary })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.profile) {
+            state.currentProfile = {
+              playerKey: data.profile.playerKey,
+              playerName: data.profile.playerName,
+              sessionsCount: Number(data.profile.sessionsCount) || 0,
+              modules: hydrateProfileModules(data.profile.modules),
+              runs: Array.isArray(data.profile.runs) ? data.profile.runs : []
+            };
+          }
+          return;
+        }
+      } catch (_) {
+        // Fallback below
+      }
+    }
+
+    saveSessionToPlayerProfile(state.unlockedPlayerKey, state.playerName, state.unlockedPinHash, historyEntries, runSummary);
+    state.currentProfile = getPlayerProfile(state.unlockedPlayerKey);
+  }
+
+  async function resetActivePlayerAnalytics() {
+    if (!state.unlockedPlayerKey) return;
+    if (isApiAvailable() && state.authToken) {
+      try {
+        const res = await fetch("/api/analysis", {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${state.authToken}` }
+        });
+        if (res.ok) {
+          if (state.currentProfile) {
+            state.currentProfile.sessionsCount = 0;
+            state.currentProfile.modules = createEmptyAggregates();
+            state.currentProfile.runs = [];
+          }
+          return;
+        }
+      } catch (_) {
+        // Fallback below
+      }
+    }
+    resetPlayerProfile(state.unlockedPlayerKey);
+    if (state.currentProfile) {
+      state.currentProfile.sessionsCount = 0;
+      state.currentProfile.modules = createEmptyAggregates();
+      state.currentProfile.runs = [];
+    }
   }
 
   function analyzeModules(aggByModule) {
@@ -1053,15 +1308,19 @@
       .join("");
   }
 
-  function renderAnalysisView() {
+  async function renderAnalysisView() {
     if (!dom.analysisLockCard || !dom.analysisDashboard) return;
 
-    const profile = state.unlockedPlayerKey ? getPlayerProfile(state.unlockedPlayerKey) : null;
+    if (!state.unlockedPlayerKey) {
+      dom.analysisLockCard.hidden = false;
+      dom.analysisDashboard.hidden = true;
+      return;
+    }
+
+    const profile = (await fetchActivePlayerProfile()) || state.currentProfile;
     if (!profile) {
       dom.analysisLockCard.hidden = false;
       dom.analysisDashboard.hidden = true;
-      if (dom.unlockError) dom.unlockError.textContent = "";
-      if (dom.unlockPinInput) dom.unlockPinInput.value = "";
       return;
     }
 
@@ -1188,8 +1447,8 @@
   }
 
   function openAnalysisPage() {
-    renderAnalysisView();
     switchView("analysis");
+    void renderAnalysisView();
   }
 
   function renderWeakModuleReport() {
@@ -1267,21 +1526,15 @@
     const weakestInRun = sessionReport.primaryWeak ? sessionReport.primaryWeak.moduleTitle : "All Balanced";
 
     if (state.unlockedPlayerKey && !state.isAnonymousDrill) {
-      saveSessionToPlayerProfile(
-        state.unlockedPlayerKey,
-        state.playerName,
-        state.unlockedPinHash,
-        state.history,
-        {
-          date: dateLabel,
-          isPracticeDrill: state.isPracticeDrill,
-          score: state.score,
-          maxScore,
-          percentage,
-          formattedTime,
-          weakestModuleTitle: weakestInRun
-        }
-      );
+      void persistSessionAnalytics(state.history, {
+        date: dateLabel,
+        isPracticeDrill: state.isPracticeDrill,
+        score: state.score,
+        maxScore,
+        percentage,
+        formattedTime,
+        weakestModuleTitle: weakestInRun
+      });
     }
 
     if (!state.isPracticeDrill) {
@@ -1577,56 +1830,108 @@
 
   // ==================== EVENT BINDINGS ====================
   function bindEvents() {
-    // Player form submit (Verifies / Sets Private Passcode)
-    dom.startExamForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const name = dom.playerNameInput.value.trim();
-      const pin = dom.playerPinInput ? dom.playerPinInput.value : "";
+    // Landing Guest vs Signed-In Actions
+    if (dom.landingSigninBtn) {
+      dom.landingSigninBtn.addEventListener("click", () => openSignInPage("signin", "landing"));
+    }
+    if (dom.landingSignupBtn) {
+      dom.landingSignupBtn.addEventListener("click", () => openSignInPage("signup", "landing"));
+    }
+    if (dom.startExamBtn) {
+      dom.startExamBtn.addEventListener("click", () => {
+        if (!state.unlockedPlayerKey || !state.playerName) {
+          openSignInPage("signin", "exam");
+          return;
+        }
+        startExam(state.playerName);
+      });
+    }
+    if (dom.navSigninBtn) {
+      dom.navSigninBtn.addEventListener("click", () => openSignInPage("signin", "landing"));
+    }
+    if (dom.navSignoutBtn) {
+      dom.navSignoutBtn.addEventListener("click", () => {
+        lockPersonalProfile();
+        switchView("landing");
+      });
+    }
+    if (dom.landingSignoutBtn) {
+      dom.landingSignoutBtn.addEventListener("click", () => {
+        lockPersonalProfile();
+        switchView("landing");
+      });
+    }
+    if (dom.landingLeaderboardAuthBtn) {
+      dom.landingLeaderboardAuthBtn.addEventListener("click", openLeaderboard);
+    }
 
-      if (!name) {
-        dom.playerNameInput.classList.add("input-invalid");
-        dom.playerNameError.textContent = "Please enter your name before starting the exam.";
-        dom.playerNameInput.focus();
-        return;
-      }
-      dom.playerNameInput.classList.remove("input-invalid");
-      dom.playerNameError.textContent = "";
+    // Dedicated Sign In / Create Account Page
+    if (dom.authTabSignin) {
+      dom.authTabSignin.addEventListener("click", () => setAuthMode("signin"));
+    }
+    if (dom.authTabSignup) {
+      dom.authTabSignup.addEventListener("click", () => setAuthMode("signup"));
+    }
+    if (dom.toggleAuthPinBtn && dom.authPinInput) {
+      dom.toggleAuthPinBtn.addEventListener("click", () => {
+        const show = dom.authPinInput.type === "password";
+        dom.authPinInput.type = show ? "text" : "password";
+        dom.toggleAuthPinBtn.textContent = show ? "Hide" : "Show";
+      });
+    }
+    if (dom.authBackHomeBtn) {
+      dom.authBackHomeBtn.addEventListener("click", () => switchView("landing"));
+    }
+    if (dom.authForm) {
+      dom.authForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = dom.authNameInput ? dom.authNameInput.value.trim() : "";
+        const pin = dom.authPinInput ? dom.authPinInput.value : "";
+        const confirmPin = dom.authConfirmInput ? dom.authConfirmInput.value : "";
 
-      if (pin.length < 4) {
-        if (dom.playerPinInput) dom.playerPinInput.classList.add("input-invalid");
-        if (dom.playerPinError) dom.playerPinError.textContent = "Enter a 4+ character passcode to lock your private analysis.";
-        if (dom.playerPinInput) dom.playerPinInput.focus();
-        return;
-      }
+        if (!name) {
+          if (dom.authError) dom.authError.textContent = "Please enter your Player Name.";
+          if (dom.authNameInput) dom.authNameInput.focus();
+          return;
+        }
+        if (pin.length < 4) {
+          if (dom.authError) dom.authError.textContent = "Passcode must be at least 4 characters.";
+          if (dom.authPinInput) dom.authPinInput.focus();
+          return;
+        }
+        if (state.authMode === "signup" && pin !== confirmPin) {
+          if (dom.authError) dom.authError.textContent = "Passcodes do not match.";
+          if (dom.authConfirmInput) dom.authConfirmInput.focus();
+          return;
+        }
 
-      const auth = await verifyOrCreatePlayerProfile(name, pin, false);
-      if (!auth.ok) {
-        if (dom.playerPinInput) dom.playerPinInput.classList.add("input-invalid");
-        if (dom.playerPinError) dom.playerPinError.textContent = auth.error;
-        if (dom.playerPinInput) dom.playerPinInput.focus();
-        return;
-      }
+        if (dom.authSubmitBtn) dom.authSubmitBtn.disabled = true;
+        if (dom.authError) dom.authError.textContent = "";
 
-      if (dom.playerPinInput) dom.playerPinInput.classList.remove("input-invalid");
-      if (dom.playerPinError) dom.playerPinError.textContent = "";
+        const result = await authenticatePlayer(state.authMode, name, pin);
+        if (dom.authSubmitBtn) dom.authSubmitBtn.disabled = false;
 
-      state.unlockedPlayerKey = normalizePlayerKey(name);
-      state.unlockedPinHash = auth.pinHash;
-      startExam(name);
-    });
+        if (!result.ok) {
+          if (dom.authError) dom.authError.textContent = result.error;
+          return;
+        }
 
-    dom.playerNameInput.addEventListener("input", () => {
-      if (dom.playerNameInput.value.trim()) {
-        dom.playerNameInput.classList.remove("input-invalid");
-        dom.playerNameError.textContent = "";
-      }
-    });
+        state.unlockedPlayerKey = result.profile.playerKey;
+        state.playerName = result.profile.playerName;
+        state.authToken = result.token || null;
+        state.unlockedPinHash = result.pinHash || null;
+        state.currentProfile = result.profile;
+        persistSessionToBrowser();
+        syncAuthUI();
 
-    if (dom.playerPinInput) {
-      dom.playerPinInput.addEventListener("input", () => {
-        if (dom.playerPinInput.value.length >= 4) {
-          dom.playerPinInput.classList.remove("input-invalid");
-          if (dom.playerPinError) dom.playerPinError.textContent = "";
+        const dest = state.postAuthRedirect;
+        state.postAuthRedirect = "landing";
+        if (dest === "exam") {
+          startExam(state.playerName);
+        } else if (dest === "analysis") {
+          openAnalysisPage();
+        } else {
+          switchView("landing");
         }
       });
     }
@@ -1639,10 +1944,9 @@
     dom.quitExamBtn.addEventListener("click", () => {
       openConfirm(
         "Quit Active Exam?",
-        "Your current exam progress will not be saved to the leaderboard. Lock profile and return to the Revision Hub?",
+        "Your current exam progress will not be saved to the leaderboard. Return to the Revision Hub?",
         () => {
           stopTimer();
-          lockPersonalProfile();
           switchView("landing");
         }
       );
@@ -1677,13 +1981,10 @@
     if (dom.resultsAnalysisBtn) {
       dom.resultsAnalysisBtn.addEventListener("click", openAnalysisPage);
     }
-    dom.resultsHomeBtn.addEventListener("click", () => {
-      lockPersonalProfile();
-      switchView("landing");
-    });
+    dom.resultsHomeBtn.addEventListener("click", () => switchView("landing"));
     dom.resultsLeaderboardBtn.addEventListener("click", openLeaderboard);
 
-    // Personal Analysis navigation & lock/unlock controls
+    // Personal Analysis navigation & sign-in/reset controls
     if (dom.navAnalysisBtn) {
       dom.navAnalysisBtn.addEventListener("click", () => {
         if (!dom.views.arena.hidden) {
@@ -1703,34 +2004,20 @@
     if (dom.landingAnalysisBtn) {
       dom.landingAnalysisBtn.addEventListener("click", openAnalysisPage);
     }
+    if (dom.analysisGotoSigninBtn) {
+      dom.analysisGotoSigninBtn.addEventListener("click", () => openSignInPage("signin", "analysis"));
+    }
+    if (dom.analysisGotoSignupBtn) {
+      dom.analysisGotoSignupBtn.addEventListener("click", () => openSignInPage("signup", "analysis"));
+    }
     if (dom.analysisBackHomeBtn) {
       dom.analysisBackHomeBtn.addEventListener("click", () => switchView("landing"));
-    }
-
-    if (dom.analysisUnlockForm) {
-      dom.analysisUnlockForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const name = dom.unlockNameInput ? dom.unlockNameInput.value.trim() : "";
-        const pin = dom.unlockPinInput ? dom.unlockPinInput.value : "";
-
-        const auth = await verifyOrCreatePlayerProfile(name, pin, true);
-        if (!auth.ok) {
-          if (dom.unlockError) dom.unlockError.textContent = auth.error;
-          return;
-        }
-
-        if (dom.unlockError) dom.unlockError.textContent = "";
-        state.playerName = auth.profile.playerName;
-        state.unlockedPlayerKey = auth.profile.playerKey;
-        state.unlockedPinHash = auth.pinHash;
-        renderAnalysisView();
-      });
     }
 
     if (dom.analysisLockBtn) {
       dom.analysisLockBtn.addEventListener("click", () => {
         lockPersonalProfile();
-        renderAnalysisView();
+        switchView("landing");
       });
     }
 
@@ -1739,11 +2026,10 @@
         if (!state.unlockedPlayerKey) return;
         openConfirm(
           "Delete Your Private Analysis?",
-          "This permanently deletes only your saved weak-module diagnostics and private run history on this device. Other players and the Leaderboard are unaffected.",
-          () => {
-            resetPlayerProfile(state.unlockedPlayerKey);
-            lockPersonalProfile();
-            renderAnalysisView();
+          "This clears your personal weak-module diagnostics and run history while keeping your login account. Other players and the Leaderboard are unaffected.",
+          async () => {
+            await resetActivePlayerAnalytics();
+            await renderAnalysisView();
           }
         );
       });
@@ -1846,6 +2132,8 @@
     }
 
     initRevisionDrawers();
+    restoreSessionFromBrowser();
+    syncAuthUI();
     bindEvents();
     switchView("landing");
 
