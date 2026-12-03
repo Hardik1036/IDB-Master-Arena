@@ -10,8 +10,9 @@
   const DRILL_QUESTION_COUNT = 20;
   const MARKS_PER_QUESTION = 2;
   const LEADERBOARD_KEY = "idb_mastery_arena_leaderboard_v1";
-  const ANALYTICS_KEY = "idb_mastery_arena_analytics_v1";
-  const LAST_PLAYER_KEY = "idb_mastery_arena_last_player_v1";
+  const PROFILES_KEY = "idb_mastery_arena_profiles_v2";
+  const LEGACY_ANALYTICS_KEY = "idb_mastery_arena_analytics_v1";
+  const LEGACY_PLAYER_KEY = "idb_mastery_arena_last_player_v1";
   const OPTION_KEYS = ["A", "B", "C", "D"];
 
   const MODULE_META = {
@@ -49,7 +50,10 @@
 
   const state = {
     playerName: "",
+    unlockedPlayerKey: null,
+    unlockedPinHash: null,
     isPracticeDrill: false,
+    isAnonymousDrill: false,
     drillTargetModules: [],
     examQuestions: [],
     currentIndex: 0,
@@ -61,7 +65,6 @@
     skippedCount: 0,
     history: [], // { question, selected, status, marks, timeSpentSec, falsePositives, falseNegatives, nearMiss }
     questionStartMs: 0,
-    diagScope: "session",
     elapsedSeconds: 0,
     timerId: null,
     latestRunId: null,
@@ -74,16 +77,20 @@
     views: {
       landing: document.getElementById("view-landing"),
       arena: document.getElementById("view-arena"),
-      results: document.getElementById("view-results")
+      results: document.getElementById("view-results"),
+      analysis: document.getElementById("view-analysis")
     },
     brandHome: document.getElementById("brand-home"),
     bankCountPill: document.getElementById("bank-count-pill"),
+    navAnalysisBtn: document.getElementById("nav-analysis-btn"),
     navLeaderboardBtn: document.getElementById("nav-leaderboard-btn"),
+    landingAnalysisBtn: document.getElementById("landing-analysis-btn"),
     landingLeaderboardBtn: document.getElementById("landing-leaderboard-btn"),
     startExamForm: document.getElementById("start-exam-form"),
     playerNameInput: document.getElementById("player-name-input"),
     playerNameError: document.getElementById("player-name-error"),
-    landingWeaknessRadar: document.getElementById("landing-weakness-radar"),
+    playerPinInput: document.getElementById("player-pin-input"),
+    playerPinError: document.getElementById("player-pin-error"),
     modulesGrid: document.getElementById("modules-grid"),
     trapsCheatCard: document.getElementById("traps-cheat-card"),
     toggleTrapsBtn: document.getElementById("toggle-traps-btn"),
@@ -131,8 +138,28 @@
     resultsReviewList: document.getElementById("results-review-list"),
     playAgainBtn: document.getElementById("play-again-btn"),
     drillWeakBtn: document.getElementById("drill-weak-btn"),
+    resultsAnalysisBtn: document.getElementById("results-analysis-btn"),
     resultsLeaderboardBtn: document.getElementById("results-leaderboard-btn"),
     resultsHomeBtn: document.getElementById("results-home-btn"),
+
+    // Personal Analysis View
+    analysisLockCard: document.getElementById("analysis-lock-card"),
+    analysisUnlockForm: document.getElementById("analysis-unlock-form"),
+    unlockNameInput: document.getElementById("unlock-name-input"),
+    unlockPinInput: document.getElementById("unlock-pin-input"),
+    unlockError: document.getElementById("unlock-error"),
+    analysisBackHomeBtn: document.getElementById("analysis-back-home-btn"),
+    analysisDashboard: document.getElementById("analysis-dashboard"),
+    analysisPlayerTitle: document.getElementById("analysis-player-title"),
+    analysisProfileMeta: document.getElementById("analysis-profile-meta"),
+    analysisHeroSub: document.getElementById("analysis-hero-sub"),
+    analysisDrillWeakBtn: document.getElementById("analysis-drill-weak-btn"),
+    analysisLockBtn: document.getElementById("analysis-lock-btn"),
+    analysisResetBtn: document.getElementById("analysis-reset-btn"),
+    analysisKpiStrip: document.getElementById("analysis-kpi-strip"),
+    analysisModuleMatrix: document.getElementById("analysis-module-matrix"),
+    analysisDiagnosticsGrid: document.getElementById("analysis-diagnostics-grid"),
+    analysisRunsList: document.getElementById("analysis-runs-list"),
 
     // Modals
     leaderboardModal: document.getElementById("leaderboard-modal"),
@@ -266,8 +293,14 @@
         if (drillBtn) {
           const modId = Number(drillBtn.dataset.drillModule);
           if (modId >= 1 && modId <= 6) {
-            const candidateName = (dom.playerNameInput && dom.playerNameInput.value.trim()) || state.playerName || "Practice Candidate";
-            startPracticeDrill([modId], candidateName);
+            const isVerifiedPlayer =
+              Boolean(state.unlockedPlayerKey) &&
+              normalizePlayerKey(state.playerName) === state.unlockedPlayerKey;
+            startPracticeDrill(
+              [modId],
+              isVerifiedPlayer ? state.playerName : "Guest Practice",
+              !isVerifiedPlayer
+            );
           }
           return;
         }
@@ -319,9 +352,10 @@
     return id >= 1 && id <= 6 ? id : 1;
   }
 
-  function resetExamRunState(playerName, questions, isDrill, targetModules) {
+  function resetExamRunState(playerName, questions, isDrill, targetModules, isAnonymousDrill) {
     state.playerName = playerName;
     state.isPracticeDrill = Boolean(isDrill);
+    state.isAnonymousDrill = Boolean(isAnonymousDrill);
     state.drillTargetModules = Array.isArray(targetModules) ? targetModules.slice() : [];
     state.examQuestions = questions;
     state.currentIndex = 0;
@@ -333,7 +367,6 @@
     state.skippedCount = 0;
     state.history = [];
     state.latestRunId = null;
-    state.diagScope = "session";
 
     if (dom.hudModePill) {
       dom.hudModePill.textContent = isDrill ? "Practice Drill • Unranked" : "Official 25-MSQ Exam";
@@ -354,24 +387,17 @@
     }
 
     const sampleSize = Math.min(EXAM_QUESTION_COUNT, bank.length);
-    try {
-      localStorage.setItem(LAST_PLAYER_KEY, playerName);
-    } catch (_) {
-      // Ignore storage quota errors
-    }
-
-    resetExamRunState(playerName, fisherYatesSample(bank, sampleSize), false, []);
+    resetExamRunState(playerName, fisherYatesSample(bank, sampleSize), false, [], false);
   }
 
-  function startPracticeDrill(targetModuleIds, playerNameOverride) {
+  function startPracticeDrill(targetModuleIds, playerNameOverride, forceAnonymous) {
     const bank = getQuestionBank();
     if (bank.length === 0) return;
 
-    const candidateName =
-      (playerNameOverride && String(playerNameOverride).trim()) ||
-      state.playerName ||
-      (dom.playerNameInput && dom.playerNameInput.value.trim()) ||
-      "Practice Candidate";
+    const anonymous = Boolean(forceAnonymous) || !state.unlockedPlayerKey;
+    const candidateName = anonymous
+      ? "Guest Practice"
+      : ((playerNameOverride && String(playerNameOverride).trim()) || state.playerName || "Player");
 
     const targetSet = new Set(
       (Array.isArray(targetModuleIds) ? targetModuleIds : [])
@@ -398,7 +424,7 @@
     }
 
     if (sampled.length === 0) return;
-    resetExamRunState(candidateName, sampled, true, Array.from(targetSet));
+    resetExamRunState(candidateName, sampled, true, Array.from(targetSet), anonymous);
   }
 
   function updateHud() {
@@ -692,30 +718,144 @@
     return agg;
   }
 
-  function loadCumulativeAnalytics() {
+  function normalizePlayerKey(name) {
+    return String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
+  }
+
+  function syncFallbackHash(input) {
+    let h1 = 0xdeadbeef ^ input.length;
+    let h2 = 0x41c6ce57 ^ input.length;
+    for (let i = 0; i < input.length; i += 1) {
+      const ch = input.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+  }
+
+  async function hashPasscode(pin, playerKey) {
+    const material = `idb-arena-v2:${normalizePlayerKey(playerKey)}:${String(pin || "")}`;
     try {
-      const raw = localStorage.getItem(ANALYTICS_KEY);
-      if (!raw) return { sessionsCount: 0, modules: createEmptyAggregates() };
-      const parsed = JSON.parse(raw);
-      const base = createEmptyAggregates();
-      if (parsed && parsed.modules) {
-        for (let id = 1; id <= 6; id += 1) {
-          if (parsed.modules[id]) {
-            base[id] = { ...base[id], ...parsed.modules[id], moduleId: id, moduleTitle: MODULE_META[id].shortTitle };
-          }
-        }
+      if (typeof window !== "undefined" && window.crypto && window.crypto.subtle && typeof TextEncoder !== "undefined") {
+        const bytes = new TextEncoder().encode(material);
+        const digest = await window.crypto.subtle.digest("SHA-256", bytes);
+        return Array.from(new Uint8Array(digest))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
       }
-      return { sessionsCount: Number(parsed && parsed.sessionsCount) || 0, modules: base };
     } catch (_) {
-      return { sessionsCount: 0, modules: createEmptyAggregates() };
+      // Fallback below
+    }
+    return `fb_${syncFallbackHash(material)}`;
+  }
+
+  function loadAllProfiles() {
+    try {
+      const raw = localStorage.getItem(PROFILES_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch (_) {
+      return {};
     }
   }
 
-  function saveSessionToCumulativeAnalytics(historyEntries) {
-    const current = loadCumulativeAnalytics();
+  function saveAllProfiles(profilesMap) {
+    try {
+      localStorage.setItem(PROFILES_KEY, JSON.stringify(profilesMap));
+    } catch (_) {
+      // Ignore storage quota errors
+    }
+  }
+
+  function hydrateProfileModules(rawModules) {
+    const base = createEmptyAggregates();
+    if (rawModules && typeof rawModules === "object") {
+      for (let id = 1; id <= 6; id += 1) {
+        if (rawModules[id]) {
+          base[id] = { ...base[id], ...rawModules[id], moduleId: id, moduleTitle: MODULE_META[id].shortTitle };
+        }
+      }
+    }
+    return base;
+  }
+
+  function getPlayerProfile(playerKey) {
+    const key = normalizePlayerKey(playerKey);
+    if (!key) return null;
+    const all = loadAllProfiles();
+    const record = all[key];
+    if (!record || typeof record !== "object") return null;
+    return {
+      playerKey: key,
+      playerName: record.playerName || key,
+      pinHash: record.pinHash || null,
+      sessionsCount: Number(record.sessionsCount) || 0,
+      modules: hydrateProfileModules(record.modules),
+      runs: Array.isArray(record.runs) ? record.runs : []
+    };
+  }
+
+  async function verifyOrCreatePlayerProfile(playerName, pin, requireExisting) {
+    const cleanName = String(playerName || "").trim();
+    const cleanPin = String(pin || "");
+    const key = normalizePlayerKey(cleanName);
+    if (!key) return { ok: false, error: "Please enter a valid Player Name." };
+    if (cleanPin.length < 4) return { ok: false, error: "Passcode must be at least 4 characters." };
+
+    const computedHash = await hashPasscode(cleanPin, key);
+    const existing = getPlayerProfile(key);
+
+    if (existing && existing.pinHash) {
+      if (existing.pinHash !== computedHash) {
+        return {
+          ok: false,
+          error: "Incorrect passcode for this Player Name. Enter your own passcode or use a unique Player Name."
+        };
+      }
+      return { ok: true, profile: existing, pinHash: computedHash };
+    }
+
+    if (requireExisting && !existing) {
+      return {
+        ok: false,
+        error: "No saved analysis profile found for this Player Name yet. Complete an exam or practice drill first."
+      };
+    }
+
+    const all = loadAllProfiles();
+    const fresh = existing || {
+      playerName: cleanName,
+      pinHash: computedHash,
+      sessionsCount: 0,
+      modules: createEmptyAggregates(),
+      runs: []
+    };
+    fresh.pinHash = computedHash;
+    all[key] = fresh;
+    saveAllProfiles(all);
+
+    return { ok: true, profile: getPlayerProfile(key), pinHash: computedHash };
+  }
+
+  function saveSessionToPlayerProfile(playerKey, playerName, pinHash, historyEntries, runSummary) {
+    const key = normalizePlayerKey(playerKey);
+    if (!key) return null;
+
+    const all = loadAllProfiles();
+    const existing = getPlayerProfile(key) || {
+      playerName: String(playerName || key).trim(),
+      pinHash: pinHash || null,
+      sessionsCount: 0,
+      modules: createEmptyAggregates(),
+      runs: []
+    };
+
     const sessionAgg = buildModuleAggregates(historyEntries);
     for (let id = 1; id <= 6; id += 1) {
-      const dst = current.modules[id];
+      const dst = existing.modules[id];
       const src = sessionAgg[id];
       dst.total += src.total;
       dst.correct += src.correct;
@@ -728,21 +868,41 @@
       dst.fnQuestions += src.fnQuestions;
       dst.nearMissCount += src.nearMissCount;
     }
-    current.sessionsCount += 1;
-    try {
-      localStorage.setItem(ANALYTICS_KEY, JSON.stringify(current));
-    } catch (_) {
-      // Ignore storage quota errors
+
+    existing.playerName = String(playerName || existing.playerName).trim();
+    if (pinHash) existing.pinHash = pinHash;
+    existing.sessionsCount += 1;
+    if (runSummary) {
+      existing.runs = [runSummary].concat(Array.isArray(existing.runs) ? existing.runs : []).slice(0, 30);
     }
-    return current;
+
+    all[key] = {
+      playerName: existing.playerName,
+      pinHash: existing.pinHash,
+      sessionsCount: existing.sessionsCount,
+      modules: existing.modules,
+      runs: existing.runs
+    };
+    saveAllProfiles(all);
+    return existing;
   }
 
-  function resetCumulativeAnalytics() {
-    try {
-      localStorage.removeItem(ANALYTICS_KEY);
-    } catch (_) {
-      // Ignore
+  function resetPlayerProfile(playerKey) {
+    const key = normalizePlayerKey(playerKey);
+    if (!key) return;
+    const all = loadAllProfiles();
+    if (Object.prototype.hasOwnProperty.call(all, key)) {
+      delete all[key];
+      saveAllProfiles(all);
     }
+  }
+
+  function lockPersonalProfile() {
+    state.unlockedPlayerKey = null;
+    state.unlockedPinHash = null;
+    state.playerName = "";
+    if (dom.playerNameInput) dom.playerNameInput.value = "";
+    if (dom.playerPinInput) dom.playerPinInput.value = "";
   }
 
   function analyzeModules(aggByModule) {
@@ -864,86 +1024,8 @@
     };
   }
 
-  function renderLandingWeaknessRadar() {
-    if (!dom.landingWeaknessRadar) return;
-    const cumulative = loadCumulativeAnalytics();
-    const report = analyzeModules(cumulative.modules);
-
-    if (report.totalAttempted === 0) {
-      dom.landingWeaknessRadar.hidden = true;
-      dom.landingWeaknessRadar.innerHTML = "";
-      return;
-    }
-
-    const focusModules = report.evaluated.slice(0, 3);
-    const primaryTarget = report.primaryWeak || report.evaluated[0];
-    const targetIds = report.weakIds.length > 0 ? report.weakIds : [report.evaluated[0].moduleId];
-
-    const pillsHtml = focusModules
-      .map(
-        (m) => `
-          <div class="diag-mod-card tier-${m.tierKey}">
-            <div class="diag-mod-top">
-              <span class="diag-mod-title">${escapeHtml(m.moduleTitle)}</span>
-              <span class="diag-tier-badge">${escapeHtml(m.tierLabel)}</span>
-            </div>
-            <div class="diag-metrics-row">
-              <span class="diag-metric-chip mono">Weakness: ${m.weaknessScore}/100</span>
-              <span class="diag-metric-chip mono">${m.correct}/${m.total} (${m.accuracy}%)</span>
-              <span class="diag-metric-chip">${escapeHtml(m.rootCauseTag)}</span>
-            </div>
-            <p class="diag-cause-text">${escapeHtml(m.diagnosis)}</p>
-            <div class="diag-card-actions">
-              <button type="button" class="btn-link-subtle" data-open-notes="${m.moduleId}">Review Module ${m.moduleId} Notes →</button>
-              <button type="button" class="btn-module-drill" data-radar-drill="${m.moduleId}">Practice Module ${m.moduleId}</button>
-            </div>
-          </div>
-        `
-      )
-      .join("");
-
-    dom.landingWeaknessRadar.hidden = false;
-    dom.landingWeaknessRadar.innerHTML = `
-      <div class="diag-header">
-        <div>
-          <span class="section-kicker">Personal Diagnostic Profile • ${cumulative.sessionsCount} Completed Run${cumulative.sessionsCount === 1 ? "" : "s"}</span>
-          <h3>${primaryTarget ? `Priority Focus: ${escapeHtml(primaryTarget.moduleTitle)}` : "Cumulative Mastery Radar — All Modules Strong"}</h3>
-          <p class="muted-text">Overall historical precision: <strong class="mono">${report.globalAccuracy}%</strong> across <strong class="mono">${report.totalAttempted}</strong> answered MSQs (avg <strong class="mono">${report.globalAvgTimeSec}s/q</strong>).</p>
-        </div>
-        <div class="diag-controls">
-          <button type="button" class="btn btn-amber-outline btn-sm" id="landing-drill-weak-btn" data-target-mods="${targetIds.join(",")}">
-            ${report.weakIds.length > 0 ? `Drill ${report.weakIds.length} Weak Module${report.weakIds.length > 1 ? "s" : ""}` : "Timed Mixed Drill"} (20 MSQs)
-          </button>
-          <button type="button" class="btn btn-ghost btn-sm" id="landing-reset-analytics-btn">Reset Profile</button>
-        </div>
-      </div>
-      <div class="weakness-cards-grid">${pillsHtml}</div>
-    `;
-  }
-
-  function renderWeakModuleReport() {
-    if (!dom.weakModuleReport) return;
-
-    const cumulative = loadCumulativeAnalytics();
-    const useCumulative = state.diagScope === "cumulative" && cumulative.sessionsCount > 0;
-    const agg = useCumulative ? cumulative.modules : buildModuleAggregates(state.history);
-    const report = analyzeModules(agg);
-
-    if (dom.drillWeakBtn) {
-      if (report.weakIds.length > 0) {
-        dom.drillWeakBtn.hidden = false;
-        dom.drillWeakBtn.textContent = `Drill ${report.weakIds.length} Weak Module${report.weakIds.length > 1 ? "s" : ""} (Unranked)`;
-        dom.drillWeakBtn.dataset.targetMods = report.weakIds.join(",");
-      } else {
-        dom.drillWeakBtn.hidden = true;
-      }
-    }
-
-    const weakest = report.evaluated[0] || null;
-    const strongest = report.evaluated.length > 0 ? report.evaluated[report.evaluated.length - 1] : null;
-    const nearMissSum = report.evaluated.reduce((acc, m) => acc + m.nearMissCount, 0);
-
-    const cardsHtml = report.evaluated
+  function renderDiagnosticCardsHtml(evaluated) {
+    return evaluated
       .map(
         (m) => `
           <article class="diag-mod-card tier-${m.tierKey}">
@@ -955,8 +1037,8 @@
               <span class="diag-tier-badge">${escapeHtml(m.tierLabel)}</span>
             </div>
             <div class="diag-metrics-row">
-              <span class="diag-metric-chip mono">Weakness Index: ${m.weaknessScore}/100</span>
-              <span class="diag-metric-chip mono">Acc: ${m.correct}/${m.total} (${m.accuracy}%)</span>
+              <span class="diag-metric-chip mono">Weakness: ${m.weaknessScore}/100</span>
+              <span class="diag-metric-chip mono">${m.correct}/${m.total} (${m.accuracy}%)</span>
               <span class="diag-metric-chip">${escapeHtml(m.rootCauseTag)}</span>
             </div>
             <p class="diag-cause-text">${escapeHtml(m.diagnosis)}</p>
@@ -969,23 +1051,178 @@
         `
       )
       .join("");
+  }
 
+  function renderAnalysisView() {
+    if (!dom.analysisLockCard || !dom.analysisDashboard) return;
+
+    const profile = state.unlockedPlayerKey ? getPlayerProfile(state.unlockedPlayerKey) : null;
+    if (!profile) {
+      dom.analysisLockCard.hidden = false;
+      dom.analysisDashboard.hidden = true;
+      if (dom.unlockError) dom.unlockError.textContent = "";
+      if (dom.unlockPinInput) dom.unlockPinInput.value = "";
+      return;
+    }
+
+    dom.analysisLockCard.hidden = true;
+    dom.analysisDashboard.hidden = false;
+
+    const report = analyzeModules(profile.modules);
+    const byId = new Map(report.evaluated.map((m) => [m.moduleId, m]));
+    const weakest = report.evaluated[0] || null;
+    const strongest = report.evaluated.length > 0 ? report.evaluated[report.evaluated.length - 1] : null;
+    const nearMissSum = report.evaluated.reduce((acc, m) => acc + m.nearMissCount, 0);
+
+    dom.analysisPlayerTitle.textContent = `${profile.playerName} — Personal Analysis`;
+    dom.analysisProfileMeta.textContent = `${profile.sessionsCount} Completed Run${profile.sessionsCount === 1 ? "" : "s"} • ${report.totalAttempted} MSQs Evaluated`;
+    dom.analysisHeroSub.textContent = "Private cumulative analytics strictly isolated to your verified profile.";
+
+    if (dom.analysisDrillWeakBtn) {
+      if (report.weakIds.length > 0) {
+        dom.analysisDrillWeakBtn.hidden = false;
+        dom.analysisDrillWeakBtn.textContent = `Drill ${report.weakIds.length} Weak Module${report.weakIds.length > 1 ? "s" : ""} (Unranked)`;
+        dom.analysisDrillWeakBtn.dataset.targetMods = report.weakIds.join(",");
+      } else {
+        dom.analysisDrillWeakBtn.hidden = true;
+      }
+    }
+
+    dom.analysisKpiStrip.innerHTML = `
+      <div class="diag-kpi">
+        <span class="diag-kpi-label">Cumulative Precision</span>
+        <span class="diag-kpi-val mono">${report.totalAttempted > 0 ? `${report.globalAccuracy}%` : "—"}</span>
+      </div>
+      <div class="diag-kpi">
+        <span class="diag-kpi-label">Weakest Module</span>
+        <span class="diag-kpi-val">${weakest ? escapeHtml(weakest.moduleTitle.replace(/^Module \d+:\s*/, "M" + weakest.moduleId + ": ")) : "—"}</span>
+      </div>
+      <div class="diag-kpi">
+        <span class="diag-kpi-label">Strongest Module</span>
+        <span class="diag-kpi-val">${strongest ? escapeHtml(strongest.moduleTitle.replace(/^Module \d+:\s*/, "M" + strongest.moduleId + ": ")) : "—"}</span>
+      </div>
+      <div class="diag-kpi">
+        <span class="diag-kpi-label">Weak / Borderline Modules</span>
+        <span class="diag-kpi-val mono">${report.weakIds.length} / 6</span>
+      </div>
+      <div class="diag-kpi">
+        <span class="diag-kpi-label">Avg Time &amp; Near Misses</span>
+        <span class="diag-kpi-val mono">${report.globalAvgTimeSec}s/q • ${nearMissSum} near</span>
+      </div>
+    `;
+
+    // All 6-Module Matrix
+    const matrixCards = [];
+    for (let id = 1; id <= 6; id += 1) {
+      const m = byId.get(id);
+      const shortName = MODULE_META[id].shortTitle.replace(/^Module \d+:\s*/, "");
+      if (!m) {
+        matrixCards.push(`
+          <div class="matrix-tile tier-untested">
+            <div class="matrix-tile-top">
+              <div>
+                <div class="matrix-mod-num">Module ${id}</div>
+                <div class="matrix-mod-title">${escapeHtml(shortName)}</div>
+              </div>
+              <span class="diag-tier-badge" style="background:var(--bg-code);color:var(--text-muted);">Untested</span>
+            </div>
+            <div class="matrix-bar-track"><div class="matrix-bar-fill" style="width:0%;"></div></div>
+            <div class="matrix-tile-stats"><span>0 MSQs answered</span><span class="mono">—</span></div>
+            <div class="diag-card-actions">
+              <button type="button" class="btn-link-subtle" data-open-notes="${id}">Notes →</button>
+              <button type="button" class="btn-module-drill" data-radar-drill="${id}">Start Module ${id}</button>
+            </div>
+          </div>
+        `);
+      } else {
+        matrixCards.push(`
+          <div class="matrix-tile tier-${m.tierKey}">
+            <div class="matrix-tile-top">
+              <div>
+                <div class="matrix-mod-num">Module ${id}</div>
+                <div class="matrix-mod-title">${escapeHtml(shortName)}</div>
+              </div>
+              <span class="diag-tier-badge">${escapeHtml(m.tierLabel)}</span>
+            </div>
+            <div class="matrix-bar-track"><div class="matrix-bar-fill" style="width:${m.accuracy}%;"></div></div>
+            <div class="matrix-tile-stats">
+              <span class="mono">${m.correct}/${m.total} (${m.accuracy}%)</span>
+              <span class="mono">Weakness ${m.weaknessScore}/100</span>
+            </div>
+            <div class="diag-card-actions">
+              <button type="button" class="btn-link-subtle" data-open-notes="${id}">Notes →</button>
+              <button type="button" class="btn-module-drill" data-radar-drill="${id}">Drill</button>
+            </div>
+          </div>
+        `);
+      }
+    }
+    dom.analysisModuleMatrix.innerHTML = matrixCards.join("");
+
+    if (report.evaluated.length === 0) {
+      dom.analysisDiagnosticsGrid.innerHTML = `<p class="muted-text">No questions answered in your personal profile yet. Start an exam or drill any module above to populate weak-module diagnostics.</p>`;
+    } else {
+      dom.analysisDiagnosticsGrid.innerHTML = renderDiagnosticCardsHtml(report.evaluated);
+    }
+
+    if (!profile.runs || profile.runs.length === 0) {
+      dom.analysisRunsList.innerHTML = `<p class="muted-text">No completed sessions recorded for this profile yet.</p>`;
+    } else {
+      dom.analysisRunsList.innerHTML = profile.runs
+        .map(
+          (run) => `
+            <div class="run-history-row">
+              <div class="run-history-left">
+                <span class="run-history-title">${run.isPracticeDrill ? "Unranked Practice Drill" : "Official 25-MSQ Exam"} • ${escapeHtml(run.date || "—")}</span>
+                <span class="run-history-meta">Weakest in session: ${escapeHtml(run.weakestModuleTitle || "All Balanced")}</span>
+              </div>
+              <div class="run-history-metrics">
+                <span class="diag-metric-chip mono"><strong>${run.score}</strong> / ${run.maxScore} (${run.percentage}%)</span>
+                <span class="diag-metric-chip mono">${escapeHtml(run.formattedTime || "00:00")}</span>
+              </div>
+            </div>
+          `
+        )
+        .join("");
+    }
+  }
+
+  function openAnalysisPage() {
+    renderAnalysisView();
+    switchView("analysis");
+  }
+
+  function renderWeakModuleReport() {
+    if (!dom.weakModuleReport) return;
+
+    const agg = buildModuleAggregates(state.history);
+    const report = analyzeModules(agg);
+
+    if (dom.drillWeakBtn) {
+      if (report.weakIds.length > 0 && !state.isAnonymousDrill) {
+        dom.drillWeakBtn.hidden = false;
+        dom.drillWeakBtn.textContent = `Drill ${report.weakIds.length} Weak Module${report.weakIds.length > 1 ? "s" : ""} (Unranked)`;
+        dom.drillWeakBtn.dataset.targetMods = report.weakIds.join(",");
+      } else {
+        dom.drillWeakBtn.hidden = true;
+      }
+    }
+
+    const weakest = report.evaluated[0] || null;
+    const strongest = report.evaluated.length > 0 ? report.evaluated[report.evaluated.length - 1] : null;
+    const nearMissSum = report.evaluated.reduce((acc, m) => acc + m.nearMissCount, 0);
+
+    const cardsHtml = renderDiagnosticCardsHtml(report.evaluated);
     const untestedHtml = report.untested.length > 0
-      ? `<p class="muted-text" style="margin-top:12px;font-size:12.5px;">Not yet evaluated in this scope: ${report.untested.map((u) => escapeHtml(u.moduleTitle)).join(" • ")}</p>`
+      ? `<p class="muted-text" style="margin-top:12px;font-size:12.5px;">Not sampled in this run: ${report.untested.map((u) => escapeHtml(u.moduleTitle)).join(" • ")}</p>`
       : "";
 
     dom.weakModuleReport.innerHTML = `
       <div class="diag-header">
         <div>
-          <span class="section-kicker">Weighted Multi-Factor Diagnostic Engine</span>
-          <h3>Weak-Module Root-Cause Analysis</h3>
+          <span class="section-kicker">Session Diagnostic Report • Strictly Private</span>
+          <h3>Weak-Module Root-Cause Analysis (This Run)</h3>
           <p class="muted-text">Ranks modules by composite Weakness Index combining accuracy deficit (70%), skip hesitation (15%), and time-cost penalty (up to 15 pts), plus option-level false-positive vs. missed-option telemetry.</p>
-        </div>
-        <div class="diag-controls">
-          <div class="scope-pill-group" role="group" aria-label="Analysis Scope">
-            <button type="button" class="scope-pill ${!useCumulative ? "active" : ""}" data-diag-scope="session">This Run</button>
-            <button type="button" class="scope-pill ${useCumulative ? "active" : ""}" data-diag-scope="cumulative">Cumulative (${cumulative.sessionsCount})</button>
-          </div>
         </div>
       </div>
 
@@ -1020,9 +1257,32 @@
     const maxScore = totalQuestions * MARKS_PER_QUESTION;
     const percentage = maxScore > 0 ? Math.round((state.score / maxScore) * 100) : 0;
     const formattedTime = formatTime(state.elapsedSeconds);
+    const dateLabel = new Date().toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
+    });
 
-    saveSessionToCumulativeAnalytics(state.history);
-    renderLandingWeaknessRadar();
+    const sessionReport = analyzeModules(buildModuleAggregates(state.history));
+    const weakestInRun = sessionReport.primaryWeak ? sessionReport.primaryWeak.moduleTitle : "All Balanced";
+
+    if (state.unlockedPlayerKey && !state.isAnonymousDrill) {
+      saveSessionToPlayerProfile(
+        state.unlockedPlayerKey,
+        state.playerName,
+        state.unlockedPinHash,
+        state.history,
+        {
+          date: dateLabel,
+          isPracticeDrill: state.isPracticeDrill,
+          score: state.score,
+          maxScore,
+          percentage,
+          formattedTime,
+          weakestModuleTitle: weakestInRun
+        }
+      );
+    }
 
     if (!state.isPracticeDrill) {
       const runId =
@@ -1038,11 +1298,7 @@
         percentage,
         timeSeconds: state.elapsedSeconds,
         formattedTime,
-        date: new Date().toLocaleDateString("en-IN", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric"
-        })
+        date: dateLabel
       };
       state.latestRunId = runRecord.id;
       void saveLeaderboardEntry(runRecord);
@@ -1065,8 +1321,15 @@
     dom.resultsTierBadge.textContent = state.isPracticeDrill ? `Unranked Practice Drill • ${tier}` : tier;
     dom.resultsHeadline.textContent = headline;
     dom.resultsSubtext.textContent = state.isPracticeDrill
-      ? `Targeted unranked drill across ${totalQuestions} MSQs complete. Cumulative module diagnostics have been updated without affecting the official leaderboard.`
+      ? `Targeted unranked drill across ${totalQuestions} MSQs complete.${state.isAnonymousDrill ? "" : " Saved strictly to your private Personal Analysis profile."}`
       : `Evaluated across ${totalQuestions} randomly sampled MSQs under strict all-or-nothing grading (+2 / 0 marks).`;
+
+    if (dom.resultsAnalysisBtn) {
+      dom.resultsAnalysisBtn.hidden = Boolean(state.isAnonymousDrill);
+    }
+    if (dom.playAgainBtn) {
+      dom.playAgainBtn.hidden = Boolean(state.isAnonymousDrill);
+    }
 
     dom.resTotalMarks.textContent = String(state.score);
     const denomEl = dom.resTotalMarks.nextElementSibling;
@@ -1314,10 +1577,12 @@
 
   // ==================== EVENT BINDINGS ====================
   function bindEvents() {
-    // Player form submit
-    dom.startExamForm.addEventListener("submit", (e) => {
+    // Player form submit (Verifies / Sets Private Passcode)
+    dom.startExamForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const name = dom.playerNameInput.value.trim();
+      const pin = dom.playerPinInput ? dom.playerPinInput.value : "";
+
       if (!name) {
         dom.playerNameInput.classList.add("input-invalid");
         dom.playerNameError.textContent = "Please enter your name before starting the exam.";
@@ -1326,6 +1591,27 @@
       }
       dom.playerNameInput.classList.remove("input-invalid");
       dom.playerNameError.textContent = "";
+
+      if (pin.length < 4) {
+        if (dom.playerPinInput) dom.playerPinInput.classList.add("input-invalid");
+        if (dom.playerPinError) dom.playerPinError.textContent = "Enter a 4+ character passcode to lock your private analysis.";
+        if (dom.playerPinInput) dom.playerPinInput.focus();
+        return;
+      }
+
+      const auth = await verifyOrCreatePlayerProfile(name, pin, false);
+      if (!auth.ok) {
+        if (dom.playerPinInput) dom.playerPinInput.classList.add("input-invalid");
+        if (dom.playerPinError) dom.playerPinError.textContent = auth.error;
+        if (dom.playerPinInput) dom.playerPinInput.focus();
+        return;
+      }
+
+      if (dom.playerPinInput) dom.playerPinInput.classList.remove("input-invalid");
+      if (dom.playerPinError) dom.playerPinError.textContent = "";
+
+      state.unlockedPlayerKey = normalizePlayerKey(name);
+      state.unlockedPinHash = auth.pinHash;
       startExam(name);
     });
 
@@ -1336,6 +1622,15 @@
       }
     });
 
+    if (dom.playerPinInput) {
+      dom.playerPinInput.addEventListener("input", () => {
+        if (dom.playerPinInput.value.length >= 4) {
+          dom.playerPinInput.classList.remove("input-invalid");
+          if (dom.playerPinError) dom.playerPinError.textContent = "";
+        }
+      });
+    }
+
     // Arena buttons
     dom.submitAnswerBtn.addEventListener("click", () => gradeAndReveal(false));
     dom.skipQuestionBtn.addEventListener("click", () => gradeAndReveal(true));
@@ -1344,9 +1639,10 @@
     dom.quitExamBtn.addEventListener("click", () => {
       openConfirm(
         "Quit Active Exam?",
-        "Your current exam progress will not be saved to the leaderboard. Return to the Revision Hub?",
+        "Your current exam progress will not be saved to the leaderboard. Lock profile and return to the Revision Hub?",
         () => {
           stopTimer();
+          lockPersonalProfile();
           switchView("landing");
         }
       );
@@ -1375,13 +1671,95 @@
           .split(",")
           .filter(Boolean)
           .map(Number);
-        startPracticeDrill(mods, state.playerName);
+        startPracticeDrill(mods, state.playerName, false);
       });
     }
-    dom.resultsHomeBtn.addEventListener("click", () => switchView("landing"));
+    if (dom.resultsAnalysisBtn) {
+      dom.resultsAnalysisBtn.addEventListener("click", openAnalysisPage);
+    }
+    dom.resultsHomeBtn.addEventListener("click", () => {
+      lockPersonalProfile();
+      switchView("landing");
+    });
     dom.resultsLeaderboardBtn.addEventListener("click", openLeaderboard);
 
-    // Weak-module report & landing radar interactive delegations
+    // Personal Analysis navigation & lock/unlock controls
+    if (dom.navAnalysisBtn) {
+      dom.navAnalysisBtn.addEventListener("click", () => {
+        if (!dom.views.arena.hidden) {
+          openConfirm(
+            "Leave Active Exam?",
+            "Your current exam progress will be discarded. Switch to Personal Analysis?",
+            () => {
+              stopTimer();
+              openAnalysisPage();
+            }
+          );
+        } else {
+          openAnalysisPage();
+        }
+      });
+    }
+    if (dom.landingAnalysisBtn) {
+      dom.landingAnalysisBtn.addEventListener("click", openAnalysisPage);
+    }
+    if (dom.analysisBackHomeBtn) {
+      dom.analysisBackHomeBtn.addEventListener("click", () => switchView("landing"));
+    }
+
+    if (dom.analysisUnlockForm) {
+      dom.analysisUnlockForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = dom.unlockNameInput ? dom.unlockNameInput.value.trim() : "";
+        const pin = dom.unlockPinInput ? dom.unlockPinInput.value : "";
+
+        const auth = await verifyOrCreatePlayerProfile(name, pin, true);
+        if (!auth.ok) {
+          if (dom.unlockError) dom.unlockError.textContent = auth.error;
+          return;
+        }
+
+        if (dom.unlockError) dom.unlockError.textContent = "";
+        state.playerName = auth.profile.playerName;
+        state.unlockedPlayerKey = auth.profile.playerKey;
+        state.unlockedPinHash = auth.pinHash;
+        renderAnalysisView();
+      });
+    }
+
+    if (dom.analysisLockBtn) {
+      dom.analysisLockBtn.addEventListener("click", () => {
+        lockPersonalProfile();
+        renderAnalysisView();
+      });
+    }
+
+    if (dom.analysisResetBtn) {
+      dom.analysisResetBtn.addEventListener("click", () => {
+        if (!state.unlockedPlayerKey) return;
+        openConfirm(
+          "Delete Your Private Analysis?",
+          "This permanently deletes only your saved weak-module diagnostics and private run history on this device. Other players and the Leaderboard are unaffected.",
+          () => {
+            resetPlayerProfile(state.unlockedPlayerKey);
+            lockPersonalProfile();
+            renderAnalysisView();
+          }
+        );
+      });
+    }
+
+    if (dom.analysisDrillWeakBtn) {
+      dom.analysisDrillWeakBtn.addEventListener("click", () => {
+        const mods = (dom.analysisDrillWeakBtn.dataset.targetMods || "")
+          .split(",")
+          .filter(Boolean)
+          .map(Number);
+        startPracticeDrill(mods, state.playerName, false);
+      });
+    }
+
+    // Weak-module report & Personal Analysis interactive delegations
     function handleDiagnosticClicks(e) {
       const notesBtn = e.target.closest("[data-open-notes]");
       if (notesBtn) {
@@ -1391,42 +1769,18 @@
 
       const singleDrill = e.target.closest("[data-radar-drill]");
       if (singleDrill) {
-        startPracticeDrill([Number(singleDrill.dataset.radarDrill)]);
-        return;
-      }
-
-      const scopeBtn = e.target.closest("[data-diag-scope]");
-      if (scopeBtn) {
-        state.diagScope = scopeBtn.dataset.diagScope === "cumulative" ? "cumulative" : "session";
-        renderWeakModuleReport();
-        return;
-      }
-
-      const multiDrill = e.target.closest("#landing-drill-weak-btn");
-      if (multiDrill) {
-        const mods = (multiDrill.dataset.targetMods || "").split(",").filter(Boolean).map(Number);
-        startPracticeDrill(mods);
-        return;
-      }
-
-      const resetBtn = e.target.closest("#landing-reset-analytics-btn");
-      if (resetBtn) {
-        openConfirm(
-          "Reset Diagnostic Profile?",
-          "This clears your local per-module weakness & accuracy history. Leaderboard entries remain untouched.",
-          () => {
-            resetCumulativeAnalytics();
-            renderLandingWeaknessRadar();
-          }
-        );
+        startPracticeDrill([Number(singleDrill.dataset.radarDrill)], state.playerName, state.isAnonymousDrill);
       }
     }
 
     if (dom.weakModuleReport) {
       dom.weakModuleReport.addEventListener("click", handleDiagnosticClicks);
     }
-    if (dom.landingWeaknessRadar) {
-      dom.landingWeaknessRadar.addEventListener("click", handleDiagnosticClicks);
+    if (dom.analysisModuleMatrix) {
+      dom.analysisModuleMatrix.addEventListener("click", handleDiagnosticClicks);
+    }
+    if (dom.analysisDiagnosticsGrid) {
+      dom.analysisDiagnosticsGrid.addEventListener("click", handleDiagnosticClicks);
     }
 
     // Review filter chips
@@ -1483,17 +1837,15 @@
       footerBankInfo.textContent = `${bank.length} MSQs • Cloudflare Workers & D1`;
     }
 
+    // Clean up any legacy unisolated single-bucket storage so no player's data leaks on load
     try {
-      const savedName = localStorage.getItem(LAST_PLAYER_KEY);
-      if (savedName && dom.playerNameInput) {
-        dom.playerNameInput.value = savedName;
-      }
+      localStorage.removeItem(LEGACY_ANALYTICS_KEY);
+      localStorage.removeItem(LEGACY_PLAYER_KEY);
     } catch (_) {
       // Ignore
     }
 
     initRevisionDrawers();
-    renderLandingWeaknessRadar();
     bindEvents();
     switchView("landing");
 
@@ -1501,7 +1853,12 @@
     window.IDBWeaknessAnalyzer = {
       extractModuleId,
       buildModuleAggregates,
-      analyzeModules
+      analyzeModules,
+      normalizePlayerKey,
+      hashPasscode,
+      verifyOrCreatePlayerProfile,
+      saveSessionToPlayerProfile,
+      getPlayerProfile
     };
   }
 

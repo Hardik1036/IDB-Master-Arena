@@ -30,6 +30,13 @@
 
       <div class="header-actions">
         <span class="bank-pill" id="bank-count-pill">250 MSQs Loaded</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="nav-analysis-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18"></path>
+            <path d="m19 9-5 5-4-4-3 3"></path>
+          </svg>
+          My Analysis
+        </button>
         <button type="button" class="btn btn-secondary btn-sm" id="nav-leaderboard-btn">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
@@ -96,6 +103,22 @@
                 <p class="field-error" id="player-name-error" role="alert" aria-live="polite"></p>
               </div>
 
+              <div class="form-group">
+                <label for="player-pin-input">Personal Analysis Passcode <span class="req-star">*</span></label>
+                <input
+                  type="password"
+                  id="player-pin-input"
+                  name="playerPin"
+                  placeholder="Min 4 characters (locks your weak-module analysis)"
+                  minlength="4"
+                  maxlength="32"
+                  autocomplete="off"
+                  required
+                />
+                <p class="field-hint">Only you can view your Weak Modules &amp; Personal Analysis page with this passcode.</p>
+                <p class="field-error" id="player-pin-error" role="alert" aria-live="polite"></p>
+              </div>
+
               <div class="entry-rules-box">
                 <div class="entry-rule-row">
                   <span class="dot-indigo"></span>
@@ -115,16 +138,16 @@
                     <path d="m12 5 7 7-7 7"></path>
                   </svg>
                 </button>
-                <button type="button" class="btn btn-secondary btn-block" id="landing-leaderboard-btn">
+                <button type="button" class="btn btn-secondary btn-block" id="landing-analysis-btn">
+                  My Personal Analysis
+                </button>
+                <button type="button" class="btn btn-ghost btn-block" id="landing-leaderboard-btn">
                   View Leaderboard
                 </button>
               </div>
             </form>
           </div>
         </div>
-
-        <!-- Cumulative Weakness Radar (Shown once player completes at least 1 exam/drill) -->
-        <section class="weakness-radar-section surface-card" id="landing-weakness-radar" hidden aria-label="Personal Weak-Module Radar"></section>
 
         <!-- 6-Module Course Quick-Revision Hub -->
         <section class="revision-section" aria-labelledby="revision-heading">
@@ -744,11 +767,14 @@ Optimistic (Validation) 3 Phases:
             <button type="button" class="btn btn-amber-outline" id="drill-weak-btn" hidden>
               Drill Weak Modules (Unranked)
             </button>
+            <button type="button" class="btn btn-secondary" id="results-analysis-btn">
+              Open My Analysis Page →
+            </button>
             <button type="button" class="btn btn-secondary" id="results-leaderboard-btn">
               View Leaderboard
             </button>
             <button type="button" class="btn btn-ghost" id="results-home-btn">
-              Back to Revision Hub
+              Lock Profile &amp; Return Home
             </button>
           </div>
         </div>
@@ -777,6 +803,124 @@ Optimistic (Validation) 3 Phases:
             </div>
           </div>
           <div class="review-list" id="results-review-list"></div>
+        </div>
+    <!-- ==================== VIEW 4: PERSONAL ANALYSIS PAGE ==================== -->
+    <section id="view-analysis" class="view" aria-label="Personal Weak-Module Analysis Page" hidden>
+      <div class="container analysis-container">
+        <!-- Privacy Lock Card (Shown when profile is locked / switched) -->
+        <div class="analysis-lock-card surface-card" id="analysis-lock-card">
+          <div class="lock-icon-badge" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <span class="section-kicker">Private Player Vault</span>
+          <h2>Unlock Your Personal Analysis Page</h2>
+          <p class="muted-text lock-sub">
+            Weak modules, error telemetry, and private run history are isolated per player and locked behind your passcode so other players never see your analytics.
+          </p>
+
+          <form id="analysis-unlock-form" class="unlock-form" novalidate>
+            <div class="form-group">
+              <label for="unlock-name-input">Player Name <span class="req-star">*</span></label>
+              <input
+                type="text"
+                id="unlock-name-input"
+                placeholder="Exact Player Name you used in the exam"
+                maxlength="48"
+                autocomplete="off"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="unlock-pin-input">Personal Passcode <span class="req-star">*</span></label>
+              <input
+                type="password"
+                id="unlock-pin-input"
+                placeholder="Your 4+ character passcode"
+                minlength="4"
+                maxlength="32"
+                autocomplete="off"
+                required
+              />
+            </div>
+            <p class="field-error" id="unlock-error" role="alert" aria-live="polite"></p>
+            <div class="unlock-actions">
+              <button type="submit" class="btn btn-primary btn-lg btn-block" id="unlock-submit-btn">
+                Unlock My Analysis
+              </button>
+              <button type="button" class="btn btn-ghost btn-block" id="analysis-back-home-btn">
+                Back to Revision Hub
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Unlocked Personal Dashboard -->
+        <div class="analysis-dashboard" id="analysis-dashboard" hidden>
+          <div class="analysis-hero surface-card">
+            <div class="analysis-hero-left">
+              <div class="analysis-privacy-row">
+                <span class="privacy-pill">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
+                  Private Personal Profile
+                </span>
+                <span class="muted-text" id="analysis-profile-meta">0 Runs Completed</span>
+              </div>
+              <h2 id="analysis-player-title">Personal Weakness &amp; Mastery Analysis</h2>
+              <p class="muted-text" id="analysis-hero-sub">Visible only to you after passcode verification.</p>
+            </div>
+            <div class="analysis-hero-actions">
+              <button type="button" class="btn btn-amber-outline btn-sm" id="analysis-drill-weak-btn" hidden>
+                Drill Weak Modules (Unranked)
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="analysis-lock-btn">
+                Lock &amp; Switch Player
+              </button>
+              <button type="button" class="btn btn-danger-outline btn-sm" id="analysis-reset-btn">
+                Delete My Data
+              </button>
+            </div>
+          </div>
+
+          <div class="diag-summary-strip surface-card" id="analysis-kpi-strip"></div>
+
+          <section class="surface-card analysis-section-card" aria-label="All 6 Modules Mastery Matrix">
+            <div class="diag-header">
+              <div>
+                <span class="section-kicker">Complete Syllabus Coverage</span>
+                <h3>6-Module Personal Mastery Matrix</h3>
+                <p class="muted-text">Inspect accuracy, Weakness Index (0–100), and response pace across every module — including untested modules.</p>
+              </div>
+            </div>
+            <div class="analysis-matrix-grid" id="analysis-module-matrix"></div>
+          </section>
+
+          <section class="surface-card analysis-section-card" aria-label="Weak-Module Root-Cause Diagnostics">
+            <div class="diag-header">
+              <div>
+                <span class="section-kicker">Targeted Error Telemetry</span>
+                <h3>Weak-Module Root-Cause Breakdown</h3>
+                <p class="muted-text">Modules ranked from weakest to strongest using accuracy deficit, skip hesitation, distractor trap rate, and time pace.</p>
+              </div>
+            </div>
+            <div class="weakness-cards-grid" id="analysis-diagnostics-grid"></div>
+          </section>
+
+          <section class="surface-card analysis-section-card" aria-label="Personal Run History">
+            <div class="diag-header">
+              <div>
+                <span class="section-kicker">Private Exam Log</span>
+                <h3>Your Recent Official &amp; Drill Runs</h3>
+                <p class="muted-text">Track how your accuracy and weakest module evolve over time.</p>
+              </div>
+            </div>
+            <div class="analysis-runs-wrap" id="analysis-runs-list"></div>
+          </section>
         </div>
       </div>
     </section>
