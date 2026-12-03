@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IDB Mastery Arena — Introduction to Database Systems (IIT Jodhpur)</title>
+  <meta name="description" content="Interactive 250-MSQ exam arena and 6-module quick-revision hub for Introduction to Database Systems (IDB), Prof. Nitin Awathare, Dept. of CSE, IIT Jodhpur." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Navigation / Brand Bar -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand" id="brand-home" role="button" tabindex="0" aria-label="Return to Landing Page">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+            <path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"></path>
+            <path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">IDB Mastery Arena</span>
+          <span class="brand-sub">CSE • IIT Jodhpur • Lectures 1–13</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="bank-pill" id="bank-count-pill">250 MSQs Loaded</span>
+        <button type="button" class="btn btn-secondary btn-sm" id="nav-leaderboard-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+            <path d="M4 22h16"></path>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+          </svg>
+          Leaderboard
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- ==================== VIEW 1: LANDING & REVISION HUB ==================== -->
+    <section id="view-landing" class="view active" aria-label="Course Overview and Exam Launch">
+      <div class="container">
+        <!-- Hero & Player Entry Section -->
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="course-badge">
+              <span class="badge-dot"></span>
+              Introduction to Database Systems (IDB) • Prof. Nitin Awathare
+            </div>
+            <h1>Master Every Relational, Indexing, Recovery &amp; Distributed Invariant.</h1>
+            <p class="hero-lead">
+              Built for rigorous IIT-level exam preparation across Lectures 1–13. Review the 6 core module briefs below, then enter the arena for a freshly sampled 50-question Multiple Select (MSQ) gauntlet with strict all-or-nothing grading and formal professor-grade breakdowns.
+            </p>
+            <div class="rules-strip" aria-label="Exam Rules Summary">
+              <div class="rule-chip">
+                <span class="rule-val">50 MSQs</span>
+                <span class="rule-lbl">Randomly sampled from <span id="rule-bank-count">249</span></span>
+              </div>
+              <div class="rule-chip">
+                <span class="rule-val">+2 Marks</span>
+                <span class="rule-lbl">Exact match (all true, 0 false)</span>
+              </div>
+              <div class="rule-chip">
+                <span class="rule-val">100 Max</span>
+                <span class="rule-lbl">0 marks for partial or skipped</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="entry-card surface-card">
+            <div class="entry-header">
+              <h2>Enter the Exam Arena</h2>
+              <p>Your score and completion time are recorded on the persistent leaderboard.</p>
+            </div>
+            <form id="start-exam-form" novalidate>
+              <div class="form-group">
+                <label for="player-name-input">Player Name <span class="req-star">*</span></label>
+                <input
+                  type="text"
+                  id="player-name-input"
+                  name="playerName"
+                  placeholder="e.g., Aarav Sharma (B25CS...)"
+                  maxlength="48"
+                  autocomplete="name"
+                  required
+                />
+                <p class="field-error" id="player-name-error" role="alert" aria-live="polite"></p>
+              </div>
+
+              <div class="entry-rules-box">
+                <div class="entry-rule-row">
+                  <span class="dot-indigo"></span>
+                  <span><strong>All-or-Nothing MSQ:</strong> 1 to 4 options may be correct. Selecting even one wrong option or missing one true option yields <code>0</code> marks.</span>
+                </div>
+                <div class="entry-rule-row">
+                  <span class="dot-amber"></span>
+                  <span><strong>Skip Policy:</strong> Skipping marks the question <code>0</code> (Skipped) and immediately reveals the full analytical proof so you never miss a concept.</span>
+                </div>
+              </div>
+
+              <div class="entry-actions">
+                <button type="submit" class="btn btn-primary btn-lg btn-block" id="start-exam-btn">
+                  Start 50-Question MSQ Exam
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                  </svg>
+                </button>
+                <button type="button" class="btn btn-secondary btn-block" id="landing-leaderboard-btn">
+                  View Leaderboard
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- 6-Module Course Quick-Revision Hub -->
+        <section class="revision-section" aria-labelledby="revision-heading">
+          <div class="section-header">
+            <div>
+              <span class="section-kicker">Interactive Syllabus Companion</span>
+              <h2 id="revision-heading">IDB Course Quick-Revision Hub (Lectures 1–13)</h2>
+            </div>
+            <p class="section-desc">Expand any module card for formal formulas, plain-English analogies, SQL/protocol execution rules, and classic exam traps.</p>
+          </div>
+
+          <div class="modules-grid" id="modules-grid">
+            <!-- Module 1 -->
+            <article class="module-card surface-card" data-module="1">
+              <div class="module-top">
+                <span class="module-tag">Module 1 • Lectures 1–2</span>
+                <h3>Database Architecture &amp; Relational Model</h3>
+                <p class="module-summary">
+                  Why DBMS replaces flat files, ANSI-SPARC 3-level abstraction, physical vs. logical data independence, schema/instance separation, query processor vs. storage manager, keys, referential integrity, and 1NF atomicity.
+                </p>
+              </div>
+              <div class="module-actions">
+                <button type="button" class="btn-more-info" aria-expanded="false" aria-controls="drawer-mod-1">
+                  <span>More Info</span>
+                  <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+                </button>
+              </div>
+              <div class="module-drawer" id="drawer-mod-1" aria-hidden="true">
+                <div class="drawer-inner">
+                  <div class="drawer-block">
+                    <h4>Key Formulas &amp; Invariants</h4>
+                    <div class="mono-box">Superkey (K): ∀ t₁ ≠ t₂ ∈ r, t₁[K] ≠ t₂[K]
+Candidate Key: Minimal Superkey (no proper subset K' ⊂ K is a superkey)
+Foreign Key R(A) → S(PK): ∀ t ∈ r(R), t[A] = NULL ∨ ∃ s ∈ r(S) s.t. t[A] = s[PK]</div>
+                  </div>
+                  <div class="drawer-block">
+                    <h4>Plain-English Analogy</h4>
+                    <p>Think of the 3-level architecture like a restaurant: the <strong>View Level</strong> is a tailored menu (vegetarian vs. full), the <strong>Logical Level</strong> is the master recipe book, and the <strong>Physical Level</strong> is how ingredients are boxed in the pantry. Moving shelves in the pantry (changing indexes/file org) never requires rewriting recipes (Physical Data Independence).</p>
+                  </div>
+                  <div class="drawer-block">
+                    <h4>Architecture &amp; Rules</h4>
+                    <ul>
+                      <li><strong>Flat-File Flaws:</strong> Redundancy, update/insertion/deletion anomalies, integrity loss, atomicity failures on crash, concurrent-access races, and rigid security.</li>
+                      <li><strong>Query Processor vs. Storage Manager:</strong> DDL interpreter, DML compiler &amp; query optimizer sit above Buffer Manager, File Manager, Authorization &amp; Transaction Manager.</li>
+                      <li><strong>1NF Rule:</strong> Every domain is atomic — no repeating groups, arrays, or nested tables inside a cell.</li>
+                    </ul>
+                  </div>
+                  <div class="drawer-trap">
+                    <strong>Top Exam Trap:</strong> A Primary Key is <em>chosen</em> from Candidate Keys and forbids <code>NULL</code>, whereas a Foreign Key <em>can</em> hold <code>NULL</code> (unless constrained <code>NOT NULL</code>) and still satisfy referential integrity! Also, a relation can have multiple Candidate Keys, not just one.
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Module 2 -->
+            <article class="module-card surface-card" data-module="2">
+              <div class="module-top">
+                <span class="module-tag">Module 2 • Lectures 2–3</span>
+                <h3>Relational Algebra &amp; SQL Semantics</h3>
+                <p class="module-summary">
+                  Procedural RA operators (<code>σ</code>, <code>Π</code>, <code>×</code>, <code>⋈</code>, <code>∪</code>, <code>∩</code>, <code>−</code>), strict SQL logical execution order, <code>GROUP BY</code> projection invariants, three-valued <code>NULL</code> logic, set operations, and virtual vs. materialized views.
+                </p>
+              </div>
+              <div class="module-actions">
+                <button type="button" class="btn-more-info" aria-expanded="false" aria-controls="drawer-mod-2">
+                  <span>More Info</span>
+                  <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+                </button>
+              </div>
+              <div class="module-drawer" id="drawer-mod-2" aria-hidden="true">
+                <div class="drawer-inner">
+                  <div class="drawer-block">
+                    <h4>Key Formulas &amp; Execution Order</h4>
+                    <div class="mono-box">SQL Order: FROM → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT
+RA Join: R ⋈_θ S ≡ σ_θ(R × S) | Division / Set Diff: R ∩ S ≡ R − (R − S)
+3-Valued Logic: TRUE ∧ UNKNOWN = UNKNOWN; FALSE ∧ UNKNOWN = FALSE; TRUE ∨ UNKNOWN = TRUE</div>
+                  </div>
+                  <div class="drawer-block">
+                    <h4>Plain-English Analogy</h4>
+                    <p>SQL is like a factory assembly line: <code>FROM</code> brings raw crates in, <code>WHERE</code> discards defective individual items, <code>GROUP BY</code> packs survivors into boxes, <code>HAVING</code> discards bad boxes, and only then does <code>SELECT</code> print the shipping labels (aliases).</p>
+                  </div>
+                  <div class="drawer-block">
+                    <h4>Core SQL &amp; RA Rules</h4>
+                    <ul>
+                      <li><strong>GROUP BY Invariant:</strong> Every non-aggregated column in <code>SELECT</code> or <code>ORDER BY</code> (unless functionally dependent on PK in SQL:1999+) must appear in <code>GROUP BY</code>.</li>
+                      <li><strong>NULL Trap:</strong> <code>x = NULL</code> evaluates to <code>UNKNOWN</code> (never <code>TRUE</code>); <code>WHERE</code> only passes <code>TRUE</code>! Use <code>IS NULL</code>. Aggregates like <code>COUNT(col)</code> ignore <code>NULL</code>, while <code>COUNT(*)</code> counts rows.</li>
+                      <li><strong>Set vs. Bag:</strong> Pure RA (<code>Π</code>, <code>∪</code>, <code>∩</code>, <code>−</code>) removes duplicates (sets). SQL preserves duplicates (bags) unless <code>DISTINCT</code> or <code>UNION</code>/<code>INTERSECT</code>/<code>EXCEPT</code> (without <code>ALL</code>) is used.</li>
+                      <li><strong>Views:</strong> Virtual views store only the query definition; Materialized views store precomputed tuples and incur maintenance cost on base-table writes.</li>
+                    </ul>
+                  </div>
+                  <div class="drawer-trap">
+                    <strong>Top Exam Trap:</strong> Referring to a <code>SELECT</code> alias inside <code>WHERE</code> fails because <code>WHERE</code> runs <em>before</em> <code>SELECT</code>! Also, <code>NOT IN (subquery)</code> returns 0 rows if the subquery yields even a single <code>NULL</code>, because <code>x ≠ NULL</code> is <code>UNKNOWN</code>.
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Module 3 -->
+            <article class="module-card surface-card" data-module="3">
+              <div class="module-top">
+                <span class="module-tag">Module 3 • Lectures 4–5</span>
+                <h3>Indexing Architectures — B+ Trees &amp; Hashing</h3>
+                <p class="module-summary">
+                  Clustered vs. non-clustered indexes, dense vs. sparse rule for secondary indexes, double-update write overhead, B+ Tree order <code>V</code> bounds &amp; split/borrow/merge mechanics, and Static vs. Extendable Hashing.
+                </p>
+              </div>
+              <div class="module-actions">
+                <button type="button" class="btn-more-info" aria-expanded="false" aria-controls="drawer-mod-3">
+                  <span>More Info</span>
+                  <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+                </button>
+              </div>
+              <div class="module-drawer" id="drawer-mod-3" aria-hidden="true">
+                <div class="drawer-inner">
+                  <div class="drawer-block">
+                    <h4>Key Formulas &amp; B+ Tree / Hashing Bounds</h4>
+                    <div class="mono-box">B+ Tree (order n = max pointers per node):
+  Internal: ⌈n/2⌉ ≤ children ≤ n  |  ⌈n/2⌉ − 1 ≤ keys ≤ n − 1
+  Leaf:     ⌈(n−1)/2⌉ ≤ keys ≤ n − 1  (root leaf ≥ 1 key; root internal ≥ 2 children)
+Extendable Hashing:
+  Directory size = 2^i | Bucket pointers to B = 2^(i − i_B)
+  Split when bucket overflows: if i_B = i → double directory (i ← i + 1), else split bucket (i_B ← i_B + 1)</div>
+                  </div>
+                  <div class="drawer-block">
+                    <h4>Plain-English Analogy</h4>
+                    <p>A <strong>Clustered (Primary) Index</strong> is like a dictionary sorted alphabetically — words live in physical page order, so a sparse header per page works. A <strong>Secondary Index</strong> is like a back-of-the-book index sorted by topic while the book stays in chapter order — it <em>must</em> be dense (every record pointed to), and moving a page forces updating both the book and every index.</p>
+                  </div>
+                  <div class="drawer-block">
+                    <h4>Core Indexing Mechanics</h4>
+                    <ul>
+                      <li><strong>Dense vs. Sparse:</strong> Secondary (non-clustering) indexes <em>must</em> be dense because data records are not ordered by the secondary search key.</li>
+                      <li><strong>B+ Tree Splits:</strong> Leaf splits <em>copy up</em> the separator key (data stays in leaf); internal splits <em>push up</em> the middle key (removed from child).</li>
+                      <li><strong>Duplicate-Key Overflow in Extendable Hashing:</strong> If &gt; bucket-capacity records share the exact same hash prefix (e.g., identical keys), infinite directory doubling fails; an overflow bucket chain is required.</li>
+                    </ul>
+                  </div>
+                  <div class="drawer-trap">
+                    <strong>Top Exam Trap:</strong> Confusing B+ Tree <code>n</code> (max pointers/fanout) with max keys <code>n − 1</code>, or forgetting that leaf deletion underflow borrows/merges with a sibling while updating the parent separator key cleanly. Also, static hashing degrades to linear bucket scans if load grows without expensive full rehashing.
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Module 4 -->
+            <article class="module-card surface-card" data-module="4">
+              <div class="module-top">
+                <span class="module-tag">Module 4 • Lectures 6–8</span>
+                <h3>Transactions, Serializability, 2PL &amp; Deadlocks</h3>
+                <p class="module-summary">
+                  Transaction state machine, ACID properties, dirty read / lost update / inconsistent analysis anomalies, Conflict &amp; View Serializability, Precedence Graphs, Recoverable &amp; Cascadeless schedules, Basic vs. Strict 2PL, and Wait-Die / Wound-Wait.
+                </p>
+              </div>
+              <div class="module-actions">
+                <button type="button" class="btn-more-info" aria-expanded="false" aria-controls="drawer-mod-4">
+                  <span>More Info</span>
+                  <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+                </button>
+              </div>
+              <div class="module-drawer" id="drawer-mod-4" aria-hidden="true">
+                <div class="drawer-inner">
+                  <div class="drawer-block">
+                    <h4>Key Rules &amp; Hierarchy</h4>
+                    <div class="mono-box">Conflict Pair: Same item X, different Tx (Ti ≠ Tj), at least one is Write (R-W, W-R, W-W)
+Precedence Graph: Edge Ti → Tj if op in Ti precedes conflicting op in Tj; CSR ⟺ Acyclic
+Strict ⊆ Cascadeless (ACA) ⊆ Recoverable
+Wait-Die (Non-preemptive): Older (TS(Ti) &lt; TS(Tj)) waits; Younger dies
+Wound-Wait (Preemptive):   Older wounds (aborts) Younger; Younger waits</div>
+                  </div>
+                  <div class="drawer-block">
+                    <h4>Plain-English Analogy</h4>
+                    <p><strong>Strict 2PL</strong> is like refusing to hand out drafts of a signed contract until the ink dries (commit/abort): holding exclusive locks until commit guarantees no one can read uncommitted data (Cascadeless) and no one overwrites your rollback state (Recoverable).</p>
+                  </div>
+                  <div class="drawer-block">
+                    <h4>Concurrency Invariants</h4>
+                    <ul>
+                      <li><strong>View vs. Conflict Serializability:</strong> Every CSR schedule is VSR, but VSR − CSR requires a <em>blind write</em> (writing X without having read X).</li>
+                      <li><strong>Basic 2PL Lock Point:</strong> Serialization order matches the order of Lock Points (when a Tx acquires its final lock), yet Basic 2PL can still suffer cascading aborts and deadlocks!</li>
+                      <li><strong>Wait-For Graph:</strong> Directed edge <code>Tᵢ → Tⱼ</code> means <code>Tᵢ</code> is waiting for a lock held by <code>Tⱼ</code>. Cycle ⟺ Deadlock.</li>
+                    </ul>
+                  </div>
+                  <div class="drawer-trap">
+                    <strong>Top Exam Trap:</strong> Wait-Die and Wound-Wait preserve the transaction's <em>original</em> timestamp <code>TS(T)</code> upon restart so the restarted transaction eventually becomes the oldest and never starves! Also, Strict 2PL prevents cascading aborts, NOT deadlocks.
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Module 5 -->
+            <article class="module-card surface-card" data-module="5">
+              <div class="module-top">
+                <span class="module-tag">Module 5 • Lectures 9–12</span>
+                <h3>Deadlock-Free Protocols, Recovery &amp; ER Modeling</h3>
+                <p class="module-summary">
+                  Timestamp Ordering (<code>R-TS</code>/<code>W-TS</code>), Thomas Write Rule (VSR without CSR), 3-Phase Validation (Optimistic) protocol, WAL log records <code>&lt;Tᵢ, X, V₁, V₂&gt;</code>, fuzzy/non-fuzzy checkpoints, Redo/Undo + CLRs, and ER-to-Relational mapping.
+                </p>
+              </div>
+              <div class="module-actions">
+                <button type="button" class="btn-more-info" aria-expanded="false" aria-controls="drawer-mod-5">
+                  <span>More Info</span>
+                  <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+                </button>
+              </div>
+              <div class="module-drawer" id="drawer-mod-5" aria-hidden="true">
+                <div class="drawer-inner">
+                  <div class="drawer-block">
+                    <h4>Key Formulas &amp; Log Syntax</h4>
+                    <div class="mono-box">Timestamp Ordering (Ti):
+  Read(X):  if TS(Ti) &lt; W-TS(X) → abort; else R-TS(X) ← max(R-TS(X), TS(Ti))
+  Write(X): if TS(Ti) &lt; R-TS(X) → abort;
+            if TS(Ti) &lt; W-TS(X) → abort (Basic TO) OR ignore write (Thomas Write Rule)
+WAL Recovery:
+  Redo Phase (Forward from last checkpoint): apply V₂ for all &lt;Ti, X, V₁, V₂&gt; (including CLRs)
+  Undo Phase (Backward to oldest active Ti): restore V₁ for uncommitted Ti; write &lt;Ti, X, V₁&gt; CLR</div>
+                  </div>
+                  <div class="drawer-block">
+                    <h4>Plain-English Analogy</h4>
+                    <p><strong>Write-Ahead Logging (WAL)</strong> is like writing an immutable bank ledger entry <em>before</em> touching the cash drawer: if power fails mid-transaction, the ledger lets you Undo half-finished withdrawals (<code>V₁</code>) and Redo committed deposits (<code>V₂</code>) that hadn't hit disk yet.</p>
+                  </div>
+                  <div class="drawer-block">
+                    <h4>Recovery &amp; ER Mapping Rules</h4>
+                    <ul>
+                      <li><strong>Optimistic (Validation) Protocol:</strong> Read → Validation → Write phases; validates <code>Finish(Tᵢ) &lt; Start(Tⱼ)</code> or disjoint write/read sets in overlapping windows.</li>
+                      <li><strong>CLR (Compensation Log Record):</strong> Written as <code>&lt;Tᵢ, X, V₁&gt;</code> during Undo so a crash <em>during recovery</em> never repeats an undo endlessly (idempotent recovery).</li>
+                      <li><strong>ER Mapping:</strong> 1:N merges FK onto the N-side (mandatory if total participation on N-side); M:N requires a separate junction table; Weak Entity borrows owner PK as part of its PK + total participation.</li>
+                    </ul>
+                  </div>
+                  <div class="drawer-trap">
+                    <strong>Top Exam Trap:</strong> During Two-Phase Recovery, the <strong>Redo</strong> phase replays updates for <em>all</em> transactions logged since the checkpoint — even transactions that later aborted (to bring the database to the exact crash state before Backward Undo cleanly reverses the losers)!
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Module 6 -->
+            <article class="module-card surface-card" data-module="6">
+              <div class="module-top">
+                <span class="module-tag">Module 6 • Lectures 11 &amp; 13</span>
+                <h3>Distributed Databases &amp; Two-Phase Commit</h3>
+                <p class="module-summary">
+                  Homogeneous vs. heterogeneous DDBMS, Horizontal (<code>σ</code>/<code>∪</code>) vs. Vertical (<code>Π</code>/PK/<code>⋈</code>) fragmentation correctness rules, Transparency layers, and Two-Phase Commit (2PC) Prepare/Decision phases, <code>&lt;ready T, L&gt;</code>, and the Blocking Problem.
+                </p>
+              </div>
+              <div class="module-actions">
+                <button type="button" class="btn-more-info" aria-expanded="false" aria-controls="drawer-mod-6">
+                  <span>More Info</span>
+                  <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+                </button>
+              </div>
+              <div class="module-drawer" id="drawer-mod-6" aria-hidden="true">
+                <div class="drawer-inner">
+                  <div class="drawer-block">
+                    <h4>Key Correctness &amp; 2PC State Rules</h4>
+                    <div class="mono-box">Fragmentation Correctness (R → R₁, ..., Rₙ):
+  1. Completeness: Every tuple/attr of R appears in ≥ 1 Rᵢ
+  2. Reconstruction: Horizontal R = R₁ ∪ ... ∪ Rₙ | Vertical R = R₁ ⋈ ... ⋈ Rₙ (each Rᵢ keeps PK!)
+  3. Disjointness: Horizontal Rᵢ ∩ Rⱼ = ∅ | Vertical non-PK attrs disjoint
+2PC Log States: &lt;prepare T&gt; → &lt;ready T&gt; (in-doubt!) → &lt;commit T&gt; / &lt;abort T&gt;</div>
+                  </div>
+                  <div class="drawer-block">
+                    <h4>Plain-English Analogy</h4>
+                    <p><strong>2PC</strong> is like a wedding officiant asking two partners, "Are you ready to commit?" If both force-write <code>&lt;ready T&gt;</code> ("I do") and then the officiant vanishes before announcing the marriage, both partners are stuck holding their breath (<strong>Blocking Problem</strong>) — neither can unilaterally walk away or declare victory without risking split-brain!</p>
+                  </div>
+                  <div class="drawer-block">
+                    <h4>Transparency &amp; Failure Rules</h4>
+                    <ul>
+                      <li><strong>Transparency Layers:</strong> Fragmentation (user queries logical table), Replication (system picks replica), Location (site address hidden).</li>
+                      <li><strong>Before <code>&lt;ready T&gt;</code>:</strong> If a participant crashes or times out before force-writing <code>&lt;ready T&gt;</code>, it can safely abort locally (coordinator will abort too).</li>
+                      <li><strong>In-Doubt Window:</strong> Once a participant force-writes <code>&lt;ready T&gt;</code>, it surrenders unilateral abort/commit authority; if the coordinator crashes before sending the decision, the participant must block holding locks until the coordinator recovers.</li>
+                    </ul>
+                  </div>
+                  <div class="drawer-trap">
+                    <strong>Top Exam Trap:</strong> Why must every vertical fragment include the Primary Key (or tuple-ID)? Without the shared key, <code>R₁ ⋈ R₂</code> causes lossy spurious tuples! Also, 2PC ensures <em>atomicity</em> across sites, NOT deadlock-freedom or non-blocking availability under coordinator failure.
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ACTIVE EXAM ARENA ==================== -->
+    <section id="view-arena" class="view" aria-label="Active Exam Arena" hidden>
+      <div class="container arena-container">
+        <!-- Top HUD Bar -->
+        <div class="hud-bar surface-card">
+          <div class="hud-item hud-player">
+            <span class="hud-label">Candidate</span>
+            <span class="hud-value" id="hud-player-name">—</span>
+          </div>
+
+          <div class="hud-item hud-progress">
+            <div class="progress-top">
+              <span class="hud-label" id="hud-question-counter">Question 1 of 50</span>
+              <span class="progress-pct" id="hud-progress-pct">2%</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="50" aria-valuenow="1" id="hud-progress-bar-wrap">
+              <div class="progress-fill" id="hud-progress-fill" style="width: 2%;"></div>
+            </div>
+          </div>
+
+          <div class="hud-metrics">
+            <div class="hud-item">
+              <span class="hud-label">Score</span>
+              <span class="hud-value mono" id="hud-score">0 / 100</span>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label">Accuracy</span>
+              <span class="hud-value mono" id="hud-accuracy">0%</span>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label">Elapsed</span>
+              <span class="hud-value mono" id="hud-timer">00:00</span>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="quit-exam-btn" title="Exit current exam">Quit</button>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <article class="question-card surface-card" id="question-card">
+          <div class="q-meta">
+            <span class="q-module-badge" id="q-module-badge">Module</span>
+            <div class="q-meta-right">
+              <span class="q-msq-pill">MSQ • Select all that apply</span>
+              <span class="q-bank-id mono" id="q-bank-id">#001</span>
+            </div>
+          </div>
+
+          <div class="q-stem" id="q-stem"></div>
+
+          <!-- Feedback Status Banner (Shown after Submit or Skip) -->
+          <div class="outcome-banner" id="outcome-banner" hidden role="status" aria-live="polite"></div>
+
+          <!-- 4 Option Tiles -->
+          <div class="options-grid" id="options-grid" role="group" aria-label="Answer Options">
+            <!-- Dynamically populated A, B, C, D -->
+          </div>
+
+          <!-- Validation Hint -->
+          <p class="action-hint" id="action-hint" role="alert" aria-live="polite"></p>
+
+          <!-- Action Controls -->
+          <div class="q-actions">
+            <div class="q-actions-left" id="pre-submit-actions">
+              <button type="button" class="btn btn-primary" id="submit-answer-btn">
+                Submit Answer
+              </button>
+              <button type="button" class="btn btn-amber-outline" id="skip-question-btn">
+                Skip Question (0 Marks)
+              </button>
+            </div>
+            <div class="q-actions-right" id="post-submit-actions" hidden>
+              <button type="button" class="btn btn-primary btn-lg" id="next-question-btn">
+                Next Question →
+              </button>
+            </div>
+          </div>
+
+          <!-- Animated Option-by-Option Analytical Breakdown -->
+          <section class="explanation-panel" id="explanation-panel" hidden aria-label="IIT-Professor-Level Analytical Breakdown">
+            <div class="explanation-header">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+              </svg>
+              <h3>Analytical Breakdown (Option-by-Option)</h3>
+            </div>
+            <div class="explanation-list" id="explanation-list">
+              <!-- Populated with staggered animated cards for A, B, C, D -->
+            </div>
+          </section>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: END-OF-EXAM SCORECARD ==================== -->
+    <section id="view-results" class="view" aria-label="Exam Results Scorecard" hidden>
+      <div class="container results-container">
+        <div class="results-hero surface-card">
+          <div class="results-badge" id="results-tier-badge">Exam Complete</div>
+          <h2 id="results-headline">Well Done, Candidate!</h2>
+          <p class="results-sub" id="results-subtext">Your performance across 50 randomly drawn IIT-level MSQs has been graded and saved to the leaderboard.</p>
+
+          <div class="score-showcase">
+            <div class="score-ring-card">
+              <span class="score-big mono" id="res-total-marks">0</span>
+              <span class="score-denom">out of 100 Marks</span>
+            </div>
+            <div class="stat-pill-grid">
+              <div class="stat-box">
+                <span class="stat-label">Accuracy</span>
+                <span class="stat-val mono" id="res-accuracy">0%</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Time Taken</span>
+                <span class="stat-val mono" id="res-time">00:00</span>
+              </div>
+              <div class="stat-box stat-correct">
+                <span class="stat-label">Correct (+2)</span>
+                <span class="stat-val mono" id="res-correct-count">0</span>
+              </div>
+              <div class="stat-box stat-wrong">
+                <span class="stat-label">Incorrect (0)</span>
+                <span class="stat-val mono" id="res-wrong-count">0</span>
+              </div>
+              <div class="stat-box stat-skipped">
+                <span class="stat-label">Skipped (0)</span>
+                <span class="stat-val mono" id="res-skipped-count">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="results-cta-row">
+            <button type="button" class="btn btn-primary btn-lg" id="play-again-btn">
+              Play Again (New Random 50 MSQs)
+            </button>
+            <button type="button" class="btn btn-secondary" id="results-leaderboard-btn">
+              View Leaderboard
+            </button>
+            <button type="button" class="btn btn-ghost" id="results-home-btn">
+              Back to Revision Hub
+            </button>
+          </div>
+        </div>
+
+        <!-- Module-wise Accuracy Bars -->
+        <div class="module-breakdown-card surface-card">
+          <h3>Module-Wise Accuracy Breakdown</h3>
+          <p class="muted-text">Track your mastery across the 6 syllabus modules drawn in this session.</p>
+          <div class="module-bars" id="results-module-bars"></div>
+        </div>
+
+        <!-- Question-by-Question Review Accordion -->
+        <div class="review-card surface-card">
+          <div class="review-header">
+            <div>
+              <h3>Question Review Log</h3>
+              <p class="muted-text">Inspect any question, your selections, and the formal solution.</p>
+            </div>
+            <div class="review-filters" role="group" aria-label="Filter Review Questions">
+              <button type="button" class="filter-chip active" data-filter="all">All (50)</button>
+              <button type="button" class="filter-chip" data-filter="wrong">Incorrect / Skipped</button>
+              <button type="button" class="filter-chip" data-filter="correct">Correct</button>
+            </div>
+          </div>
+          <div class="review-list" id="results-review-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL: LEADERBOARD ==================== -->
+  <div class="modal-backdrop" id="leaderboard-modal" hidden aria-hidden="true">
+    <div class="modal-dialog surface-card" role="dialog" aria-modal="true" aria-labelledby="leaderboard-title">
+      <div class="modal-header">
+        <div>
+          <span class="section-kicker">Persistent Hall of Fame</span>
+          <h2 id="leaderboard-title">IDB Mastery Arena Leaderboard</h2>
+        </div>
+        <button type="button" class="icon-close-btn" id="close-leaderboard-btn" aria-label="Close Leaderboard">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+
+      <p class="leaderboard-note">Ranked by <strong>highest score (Marks / %)</strong> descending, then <strong>fastest completion time</strong> ascending. Persisted in the Cloudflare D1 <code>leaderboard</code> table.</p>
+
+      <div class="leaderboard-table-wrap">
+        <table class="leaderboard-table" id="leaderboard-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Player</th>
+              <th>Score</th>
+              <th>Accuracy</th>
+              <th>Time</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-tbody"></tbody>
+        </table>
+        <div class="leaderboard-empty" id="leaderboard-empty" hidden>
+          <p>No completed exams yet. Be the first to set a benchmark in the IDB Mastery Arena!</p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger-outline btn-sm" id="clear-leaderboard-btn">Clear Leaderboard</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="modal-close-footer-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMATION DIALOG ==================== -->
+  <div class="modal-backdrop" id="confirm-modal" hidden aria-hidden="true">
+    <div class="modal-dialog modal-sm surface-card" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <h3 id="confirm-title">Confirm Action</h3>
+      <p id="confirm-message" class="muted-text"></p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="confirm-cancel-btn">Cancel</button>
+        <button type="button" class="btn btn-danger btn-sm" id="confirm-ok-btn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>IDB Mastery Arena • Introduction to Database Systems (Prof. Nitin Awathare, CSE, IIT Jodhpur)</span>
+      <span id="footer-bank-info">249 MSQs • Cloudflare Workers &amp; D1</span>
+    </div>
+  </footer>
+
+  <script src="ques_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
