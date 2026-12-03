@@ -1,9 +1,10 @@
 /**
- * IDB Mastery Arena — Complete Question Bank (Lectures 1–13)
+ * IDB Mastery Arena — Complete In-Syllabus Question Bank (Lectures 1–13)
  * Course: Introduction to Database Systems (IDB), Prof. Nitin Awathare, Dept. of CSE, IIT Jodhpur
+ * Verified 100% Grounded in Course Sources (250 MSQs: Q1–Q250)
  */
 window.QUES_DATA = [
-  // ==================== MODULE 1: DATABASE FOUNDATIONS, 3-LEVEL ARCHITECTURE, DBMS INTERNALS & RELATIONAL MODEL (Q1–Q45) ====================
+  // ==================== MODULE 1: DATABASE FOUNDATIONS, 3-LEVEL ARCHITECTURE, DBMS INTERNALS & RELATIONAL MODEL (Q1–Q46) ====================
   {
     id: 1,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
@@ -61,37 +62,37 @@ window.QUES_DATA = [
   {
     id: 4,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Regarding the internals of a DBMS Buffer Manager and its operational mechanics, which statements are TRUE?",
+    question: "Which of the following are genuine limitations of legacy flat-file processing systems that motivated the development of Database Management Systems (DBMS)?",
     options: {
-      A: "The dirty bit in a buffer frame header indicates whether the page currently residing in the frame has been modified since it was loaded from secondary storage.",
-      B: "A pin count (or pin count > 0) prevents the buffer eviction policy from replacing the page while an active database operator is reading or writing it.",
-      C: "Under the Least Recently Used (LRU) replacement policy, the page with the highest pin count is always prioritized for immediate disk write and eviction.",
-      D: "The Clock (or Second-Chance) eviction policy approximates LRU with O(1) frame lookup complexity by tracking a single reference usage bit per frame."
+      A: "Data redundancy and inconsistency caused by duplicating records across independent departmental files.",
+      B: "Lack of atomicity, leaving partial updates (such as debiting one account without crediting another) after a mid-transaction crash.",
+      C: "Concurrent-access anomalies where simultaneous uncoordinated writes overwrite each other.",
+      D: "Physical inability of operating system file systems to store files larger than 1 megabyte."
     },
-    correct: ["A", "B", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — The dirty bit is a flag set whenever an in-memory page is modified by a transaction. If set when evicted, the buffer manager must flush the page to non-volatile disk.",
-      B: "TRUE — The pin count records the number of concurrent transactions currently executing against the frame. Pages with pin count > 0 are pinned and immune from eviction.",
-      C: "FALSE — LRU evicts unpinned pages based on timestamps of last reference, not pin count. A page with a high pin count cannot be evicted under any standard replacement policy.",
-      D: "TRUE — The Clock replacement algorithm utilizes a circular buffer and a single usage bit per frame, rotating a clock pointer to find unreferenced frames (usage bit = 0) with constant O(1) amortized search time."
+      A: "TRUE — Duplicating customer or employee records across separate files leads to mismatched updates and wasted storage.",
+      B: "TRUE — Flat-file systems cannot group multi-step updates into an indivisible all-or-nothing unit, risking corrupted partial states on failure.",
+      C: "TRUE — Without centralized concurrency control, simultaneous updates by multiple users overwrite one another.",
+      D: "FALSE — Operating system file limits are hardware/OS constraints, not the architectural data-management flaws that motivated DBMS design."
     }
   },
   {
     id: 5,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Consider file organization and physical record layouts inside a DBMS storage engine. Which assertions are accurate?",
+    question: "In the Three-Level Data Abstraction Architecture of a DBMS, which statements accurately describe each layer?",
     options: {
-      A: "Slotted-page architectures utilize a page header containing an array of slot entries, where each entry stores the record's byte offset and size.",
-      B: "In a slotted-page architecture, deleting a record requires moving all subsequent pages on disk to prevent fragmentation.",
-      C: "Record pointers (RIDs) in a slotted page system are commonly represented as (Page_ID, Slot_Number), enabling internal page compaction without modifying the external RID.",
-      D: "Fixed-length record files always store variable-length string types (e.g., VARCHAR) inline without requiring separate pointer offsets or overflow pages."
+      A: "The Physical Level (Internal) describes how data is physically stored on disk blocks, sectors, and index structures.",
+      B: "The Logical Level (Conceptual) describes what data is stored in the database and the relationships/constraints among tables.",
+      C: "The View Level (External) exposes customized, filtered subsets of data to specific end users or BI dashboards.",
+      D: "End users querying a dashboard interact directly with physical disk sector addresses at the Physical Level."
     },
-    correct: ["A", "C"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — A slotted-page architecture places an array of slot pointers at the start of the page growing forward, storing relative byte offsets and record lengths, while raw record data grows backward from the page end.",
-      B: "FALSE — Deleting a record within a slotted page simply marks its slot entry as empty or tombstoned and reclaims space locally within that individual block; it never requires moving subsequent disk blocks.",
-      C: "TRUE — External references point to (Page_ID, Slot_Number). When records within that page are shifted to reclaim space, only the slot entry's internal byte offset changes, leaving the RID unchanged.",
-      D: "FALSE — Fixed-length file layouts cannot store arbitrary variable-length records directly inline without padding to maximal length or leveraging variable-length slotted architectures and pointer-to-overflow areas."
+      A: "TRUE — The Physical Level abstracts low-level storage details such as disk blocks, file organization, and index structures.",
+      B: "TRUE — The Logical Level defines the conceptual schema—tables, attributes, data types, and integrity constraints.",
+      C: "TRUE — The View Level provides tailored virtual views that simplify access and hide sensitive columns from unauthorized users.",
+      D: "FALSE — End users interact through the View Level (or Logical Level), completely insulated from physical storage addresses."
     }
   },
   {
@@ -115,19 +116,19 @@ window.QUES_DATA = [
   {
     id: 7,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Assume a relation schema R(A, B, C, D) with functional dependencies F = {A → B, B → C}. Which of the following attribute sets are superkeys of R?",
+    question: "Which of the following statements correctly distinguish between a Database Schema and a Database Instance?",
     options: {
-      A: "{A, D}",
-      B: "{A, B, D}",
-      C: "{A, B, C}",
-      D: "{A, C, D}"
+      A: "The Database Schema is the invariant structural blueprint defining tables, columns, data types, and constraints.",
+      B: "The Database Instance is the live snapshot of actual tuples stored in the database at a specific moment in time.",
+      C: "Executing `INSERT INTO students VALUES (101, 'Riya', 9.1);` modifies the Database Instance without changing the Database Schema.",
+      D: "Executing `ALTER TABLE students ADD phone_number VARCHAR(15);` modifies only the Database Instance while leaving the Schema unchanged."
     },
-    correct: ["A", "B", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Calculating the attribute closure: {A, D}⁺ = {A, D, B, C} = R. Because its closure contains all attributes in R, {A, D} is a superkey (and in fact, a candidate key).",
-      B: "TRUE — Since {A, D} is a superkey and {A, B, D} contains {A, D}, its closure {A, B, D}⁺ = {A, B, D, C} = R; thus it is a valid superkey.",
-      C: "FALSE — Computing the closure: {A, B, C}⁺ = {A, B, C} ≠ R. The attribute D cannot be derived; hence {A, B, C} cannot uniquely distinguish tuples.",
-      D: "TRUE — Computing the closure: {A, C, D}⁺ = {A, C, D, B} = R. Since all attributes of R are determined, {A, C, D} is a valid superkey."
+      A: "TRUE — The schema is the structural blueprint of the database (analogous to variable declarations in a program).",
+      B: "TRUE — The instance is the actual set of rows present at a given instant (analogous to runtime variable values).",
+      C: "TRUE — DML insertions add rows to the current snapshot (instance) while keeping the table definition (schema) intact.",
+      D: "FALSE — Adding a new column alters the table's structural blueprint, which is a modification to the Database Schema."
     }
   },
   {
@@ -187,55 +188,55 @@ window.QUES_DATA = [
   {
     id: 11,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Which of the following database architectural components reside in the storage management engine of an enterprise DBMS?",
+    question: "Which of the following components belong to the Query Processor (as opposed to the Storage Manager) in a DBMS internal architecture?",
     options: {
-      A: "Transaction Manager",
-      B: "Buffer Manager",
-      C: "SQL Parser and Lexer",
-      D: "Recovery Manager"
+      A: "DDL Interpreter",
+      B: "DML Compiler and Query Optimizer",
+      C: "Query Evaluation Engine",
+      D: "Buffer Manager"
     },
-    correct: ["A", "B", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — The Transaction Manager coordinates transaction execution, concurrency, and commit/abort protocols at the engine storage and transaction processing level.",
-      B: "TRUE — The Buffer Manager allocates and manages buffer pool frames, handling disk page fetching and evictions as part of storage management.",
-      C: "FALSE — The SQL Parser and Lexer reside in the upper query compilation, optimization, and parsing layer, not in the low-level storage engine.",
-      D: "TRUE — The Recovery Manager controls log buffers, write-ahead logging (WAL), and checkpointing to maintain atomicity and durability within storage management."
+      A: "TRUE — The DDL Interpreter parses Data Definition Language statements (such as `CREATE TABLE`) and records metadata in the Data Dictionary.",
+      B: "TRUE — The DML Compiler translates queries into low-level evaluation plans and optimizes them for lowest execution cost.",
+      C: "TRUE — The Query Evaluation Engine executes the low-level instructions generated by the DML Compiler.",
+      D: "FALSE — The Buffer Manager is part of the Storage Manager, responsible for caching disk blocks in main memory (RAM)."
     }
   },
   {
     id: 12,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Which properties are TRUE regarding views (virtual relations) in relational database systems?",
+    question: "Which of the following statements accurately describe the Data Dictionary (System Catalog) stored on disk in a DBMS?",
     options: {
-      A: "A view definition stores the actual precomputed output tuples permanently on disk space allocated to the view name.",
-      B: "Views provide logical data independence by shielding external users from structural shifts in the underlying base tables.",
-      C: "Updates against complex views involving multi-table joins and aggregation operations are generally rejected unless handled by INSTEAD OF triggers.",
-      D: "Materialized views store the physical result set of a query on disk and require periodic or triggered maintenance to stay synchronized."
+      A: "It stores database metadata—such as table names, column definitions, data types, and integrity constraints.",
+      B: "It is updated automatically whenever Data Definition Language (DDL) commands like `CREATE TABLE` or `ALTER TABLE` execute.",
+      C: "It stores all actual customer and student data rows alongside table definitions.",
+      D: "The Query Processor consults the Data Dictionary to validate table and attribute names during query compilation."
     },
-    correct: ["B", "C", "D"],
+    correct: ["A", "B", "D"],
     explanations: {
-      A: "FALSE — Standard (virtual) views store only the query definition (a parsed AST/view text) in the system catalog, generating tuples dynamically during query rewrite.",
-      B: "TRUE — By exposing stable view definitions to applications, internal schemas and base tables can undergo vertical/horizontal partitioning without breaking application queries.",
-      C: "TRUE — Views containing aggregate functions, GROUP BY, DISTINCT, or arbitrary joins cannot be directly mapped back to deterministic single-tuple updates on base relations without user-defined triggers.",
-      D: "TRUE — Materialized views persist the computed query relation on disk and must be refreshed incrementally or fully when underlying base tables change."
+      A: "TRUE — The Data Dictionary holds structural metadata describing the database schema and constraints.",
+      B: "TRUE — The DDL Interpreter translates schema-definition commands directly into updates in the Data Dictionary.",
+      C: "FALSE — Actual user tuples are stored in Data Files, never inside the Data Dictionary.",
+      D: "TRUE — During query parsing and optimization, the Query Processor verifies relation/column existence and constraints against the Data Dictionary."
     }
   },
   {
     id: 13,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Which of the following statements about heap file organizations are TRUE?",
+    question: "Which statements correctly compare Two-Tier and Three-Tier DBMS application architectures?",
     options: {
-      A: "Tuples in a heap file are physically maintained in ascending order based on the primary key.",
-      B: "Inserting a new record into a heap file without free-space maps generally requires appending the record to the end of the last page.",
-      C: "A linear scan over an unordered heap file containing B pages requires O(B) I/O block accesses to find a record in the worst case.",
-      D: "Searching for a record by primary key in a heap file can achieve O(log₂ B) I/O complexity using binary search on disk blocks."
+      A: "In a Two-Tier architecture, client applications communicate directly with the database server via interfaces such as JDBC or ODBC.",
+      B: "In a Three-Tier architecture, an intermediate Application Server sits between the client interface and the database server.",
+      C: "Three-Tier architectures centralize business logic and authentication on the application server, improving security and scalability for web/mobile apps.",
+      D: "In a Three-Tier architecture, end-user browsers connect directly to raw disk files on the storage server without a database engine."
     },
-    correct: ["B", "C"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "FALSE — A heap file is an unordered collection of records placed wherever free space exists across disk pages; no logical ordering is preserved.",
-      B: "TRUE — Without indexed free-space maps, new records are appended to the last page with available space, or a new page is allocated at the end of the file.",
-      C: "TRUE — Searching an unordered heap file requires an exhaustive linear scan of all B disk blocks in the worst case to locate a specific record or confirm its absence.",
-      D: "FALSE — Binary search requires records to be sequentially sorted across contiguous pages. Because heap files are unordered, binary search cannot be performed."
+      A: "TRUE — Two-Tier systems connect desktop or local clients directly to the DBMS server using standard APIs like JDBC/ODBC.",
+      B: "TRUE — Three-Tier systems introduce a middle application/business-logic tier between presentation clients and the backend database.",
+      C: "TRUE — Placing business rules and session authentication in the middle tier decouples clients from direct DB access and scales horizontally.",
+      D: "FALSE — Clients communicate with the Application Server, which in turn queries the DBMS server."
     }
   },
   {
@@ -259,73 +260,73 @@ window.QUES_DATA = [
   {
     id: 15,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Consider a schema S(W, X, Y, Z) with functional dependencies: W → X, X → Y, Y → Z, Z → W. Which of the following attribute sets are candidate keys?",
+    question: "Consider a table `students(student_id, name, email, gpa)` where `student_id` is unique for every student and `email` is also unique for every student. Which of the following attribute sets are Super Keys (whether minimal or not)?",
     options: {
-      A: "{W}",
-      B: "{X}",
-      C: "{Y}",
-      D: "{Z}"
+      A: "`{student_id}`",
+      B: "`{email}`",
+      C: "`{student_id, email}`",
+      D: "`{student_id, name, gpa}`"
     },
     correct: ["A", "B", "C", "D"],
     explanations: {
-      A: "TRUE — {W}⁺ = {W, X, Y, Z} = S, and no proper subset of a singleton can be non-empty; hence {W} is a minimal superkey (candidate key).",
-      B: "TRUE — {X}⁺ = {X, Y, Z, W} = S; minimal singleton, so {X} is a candidate key.",
-      C: "TRUE — {Y}⁺ = {Y, Z, W, X} = S; minimal singleton, so {Y} is a candidate key.",
-      D: "TRUE — {Z}⁺ = {Z, W, X, Y} = S; minimal singleton, so {Z} is a candidate key."
+      A: "TRUE — Because `student_id` uniquely identifies every tuple, `{student_id}` is a Super Key (and also a Candidate Key).",
+      B: "TRUE — Because `email` uniquely identifies every tuple, `{email}` is a Super Key (and also a Candidate Key).",
+      C: "TRUE — Adding `email` to `{student_id}` preserves uniqueness; `{student_id, email}` is a non-minimal Super Key.",
+      D: "TRUE — Any superset of a unique key (`{student_id}`) uniquely identifies tuples and therefore qualifies as a Super Key."
     }
   },
   {
     id: 16,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Regarding disk blocks and hardware memory hierarchies in database systems, which statements are TRUE?",
+    question: "Using the `students(student_id, name, email, gpa)` relation where `student_id` and `email` are each individually unique across all students, which attribute sets are Candidate Keys?",
     options: {
-      A: "The smallest unit of data transfer between secondary disk storage and DBMS volatile main memory is typically a disk block/page.",
-      B: "Random disk I/O operations are substantially slower than sequential disk I/O on traditional magnetic hard disk drives (HDDs) due to mechanical seek times and rotational latency.",
-      C: "Flash-based Solid State Drives (SSDs) suffer from zero wear-out or read-erase asymmetry, making page layout concerns obsolete.",
-      D: "A database page size is typically selected to be an integer multiple of the underlying operating system physical disk sector size."
+      A: "`{student_id}`",
+      B: "`{email}`",
+      C: "`{student_id, email}`",
+      D: "`{name, gpa}`"
     },
-    correct: ["A", "B", "D"],
+    correct: ["A", "B"],
     explanations: {
-      A: "TRUE — DBMS engines organize data into fixed-size pages (e.g., 4KB, 8KB, 16KB), which represent the atomic unit of transfer between storage and memory.",
-      B: "TRUE — On magnetic HDDs, physical actuator arm repositioning (seek time) and platter rotation make random access orders of magnitude slower than sequential track access.",
-      C: "FALSE — SSDs exhibit asymmetrical read/write/erase mechanics (pages must be erased in whole blocks) and finite write-endurance cycles, requiring specialized database layout designs.",
-      D: "TRUE — To avoid misaligned read-modify-write overheads, DBMS page sizes (typically 4KB to 64KB) are calibrated as multiples of hardware/OS sector sizes (e.g., 512B or 4096B)."
+      A: "TRUE — `{student_id}` uniquely identifies tuples and contains no redundant attributes (minimal super key).",
+      B: "TRUE — `{email}` uniquely identifies tuples and contains no redundant attributes (minimal super key).",
+      C: "FALSE — `{student_id, email}` is a Super Key, not a Candidate Key, because removing either attribute still leaves a unique identifier (violates minimality).",
+      D: "FALSE — Two different students can share both the same `name` and `gpa`, so `{name, gpa}` does not guarantee uniqueness."
     }
   },
   {
     id: 17,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Which of the following operations require catalog modifications in a DBMS?",
+    question: "Why would a database designer choose `student_id` over `email` as the Primary Key of `students(student_id, name, email, gpa)` even though both are Candidate Keys?",
     options: {
-      A: "`ALTER TABLE Employees ADD COLUMN Salary NUMERIC(10, 2);`",
-      B: "`CREATE INDEX idx_emp_dept ON Employees(Department_ID);`",
-      C: "`INSERT INTO Employees VALUES (101, 'Alice', 75000);`",
-      D: "`DROP TABLE Old_Audit_Logs;`"
+      A: "`student_id` is an immutable system-assigned identifier, whereas a student's `email` address may change over time.",
+      B: "Updating a Primary Key value requires cascading updates across all referencing Foreign Keys in child tables.",
+      C: "Compact numeric IDs (`student_id`) require less storage and enable faster index comparisons than long variable-length strings (`email`).",
+      D: "A table is allowed to have two Candidate Keys only if one of them is always NULL."
     },
-    correct: ["A", "B", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Adding a column modifies the table definition, requiring updates to internal schema tables (such as columns and attributes metadata catalogs).",
-      B: "TRUE — Creating an index registers a new physical access path in the internal index catalog.",
-      C: "FALSE — Standard DML data insertion adds data to heap pages; it does not alter the schema or metadata registered in the system catalog.",
-      D: "TRUE — Dropping a relation purges its schema definition, constraints, and index descriptors from the system catalog tables."
+      A: "TRUE — Good Primary Keys should be stable and never change over the lifetime of an entity.",
+      B: "TRUE — If an email address changes and was used as a Primary Key, every referencing Foreign Key in child tables must also be updated.",
+      C: "TRUE — Short fixed-size integers are more space-efficient and faster to compare in B+ tree indexes than long email strings.",
+      D: "FALSE — Primary Keys cannot be NULL, and Candidate Keys should be non-null unique identifiers."
     }
   },
   {
     id: 18,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Which of the following assertions are TRUE concerning the physical implementation of NULLs in tuple binary headers?",
+    question: "Consider two tables: `students(student_id PK, name)` and `enrollments(enrollment_id PK, student_id FK, course_id FK)`. Which actions will be rejected by the DBMS due to Referential Integrity constraints?",
     options: {
-      A: "A common technique is to use a null-bitmap in the tuple header where each bit corresponds to an attribute, with 1 indicating NULL.",
-      B: "Using a null-bitmap eliminates the need to allocate physical byte storage for nullable variable-length attributes when their value is NULL.",
-      C: "Storing NULL values always consumes the maximum byte width allocated to that column's data type.",
-      D: "If every attribute in a relation is declared NOT NULL, the DBMS engine can eliminate the null-bitmap overhead from the tuple header."
+      A: "Inserting an enrollment row with `student_id = 9999` when no student with `student_id = 9999` exists in `students`.",
+      B: "Deleting a parent row from `students` while matching child rows still reference that `student_id` in `enrollments` (under default `RESTRICT`/`NO ACTION`).",
+      C: "Inserting a student row into `students` with a valid new `student_id` who has not enrolled in any course yet.",
+      D: "Updating a `student_id` in `enrollments` to a value that does not exist in `students.student_id`."
     },
     correct: ["A", "B", "D"],
     explanations: {
-      A: "TRUE — Production DBMS engines (like PostgreSQL) store a bit-vector (null bitmap) in the tuple header; if an attribute's bit is set, the attribute contains NULL.",
-      B: "TRUE — If the null bitmap flags an attribute as NULL, the physical storage engine skips writing any data bytes for that column, saving storage for variable-length types.",
-      C: "FALSE — Variable-length and slotted engines do not allocate full column byte widths for nulls; they consume only the corresponding bit in the header bitmap.",
-      D: "TRUE — When all columns are explicitly constrained to be NOT NULL, the engine compiler can optimize the record format and omit the null-bitmap entirely."
+      A: "TRUE — Referential integrity prohibits Foreign Key values in a child table that do not match an existing Primary Key in the parent table.",
+      B: "TRUE — Deleting a referenced parent tuple while child tuples still point to it would create orphaned records, so the DBMS blocks the deletion.",
+      C: "FALSE — A parent record in `students` can exist without having any child records in `enrollments`.",
+      D: "TRUE — Modifying a Foreign Key to point to a non-existent parent Primary Key violates referential integrity."
     }
   },
   {
@@ -367,145 +368,145 @@ window.QUES_DATA = [
   {
     id: 21,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Regarding Columnar Storage vs. Row-Oriented Storage architectures, which assertions are TRUE?",
+    question: "Which of the following statements accurately describe the Storage Manager sub-components in a DBMS?",
     options: {
-      A: "Row-oriented storage (NSM) is optimized for OLTP workloads involving single-record lookups and multi-attribute inserts.",
-      B: "Column-oriented storage (DSM) allows queries scanning a small subset of attributes to avoid reading irrelevant columns from disk.",
-      C: "Compression ratios are generally significantly higher in columnar storage due to identical data types and sorted data distributions within column pages.",
-      D: "OLAP aggregation queries such as `SELECT AVG(Salary) FROM Employees` generally perform faster on row-oriented engines than on columnar engines."
+      A: "The Buffer Manager fetches data blocks from disk into main memory (RAM) and decides which cached blocks to evict.",
+      B: "The Transaction Manager ensures the database remains in a consistent state despite system failures and concurrent executions.",
+      C: "The Authorization and Integrity Manager checks user access privileges and verifies satisfaction of integrity constraints.",
+      D: "The DDL Interpreter sits inside the Storage Manager and executes `SELECT` joins directly on disk platters."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — N-ary Storage Model (NSM/row-store) packs whole records contiguously, making single-record inserts, updates, and key-based lookups very efficient.",
-      B: "TRUE — Decomposition Storage Model (DSM/column-store) reads only the specific column blocks required by a query, minimizing disk I/O for wide analytical tables.",
-      C: "TRUE — Grouping values of the same attribute together yields homogeneous domains that compress far more effectively using techniques like run-length encoding (RLE) or dictionary encoding.",
-      D: "FALSE — Analytical aggregations over single columns are far faster in columnar engines because only the referenced column's blocks are fetched from disk."
+      A: "TRUE — The Buffer Manager manages the in-memory page cache between disk storage and RAM.",
+      B: "TRUE — The Transaction Manager coordinates transaction commits, rollbacks, and concurrency control to preserve ACID guarantees.",
+      C: "TRUE — The Authorization and Integrity Manager enforces security permissions and schema constraints.",
+      D: "FALSE — The DDL Interpreter is part of the Query Processor, not the Storage Manager, and it parses schema definitions rather than executing joins."
     }
   },
   {
     id: 22,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Which of the following relational schema dependencies and decomposition concepts are TRUE?",
+    question: "Which of the following statements regarding First Normal Form (1NF) and domain atomicity in the Relational Model are TRUE?",
     options: {
-      A: "A functional dependency X → Y is trivial if Y ⊆ X.",
-      B: "Armstrong's Axiom of Transitivity states that if X → Y and Y → Z, then X → Z.",
-      C: "Armstrong's Axioms are sound, meaning they generate only functional dependencies that logically follow from the given set.",
-      D: "Armstrong's Axioms are incomplete, meaning there exist valid functional dependencies that cannot be derived using them."
+      A: "Every attribute value in a 1NF relation must be atomic (indivisible), prohibiting multi-valued lists or nested tables inside a single cell.",
+      B: "Storing `'9876543210, 9123456789'` inside a single `phone_numbers` column of a `students` table violates 1NF.",
+      C: "In the formal Relational Model, every attribute draws its values from a defined domain, and `NULL` represents an unknown or missing value.",
+      D: "First Normal Form requires every table to have at least three Foreign Keys."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — A functional dependency is trivial by definition if the right-hand side attribute set is a subset of the left-hand side attribute set.",
-      B: "TRUE — Transitivity is one of Armstrong's primary sound inference rules: if X functionally determines Y, and Y functionally determines Z, then X functionally determines Z.",
-      C: "TRUE — Armstrong's Axioms are sound; any functional dependency derived via these rules is guaranteed to hold in every relation satisfying the original set.",
-      D: "FALSE — Armstrong's Axioms are both sound and complete; all valid functional dependencies that logically follow from a given set can be derived using them."
+      A: "TRUE — Codd's 1NF rule requires every cell in a relation to hold a single atomic value.",
+      B: "TRUE — Packing multiple phone numbers into a single string cell creates a non-atomic multivalued attribute, violating 1NF.",
+      C: "TRUE — Attributes are typed by domains, and `NULL` is a special marker denoting missing, unknown, or inapplicable data.",
+      D: "FALSE — 1NF imposes no minimum count on Foreign Keys; a standalone lookup table can have zero Foreign Keys."
     }
   },
   {
     id: 23,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Consider the architecture of modern DBMS query processing. Which statements are TRUE?",
+    question: "Which of the following data models are recognized in database system foundations?",
     options: {
-      A: "The Query Parser checks SQL syntax and verifies relation and attribute names against the data catalog.",
-      B: "The Relational Algebra tree generated by the parser is uniquely determined, with only one valid execution plan possible per SQL statement.",
-      C: "The Query Optimizer evaluates multiple physically equivalent query evaluation plans and selects the one with the lowest estimated cost.",
-      D: "The Query Execution Engine executes physical plan operators (e.g., Hash Join, Index Scan) typically organized via the Volcano iterator model (open/next/close)."
+      A: "Relational Data Model: Organizes data into two-dimensional tables of rows (tuples) and columns (attributes).",
+      B: "Entity-Relationship (ER) Data Model: Models real-world objects (entities) and associations (relationships) during conceptual database design.",
+      C: "Semi-Structured Data Model: Allows individual data items of the same type to have different sets of attributes (e.g., JSON and XML).",
+      D: "Object-Based Data Model: Extends the ER model with encapsulation, methods, and object identity."
     },
-    correct: ["A", "C", "D"],
+    correct: ["A", "B", "C", "D"],
     explanations: {
-      A: "TRUE — The parser and semantic analyzer validate syntactic compliance and cross-check table and column identifiers against schema definitions in the catalog.",
-      B: "FALSE — A declarative SQL query can typically be mapped to many logically equivalent relational algebra expressions and numerous physical operator plans.",
-      C: "TRUE — Cost-based optimizers estimate I/O and CPU costs for alternative execution plans to choose the most efficient physical strategy.",
-      D: "TRUE — The classic Volcano iterator model implements operators with `open()`, `next()`, and `close()` interfaces, streaming tuples pipelined through the execution tree."
+      A: "TRUE — The Relational Model represents both entities and relationships uniformly as tables.",
+      B: "TRUE — The ER Model is the standard conceptual modeling tool used before translating designs into relational tables.",
+      C: "TRUE — Semi-structured models (JSON/XML) permit flexible, self-describing schemas per record.",
+      D: "TRUE — Object-oriented and object-relational models combine database persistence with object-oriented encapsulation and methods."
     }
   },
   {
     id: 24,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Which of the following relational constraints CANNOT be expressed as a standard foreign key referential integrity constraint?",
+    question: "In relational terminology, match the formal mathematical terms with their exact structural counterparts in a table:",
     options: {
-      A: "Ensuring an employee's department exists in the Department table.",
-      B: "Ensuring that an employee's salary is greater than their direct manager's salary.",
-      C: "Enforcing that no department has more than 50 assigned employees.",
-      D: "Ensuring a student's enrolled course code matches a valid course code in the Courses table."
+      A: "A Relation corresponds to a table.",
+      B: "A Tuple corresponds to a single row in a table.",
+      C: "An Attribute corresponds to a column header in a table.",
+      D: "A Domain corresponds to the set of permitted atomic values for a column."
     },
-    correct: ["B", "C"],
+    correct: ["A", "B", "C", "D"],
     explanations: {
-      A: "FALSE — This is a canonical referential integrity constraint mapping `Employee(dept_id)` to `Department(dept_id)`.",
-      B: "TRUE — Comparing attribute values between different rows (employee salary vs. manager salary) requires inter-record comparison checks, assertions, or triggers, which cannot be represented as a simple foreign key constraint.",
-      C: "TRUE — Cardinality bounds on associations (limiting row counts per group) require table assertions, subquery CHECKs, or triggers, beyond the expressive power of foreign key declarations.",
-      D: "FALSE — Matching course codes between enrollment and catalog tables is a standard referential foreign key constraint."
+      A: "TRUE — In Codd's relational model, a table is formally called a relation.",
+      B: "TRUE — Each horizontal record in a relation is formally called a tuple.",
+      C: "TRUE — Each named vertical field in a relation schema is formally called an attribute.",
+      D: "TRUE — The pool of legal values from which an attribute draws its entries is its domain."
     }
   },
   {
     id: 25,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Which statements regarding page layouts, page headers, and tuple alignment are TRUE?",
+    question: "Consider a university database with `students(student_id, name, email, gpa, dept_id)` and `departments(dept_id, dept_name, hod_name)`. Which of the following statements are TRUE?",
     options: {
-      A: "Hardware architectures often enforce memory alignment boundaries (e.g., 4-byte or 8-byte boundaries) for numerical types like INT and DOUBLE.",
-      B: "Tuple padding introduced to satisfy CPU memory alignment requirements can cause identical tuples to consume different byte sizes across different hardware architectures.",
-      C: "Slotted-page headers generally store transaction metadata (xmin, xmax) for MVCC engines alongside slot arrays.",
-      D: "Deleting a record from a page always physically zeros out the data bytes immediately during the execution of the DELETE statement."
+      A: "`dept_id` in `students` is a Foreign Key referencing `departments.dept_id`.",
+      B: "Multiple students in `students` can share the exact same `dept_id` value without violating any key constraint.",
+      C: "Two departments in `departments` cannot share the exact same `dept_id` value because `dept_id` is the Primary Key of `departments`.",
+      D: "Deleting a department from `departments` that still has enrolled students in `students` violates Referential Integrity unless handled via cascade/set-null rules."
     },
-    correct: ["A", "B", "C"],
+    correct: ["A", "B", "C", "D"],
     explanations: {
-      A: "TRUE — Modern CPUs require or prefer multi-byte data types to align at memory addresses that are multiples of their size to avoid performance penalties or bus errors.",
-      B: "TRUE — Padding bytes inserted by compilers and storage managers to align fields on 4-byte or 8-byte boundaries depend directly on architecture-specific alignment rules.",
-      C: "TRUE — MVCC database engines (such as PostgreSQL) place visibility and transaction identifiers (such as xmin, xmax) directly into the record/page header structures.",
-      D: "FALSE — Deletions typically update slot pointers or write tombstone markers. Zeroing or compacting physical bytes is deferred to background maintenance (e.g., VACUUM)."
+      A: "TRUE — `students.dept_id` links each student record to its corresponding parent record in `departments`.",
+      B: "TRUE — Foreign Keys in a child table allow duplicate values (representing a 1:N relationship where one department has many students).",
+      C: "TRUE — Primary Keys enforce strict uniqueness across all rows in the parent table.",
+      D: "TRUE — Removing a referenced parent tuple while child rows still point to it violates Referential Integrity."
     }
   },
   {
     id: 26,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Assume a relation schema R(A, B, C, D, E) with functional dependencies:\n`F = { A → B, B → C, C → D, D → E }`.\nWhich of the following statements are TRUE?",
+    question: "Which of the following operations illustrate Physical Data Independence in a DBMS?",
     options: {
-      A: "The attribute closure {A}⁺ contains all attributes of R.",
-      B: "The schema R is in Second Normal Form (2NF).",
-      C: "The schema R is in Third Normal Form (3NF).",
-      D: "The schema R is in Boyce-Codd Normal Form (BCNF)."
+      A: "Migrating database storage files from magnetic Hard Disk Drives (HDDs) to Solid State Drives (SSDs) without modifying SQL queries.",
+      B: "Building a new B+ Tree index on `students(gpa)` to speed up range queries without rewriting application code.",
+      C: "Reorganizing a data file's internal block layout on disk without changing the conceptual table schemas.",
+      D: "Deleting the `gpa` column from the `students` table while expecting queries that `SELECT gpa` to continue working unchanged."
     },
-    correct: ["A", "B"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Following the chain of dependencies: {A}⁺ = {A, B, C, D, E}. Thus, A is a candidate key.",
-      B: "TRUE — The candidate key is A (a single attribute). Because there are no composite candidate keys, partial dependencies cannot exist; hence R is automatically in 2NF.",
-      C: "FALSE — In 3NF, for every non-trivial dependency X → Y, X must be a superkey or Y must be a prime attribute. For B → C, B is not a superkey and C is not prime (it is non-prime); hence R violates 3NF.",
-      D: "FALSE — BCNF requires that for every non-trivial dependency X → Y, X must be a superkey. Here, B, C, and D are not superkeys, violating BCNF."
+      A: "TRUE — Hardware storage changes occur below the Physical Level and are completely transparent to logical schemas and applications.",
+      B: "TRUE — Adding or dropping physical access paths (indexes) leaves the Logical Level and View Level unaffected.",
+      C: "TRUE — Internal storage reorganization is insulated from upper layers by Physical Data Independence.",
+      D: "FALSE — Dropping a column alters the Logical Schema and breaks queries referencing that column."
     }
   },
   {
     id: 27,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Which of the following statements are TRUE regarding the physical organization of variable-length records?",
+    question: "Which of the following statements about `NULL` values in the Relational Model and SQL are TRUE?",
     options: {
-      A: "Placing variable-length attributes at the end of the physical tuple record simplifies accessing fixed-length attributes via fixed byte offsets.",
-      B: "An offset array located in the tuple header can store pointers to the starting byte locations of each variable-length field.",
-      C: "When a variable-length attribute grows larger during an UPDATE, it may cause the record to exceed remaining page capacity, requiring record migration.",
-      D: "If a record migrates to a new disk page due to an update, its original RID must be updated across all secondary indexes immediately within the same transaction."
+      A: "`NULL` signifies that a value is unknown, missing, or not applicable for that tuple.",
+      B: "`NULL` is distinct from the numeric integer `0` and distinct from an empty text string `''`.",
+      C: "A Primary Key attribute is strictly forbidden from containing `NULL` in any tuple.",
+      D: "A Foreign Key attribute can contain `NULL` (unless constrained by `NOT NULL`) to indicate that no parent relationship currently applies."
     },
-    correct: ["A", "B", "C"],
+    correct: ["A", "B", "C", "D"],
     explanations: {
-      A: "TRUE — Keeping fixed-length fields at constant initial offsets allows direct O(1) byte offset arithmetic without inspecting field length headers.",
-      B: "TRUE — An internal array of relative offsets in the record header allows the storage engine to locate the start and end of variable-length fields efficiently.",
-      C: "TRUE — If an in-place update expands a record beyond available page space, the engine must migrate the record to a page with sufficient free space.",
-      D: "FALSE — To avoid expensive cascades across all secondary indexes, DBMS engines typically leave a forwarding pointer at the original RID pointing to the new page."
+      A: "TRUE — `NULL` represents the absence of a known or applicable value.",
+      B: "TRUE — `0` and `''` are concrete domain values, whereas `NULL` indicates no value is present.",
+      C: "TRUE — Under Entity Integrity, no component of a Primary Key may ever be `NULL`.",
+      D: "TRUE — Referential Integrity permits a Foreign Key to be `NULL` (for example, an employee not yet assigned to any department)."
     }
   },
   {
     id: 28,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Which of the following are benefits of maintaining data in First Normal Form (1NF)?",
+    question: "Which of the following correctly explain why a Data Analyst (Consumer of Data) and a Database Engineer (Designer of Data) both rely on the Relational Model?",
     options: {
-      A: "It eliminates data redundancy completely across all relation instances.",
-      B: "It ensures that queries can access attribute values using uniform, standardized relational operators rather than parsing embedded structures.",
-      C: "It prevents transitive dependencies from arising between non-key attributes.",
-      D: "It provides a consistent tabular structure required for foundational relational algebra operations."
+      A: "Analysts write declarative SQL queries against logical tables without needing to know how bytes are laid out on disk.",
+      B: "Database engineers design normalized schemas, Primary/Foreign Keys, and indexes so analytical queries execute rapidly and accurately.",
+      C: "Integrity constraints defined at the Logical Level prevent dirty or orphaned data from corrupting downstream BI dashboards and ML pipelines.",
+      D: "Analysts must manually specify disk cylinder and sector numbers inside every SQL `SELECT` query."
     },
-    correct: ["B", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "FALSE — 1NF only eliminates repeating groups and non-atomic values; functional dependencies that cause data redundancy are resolved in 2NF, 3NF, and BCNF.",
-      B: "TRUE — Atomic domains allow standard equality, range, and join operators to evaluate fields directly without needing special parsers for embedded lists or composite objects.",
-      C: "FALSE — Transitive dependencies are addressed by Third Normal Form (3NF), not 1NF.",
-      D: "TRUE — 1NF guarantees the flat two-dimensional tabular representation (rows and atomic columns) required by relational algebra semantics."
+      A: "TRUE — Data abstraction allows analysts to focus on business logic in SQL rather than physical storage mechanics.",
+      B: "TRUE — Proper keys, normalization, and indexing ensure both data integrity and fast query performance.",
+      C: "TRUE — Centralized constraints (`PRIMARY KEY`, `FOREIGN KEY`, `CHECK`, `NOT NULL`) guarantee clean, reliable data for analytics and AI models.",
+      D: "FALSE — Physical storage addressing is completely hidden by the DBMS."
     }
   },
   {
@@ -529,55 +530,55 @@ window.QUES_DATA = [
   {
     id: 30,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Consider an instance of relation R(A, B) where all values are non-null:\n`R = { (1, 2), (1, 3), (2, 4) }`\nWhich of the following assertions are TRUE?",
+    question: "Consider the `enrollments(enrollment_id, student_id, course_id, semester, grade)` relation. Suppose a business rule states that a student can enroll in a given course at most once per semester. Which attribute sets are valid Super Keys under this rule?",
     options: {
-      A: "Attribute A alone is a candidate key for R.",
-      B: "Attribute combination {A, B} is a superkey for R.",
-      C: "The functional dependency A → B holds in this instance of R.",
-      D: "The functional dependency B → A holds in this instance of R."
+      A: "`{enrollment_id}`",
+      B: "`{student_id, course_id, semester}`",
+      C: "`{enrollment_id, student_id, course_id, semester}`",
+      D: "`{student_id, semester}`"
     },
-    correct: ["B", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "FALSE — The value A = 1 maps to two distinct tuples: (1, 2) and (1, 3). Thus, A cannot uniquely identify tuples.",
-      B: "TRUE — Every tuple in R is distinct; therefore, the set of all attributes {A, B} uniquely identifies each tuple and forms a valid superkey.",
-      C: "FALSE — A = 1 maps to both B = 2 and B = 3, violating the definition of the functional dependency A → B.",
-      D: "TRUE — Each distinct value of B (2, 3, 4) maps to exactly one value of A (2→1, 3→1, 4→2); hence B → A holds in this instance."
+      A: "TRUE — `enrollment_id` is the single-attribute Primary Key and uniquely identifies every row.",
+      B: "TRUE — Because a student can take a specific course at most once in a given semester, `{student_id, course_id, semester}` uniquely identifies each enrollment tuple (forming a composite Candidate Key).",
+      C: "TRUE — Any superset of a unique key (`{enrollment_id}`) is a valid Super Key.",
+      D: "FALSE — A single student typically enrolls in multiple courses during the same semester, so `{student_id, semester}` is not unique."
     }
   },
   {
     id: 31,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Which statements are TRUE regarding the Buffer Pool Free List and Dirty Pages?",
+    question: "Which of the following statements about Index Overhead (The Double Update Requirement) in a DBMS are TRUE?",
     options: {
-      A: "When a page is requested, if all buffer frames are dirty and pinned, the buffer manager must abort or stall the requesting transaction.",
-      B: "Writing a dirty page back to disk automatically clears its dirty bit.",
-      C: "Flushing a dirty page to disk requires dropping it from the buffer pool immediately.",
-      D: "Background checkpoint threads frequently flush dirty pages to disk to shorten recovery time after a crash."
+      A: "Creating an index speeds up `SELECT` read queries on the indexed column.",
+      B: "Every `INSERT`, `UPDATE`, or `DELETE` on an indexed table requires updating both the main data file and every index built on that table.",
+      C: "Creating unnecessary indexes on every column slows down write-heavy OLTP workloads and consumes extra disk space.",
+      D: "Indexes require zero disk space and zero maintenance cost during `INSERT` operations."
     },
-    correct: ["A", "B", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — If every frame in the buffer pool is pinned, no page can be evicted. Any transaction requiring a new page must stall or abort.",
-      B: "TRUE — Once a dirty page is successfully written to persistent disk storage, its contents match the disk image, so the dirty bit is cleared.",
-      C: "FALSE — Flushing a page writes its contents to disk but does not require eviction; the page can remain cached in memory for subsequent reads.",
-      D: "TRUE — Periodic background checkpoints write dirty pages to storage, limiting the volume of write-ahead logs that must be replayed during crash recovery."
+      A: "TRUE — Indexes provide fast lookup paths so the DBMS avoids scanning every disk block.",
+      B: "TRUE — Under the Double Update Requirement, modifying table rows requires keeping all associated index structures synchronized.",
+      C: "TRUE — Each additional index adds write amplification and storage overhead, so DBAs index only frequently queried columns.",
+      D: "FALSE — Indexes are persisted on disk and must be updated whenever indexed data changes."
     }
   },
   {
     id: 32,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Let relation R(A, B, C, D) have the following functional dependencies:\n`F = { AB → C, C → D, D → A }`.\nWhich of the following are candidate keys of R?",
+    question: "Which of the following correctly describe Database Users and Administrators in an enterprise DBMS environment?",
     options: {
-      A: "{A, B}",
-      B: "{B, C}",
-      C: "{B, D}",
-      D: "{C, D}"
+      A: "Naive Users interact with the database through pre-built application interfaces or forms (e.g., ATM users, mobile banking customers) without writing SQL.",
+      B: "Application Programmers write software modules that connect to the DBMS via APIs/frameworks.",
+      C: "Sophisticated Users / Data Analysts interact directly with the system using declarative query languages like SQL and BI tools.",
+      D: "Database Administrators (DBAs) manage schema definitions, storage structures, security authorizations, backups, and performance tuning."
     },
-    correct: ["A", "B", "C"],
+    correct: ["A", "B", "C", "D"],
     explanations: {
-      A: "TRUE — {A, B}⁺ = {A, B, C, D} = R; no proper subset can derive all attributes because B never appears on any right-hand side. Thus, {A, B} is a candidate key.",
-      B: "TRUE — {B, C}⁺ = {B, C, D, A} = R; neither {B} nor {C} alone derives R. Thus, {B, C} is a candidate key.",
-      C: "TRUE — {B, D}⁺ = {B, D, A, C} = R; neither {B} nor {D} alone derives R. Thus, {B, D} is a candidate key.",
-      D: "FALSE — {C, D}⁺ = {C, D, A}. Because attribute B does not appear on any RHS, it cannot be derived without B in the closure; thus {C, D} is not a superkey."
+      A: "TRUE — Naive users invoke canned transactions via GUI forms without knowing SQL or schema details.",
+      B: "TRUE — Application developers build the business-logic tier that communicates with the DBMS.",
+      C: "TRUE — Analysts and data scientists write ad-hoc SQL queries to explore and aggregate data.",
+      D: "TRUE — DBAs hold central control over schemas, physical storage, access permissions, and recovery."
     }
   },
   {
@@ -601,55 +602,55 @@ window.QUES_DATA = [
   {
     id: 34,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Which of the following relational attributes represent composite attributes?",
+    question: "Which of the following statements regarding Referential Integrity across two tables `Parent(id PK)` and `Child(cid PK, pid FK)` are TRUE?",
     options: {
-      A: "`Full_Name` composed of `First_Name`, `Middle_Initial`, and `Last_Name`.",
-      B: "`Address` composed of `Street`, `City`, `State`, and `Zip_Code`.",
-      C: "`Age` derived from `Date_of_Birth`.",
-      D: "`Phone_Numbers` representing a collection of multiple telephone numbers."
+      A: "Every non-null value of `Child.pid` must match an existing value of `Parent.id`.",
+      B: "`Parent.id` can be referenced by zero, one, or many rows in `Child`.",
+      C: "`Child.pid` must always have the exact same column name as `Parent.id`.",
+      D: "Referential integrity prevents the creation of dangling or orphaned foreign key references."
     },
-    correct: ["A", "B"],
+    correct: ["A", "B", "D"],
     explanations: {
-      A: "TRUE — A composite attribute can be divided into smaller sub-parts that represent more fundamental, independent attributes.",
-      B: "TRUE — Address is a standard composite attribute composed of independent components: street, city, state, and postal zip code.",
-      C: "FALSE — Age derived from Date_of_Birth is a derived attribute, not a composite attribute.",
-      D: "FALSE — A collection of multiple telephone numbers is a multi-valued attribute, not a composite attribute."
+      A: "TRUE — By definition, a Foreign Key value must either be `NULL` (if allowed) or equal to an existing Primary/Candidate Key value in the referenced table.",
+      B: "TRUE — A parent tuple may have zero matching child rows or multiple matching child rows.",
+      C: "FALSE — Foreign Key columns do not need to share the exact same column name as the referenced Primary Key (e.g., `manager_id` referencing `emp_id`), though their domains/data types must be compatible.",
+      D: "TRUE — Preventing orphaned child references is the primary purpose of Referential Integrity."
     }
   },
   {
     id: 35,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Which of the following statements are TRUE regarding the operational properties of Buffer Pools?",
+    question: "Which of the following scenarios illustrate Concurrent-Access Anomalies and Atomicity Failures in legacy file systems?",
     options: {
-      A: "The hit ratio of a buffer pool is defined as the fraction of page requests satisfied directly from memory without issuing a disk read.",
-      B: "Sequential flooding occurs when a sequential scan over a large table flushes all useful frequently-accessed pages out of an LRU buffer pool.",
-      C: "Using MRU (Most Recently Used) replacement for large sequential scans avoids sequential flooding of the buffer pool.",
-      D: "Increasing buffer pool size is guaranteed to prevent page faults under every replacement policy."
+      A: "Two airline booking agents simultaneously read `seats_available = 1` from a flat file and both book the final seat, overwriting each other's reservation.",
+      B: "A banking script deducts ₹10,000 from `Branch_A.xlsx` and crashes due to a power outage before adding ₹10,000 to `Branch_B.xlsx`.",
+      C: "Updating a customer's address in `Sales.csv` while `Billing.csv` continues storing the old address.",
+      D: "Using a `SELECT` query with a `WHERE` clause to filter rows in PostgreSQL."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Hit ratio = (Cache Hits) / (Total Page Requests); a high hit ratio indicates that disk I/O requests are being avoided.",
-      B: "TRUE — Sequential flooding occurs when a table scan larger than the buffer pool replaces frequently accessed pages under LRU with single-use pages.",
-      C: "TRUE — Under MRU, once a page in a sequential scan is read, it becomes the immediate eviction candidate, preserving other cached pages in the buffer pool.",
-      D: "FALSE — Belady's Anomaly demonstrates that for certain replacement policies (such as FIFO), increasing cache size can actually increase page faults for particular access patterns."
+      A: "TRUE — Uncoordinated simultaneous read-modify-write cycles on a shared file cause a Lost Update / concurrent-access anomaly.",
+      B: "TRUE — A crash midway through a multi-file transfer leaves a partial update, demonstrating a lack of Atomicity.",
+      C: "TRUE — Duplicated records across separate files going out of sync illustrate Data Redundancy and Inconsistency.",
+      D: "FALSE — Running a `SELECT` filter in PostgreSQL is a standard read operation in a modern relational DBMS."
     }
   },
   {
     id: 36,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "In relational schema design, which of the following operations preserve information equivalence during schema decomposition?",
+    question: "Which of the following statements about On-Disk Storage Structures managed by the DBMS Storage Manager are TRUE?",
     options: {
-      A: "Lossless-join decomposition.",
-      B: "Dependency-preserving decomposition.",
-      C: "Lossy decomposition that introduces spurious tuples upon natural join.",
-      D: "Creating a single universal relation containing all system attributes with extensive NULL values."
+      A: "Data Files store the actual database relations (table rows).",
+      B: "Data Dictionary stores schema metadata (table definitions, column types, constraints).",
+      C: "Indices provide fast access paths to tuples holding specific attribute values.",
+      D: "Statistical Data stores table cardinalities and value distributions used by the Query Optimizer to choose efficient execution plans."
     },
-    correct: ["A", "B"],
+    correct: ["A", "B", "C", "D"],
     explanations: {
-      A: "TRUE — A lossless-join decomposition ensures that performing a natural join on decomposed sub-relations reconstructs the original relation instance without spurious tuples.",
-      B: "TRUE — Dependency preservation ensures that all functional dependencies can be enforced locally within sub-relations without computing cross-relation joins.",
-      C: "FALSE — A lossy decomposition introduces spurious tuples upon natural join, losing information and failing to preserve the original relation.",
-      D: "FALSE — Collapsing attributes into a single relation with widespread NULLs causes semantic ambiguity and update anomalies, failing to maintain information equivalence."
+      A: "TRUE — Data files hold the physical blocks containing table tuples.",
+      B: "TRUE — The Data Dictionary persists catalog metadata about schemas and constraints.",
+      C: "TRUE — Index files store search keys and pointers (such as B+ trees and hash buckets).",
+      D: "TRUE — The Query Optimizer relies on stored statistical summaries (tuple counts, distinct values) to estimate plan costs."
     }
   },
   {
@@ -673,55 +674,55 @@ window.QUES_DATA = [
   {
     id: 38,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Consider the relation schema R(A, B, C, D) with candidate keys {A, B} and {A, C}. Which attributes are classified as PRIME attributes?",
+    question: "Consider a relation `Course_Offerings(course_id, sec_id, semester, year, building, room_number, time_slot_id)` where `{course_id, sec_id, semester, year}` is the Primary Key. Which statements are TRUE?",
     options: {
-      A: "A",
-      B: "B",
-      C: "C",
-      D: "D"
+      A: "`{course_id, sec_id, semester, year}` is a minimal Super Key (Candidate Key).",
+      B: "`{course_id, sec_id, semester, year, building}` is a Super Key, but NOT a Candidate Key.",
+      C: "`{course_id, sec_id}` alone is guaranteed to be a Candidate Key across multiple years and semesters.",
+      D: "No attribute in `{course_id, sec_id, semester, year}` can take a `NULL` value."
     },
-    correct: ["A", "B", "C"],
+    correct: ["A", "B", "D"],
     explanations: {
-      A: "TRUE — A prime attribute is any attribute that belongs to at least one candidate key; attribute A belongs to both candidate keys.",
-      B: "TRUE — Attribute B belongs to candidate key {A, B}, so it is a prime attribute.",
-      C: "TRUE — Attribute C belongs to candidate key {A, C}, so it is a prime attribute.",
-      D: "FALSE — Attribute D does not belong to any candidate key; it is therefore a non-prime attribute."
+      A: "TRUE — The Primary Key is chosen from the Candidate Keys, meaning it is a minimal Super Key.",
+      B: "TRUE — Adding `building` preserves uniqueness (making it a Super Key), but `building` is redundant so it is not minimal (not a Candidate Key).",
+      C: "FALSE — The same course section (`CS101`, Section `A`) is offered across different semesters and years, so `{course_id, sec_id}` alone is not unique.",
+      D: "TRUE — Entity Integrity prohibits `NULL` in any attribute belonging to a composite Primary Key."
     }
   },
   {
     id: 39,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Which of the following disk drive components contribute directly to the total latency of a random disk block read on an HDD?",
+    question: "Which of the following statements correctly contrast Procedural and Declarative query languages?",
     options: {
-      A: "Seek time",
-      B: "Rotational latency",
-      C: "Transfer time",
-      D: "Buffer pool hashing latency"
+      A: "Relational Algebra is a procedural query language because the user specifies the exact sequence of operations (σ, Π, ⋈) to compute the result.",
+      B: "SQL is a declarative (non-procedural) query language because the user specifies what data is needed without specifying how to execute it.",
+      C: "In SQL, the DBMS Query Optimizer automatically translates declarative queries into an efficient procedural execution plan.",
+      D: "Relational Algebra requires the user to manually write disk sector seek instructions in C++."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Seek time is the physical duration required for the read/write head arm to reposition over the target concentric disk cylinder track.",
-      B: "TRUE — Rotational latency is the delay waiting for the target sector on the spinning platter to rotate under the read/write head.",
-      C: "TRUE — Transfer time is the time required to read the magnetic track data and transmit bits across the disk controller interface.",
-      D: "FALSE — Buffer pool hashing is an in-memory CPU operation within the DBMS, not a physical hard disk drive hardware latency component."
+      A: "TRUE — Relational Algebra defines step-by-step algebraic transformations on relations.",
+      B: "TRUE — SQL lets users declare the desired output predicates and groupings while delegating execution strategy to the engine.",
+      C: "TRUE — The DML Compiler and Query Optimizer map SQL into an optimized relational-algebra/physical evaluation plan.",
+      D: "FALSE — Relational Algebra operates at the Logical Level over abstract sets/relations, not low-level hardware C++ instructions."
     }
   },
   {
     id: 40,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Which statements are TRUE concerning Third Normal Form (3NF) and Boyce-Codd Normal Form (BCNF)?",
+    question: "Which of the following statements about Schema Evolution (`ALTER TABLE`) and Instance Updates (`INSERT` / `UPDATE` / `DELETE`) are TRUE?",
     options: {
-      A: "Any relation schema in BCNF is guaranteed to be in 3NF.",
-      B: "Any relation schema in 3NF is guaranteed to be in BCNF.",
-      C: "Every relational schema has a lossless-join, dependency-preserving decomposition into 3NF.",
-      D: "Every relational schema has a lossless-join, dependency-preserving decomposition into BCNF."
+      A: "Adding a new column `graduation_year INT` to `students` modifies the Database Schema.",
+      B: "Immediately after adding a nullable column `graduation_year` with no default value, existing rows in the Database Instance contain `NULL` in that column.",
+      C: "Updating a student's `gpa` from `8.2` to `8.6` changes the Database Instance without changing the Database Schema.",
+      D: "Dropping a table (`DROP TABLE temp_logs;`) removes both its Schema definition from the Data Dictionary and its Instance data from disk."
     },
-    correct: ["A", "C"],
+    correct: ["A", "B", "C", "D"],
     explanations: {
-      A: "TRUE — BCNF strictly eliminates all non-trivial functional dependencies X → Y where X is not a superkey; this subsumes the 3NF requirements.",
-      B: "FALSE — 3NF allows dependencies X → Y where X is not a superkey, provided Y is a prime attribute; such schemas satisfy 3NF but violate BCNF.",
-      C: "TRUE — A classic result of relational database theory guarantees that any schema can be decomposed into 3NF while preserving both lossless joins and all functional dependencies.",
-      D: "FALSE — Certain schemas cannot be decomposed into BCNF without sacrificing at least one functional dependency; BCNF decompositions guarantee lossless joins, but not dependency preservation."
+      A: "TRUE — `ALTER TABLE ... ADD` changes the structural blueprint (schema) of the table.",
+      B: "TRUE — Existing tuples remain in the instance and are populated with `NULL` for the newly added column until updated.",
+      C: "TRUE — `UPDATE` modifies attribute values in the current snapshot (instance) while leaving column definitions unchanged.",
+      D: "TRUE — `DROP TABLE` deletes both the catalog schema metadata and the stored data pages."
     }
   },
   {
@@ -745,76 +746,93 @@ window.QUES_DATA = [
   {
     id: 42,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Which of the following database recovery logs must be flushed to non-volatile storage before a dirty data page is written to disk under the WAL protocol?",
+    question: "Which of the following correctly describe the role of Integrity Constraints in a Relational DBMS?",
     options: {
-      A: "All log records up to and including the log record describing the update to that data page.",
-      B: "Only checkpoint records.",
-      C: "The commit log records of all active concurrent transactions.",
-      D: "No log records need to be flushed if the buffer pool has sufficient free space."
+      A: "Domain Constraints ensure every attribute value belongs to its declared data type and allowed value range.",
+      B: "Entity Integrity ensures every tuple has a unique, non-null Primary Key value.",
+      C: "Referential Integrity ensures Foreign Key values match existing Primary Key values in the referenced parent table (or are `NULL`).",
+      D: "Integrity constraints are checked automatically by the DBMS on every `INSERT`, `UPDATE`, and `DELETE` operation."
     },
-    correct: ["A"],
+    correct: ["A", "B", "C", "D"],
     explanations: {
-      A: "TRUE — Write-Ahead Logging (WAL) requires that log records describing a change must be flushed to non-volatile storage before the corresponding dirty data page is written to disk.",
-      B: "FALSE — Checkpoint records are flushed independently during periodic checkpoint events, not per dirty-page write.",
-      C: "FALSE — Active transactions have not committed yet; flushing their uncommitted logs is governed by WAL sequence numbers, not commit records.",
-      D: "FALSE — Writing dirty pages without flushing their WAL log records violates the write-ahead logging invariant and risks unrecoverable database corruption."
+      A: "TRUE — Domain constraints enforce type and domain validity per column.",
+      B: "TRUE — Entity integrity guarantees definite tuple identification via non-null Primary Keys.",
+      C: "TRUE — Referential integrity maintains valid cross-table links between child and parent relations.",
+      D: "TRUE — The Authorization and Integrity Manager enforces declared constraints automatically during data modifications."
     }
   },
   {
     id: 43,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Consider the relation schema R(A, B, C) with functional dependencies `F = { A → B, B → A, A → C }`. Which of the following statements are TRUE?",
+    question: "Consider a relation `Employee(emp_id, emp_name, dept_name, salary)` where `emp_id` is the Primary Key. Which of the following statements are TRUE?",
     options: {
-      A: "{A} is a candidate key.",
-      B: "{B} is a candidate key.",
-      C: "The schema R is in BCNF.",
-      D: "The schema R violates 3NF."
+      A: "Every Candidate Key of `Employee` is guaranteed to be a Super Key of `Employee`.",
+      B: "Every Super Key of `Employee` is guaranteed to be a Candidate Key of `Employee`.",
+      C: "`{emp_id, dept_name}` is a Super Key of `Employee`.",
+      D: "If `emp_name` is not unique across employees, `{emp_name}` cannot be a Candidate Key."
     },
-    correct: ["A", "B", "C"],
+    correct: ["A", "C", "D"],
     explanations: {
-      A: "TRUE — {A}⁺ = {A, B, C} = R, and {A} is minimal; thus {A} is a candidate key.",
-      B: "TRUE — {B}⁺ = {B, A, C} = R (via B → A and A → C), and {B} is minimal; thus {B} is a candidate key.",
-      C: "TRUE — The candidate keys are {A} and {B}. Every determinant in the non-trivial dependencies (A in A → B and A → C; B in B → A) is a superkey. Thus R is in BCNF.",
-      D: "FALSE — Because R is in BCNF, it is also in 3NF; it does not violate 3NF."
+      A: "TRUE — By definition, a Candidate Key is a minimal Super Key, so every Candidate Key is a Super Key.",
+      B: "FALSE — Super Keys can contain extra redundant attributes (like `{emp_id, salary}`), which disqualifies them from being minimal Candidate Keys.",
+      C: "TRUE — Since `{emp_id}` uniquely identifies tuples, `{emp_id, dept_name}` also uniquely identifies tuples and is a Super Key.",
+      D: "TRUE — Uniqueness across all legal relation instances is mandatory for any Candidate Key."
     }
   },
   {
     id: 44,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Which of the following are characteristics of the Volcano (Iterator) execution model used in database query engines?",
+    question: "Which of the following statements correctly describe how Relational Databases represent real-world data compared to legacy Hierarchical and Network models?",
     options: {
-      A: "Operators are coupled through an open-next-close interface.",
-      B: "Data is processed tuple-at-a-time in a demand-driven, pipelined fashion.",
-      C: "The entire intermediate result set of every operator must be fully materialized to disk before the parent operator can begin.",
-      D: "It provides clean composability, allowing operators to be chained together arbitrarily into query evaluation plans."
+      A: "The Relational Model represents all entities and relationships uniformly as two-dimensional tables of atomic values.",
+      B: "Legacy Hierarchical and Network models required programmers to navigate physical pointer chains manually to retrieve records.",
+      C: "The Relational Model achieves data independence by separating logical table queries from physical storage pointers.",
+      D: "In the Relational Model, physical row order on disk determines the logical truth of a query result."
     },
-    correct: ["A", "B", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — The Volcano model defines three core iterator methods: `open()` to initialize, `next()` to yield the next tuple, and `close()` to clean up.",
-      B: "TRUE — Child operators yield tuples one at a time on demand when `next()` is called by the parent operator, enabling pipelined evaluation.",
-      C: "FALSE — Pipelining avoids materializing full intermediate results on disk, passing tuples directly through memory buffers unless a pipeline breaker (like sort) requires it.",
-      D: "TRUE — Uniform operator interfaces enable arbitrary tree composition, allowing the optimizer to assemble filters, projections, and joins modularly."
+      A: "TRUE — Tables (relations) are the sole logical data structure in Codd's Relational Model.",
+      B: "TRUE — Hierarchical (tree-based) and Network (graph-pointer) models coupled application logic tightly to physical pointer traversal.",
+      C: "TRUE — Relational queries match values (keys) logically rather than traversing hardcoded memory/disk pointers.",
+      D: "FALSE — Relations are mathematical sets of tuples with no intrinsic row ordering."
     }
   },
   {
     id: 45,
     module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
-    question: "Which of the following statements are TRUE regarding database system catalogs and schema evolution?",
+    question: "Which of the following are valid examples of Data Definition Language (DDL) commands in SQL?",
     options: {
-      A: "Dropping an index updates the system catalog and deallocates the storage pages used by that index.",
-      B: "Schema modifications made via DDL are immediate and never require transaction logging.",
-      C: "System catalog tables can be queried using standard SQL SELECT statements in most relational DBMSs.",
-      D: "Database statistics stored in the catalog include column histograms used to estimate query predicate selectivity."
+      A: "`CREATE TABLE courses (course_id VARCHAR(10) PRIMARY KEY, title VARCHAR(100));`",
+      B: "`ALTER TABLE courses ADD credits INT;`",
+      C: "`DROP TABLE old_courses;`",
+      D: "`UPDATE courses SET credits = 4 WHERE course_id = 'CS301';`"
     },
-    correct: ["A", "C", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Dropping an index removes its metadata entries from the catalog tables and returns its allocated disk pages to the free-space manager.",
-      B: "FALSE — DDL operations are transactional in modern enterprise DBMSs (e.g., PostgreSQL); they write log records to guarantee atomicity and durability.",
-      C: "TRUE — System catalog tables (or their corresponding information schema views) can be queried using standard declarative SQL SELECT statements.",
-      D: "TRUE — Catalogs store statistical summaries such as equi-width or equi-depth histograms on attribute values to estimate filter selectivities during cost optimization."
+      A: "TRUE — `CREATE TABLE` defines a new relation schema in the Data Dictionary.",
+      B: "TRUE — `ALTER TABLE` modifies an existing relation's schema definition.",
+      C: "TRUE — `DROP TABLE` removes a relation's schema and data from the database.",
+      D: "FALSE — `UPDATE` modifies existing data rows (the database instance) and is a Data Manipulation Language (DML) command."
     }
   },
-
+  {
+    id: 46,
+    module: "Module 1: Database Foundations, 3-Level Architecture, DBMS Internals & Relational Model",
+    question: "Which of the following statements accurately summarize the relationship between Logical Data Independence and Physical Data Independence in a DBMS?",
+    options: {
+      A: "Physical Data Independence protects the Logical Schema and applications from changes in physical storage structures (e.g., adding indexes or switching storage drives).",
+      B: "Logical Data Independence protects external Views and user applications from changes to the Logical Schema (e.g., adding new tables or unreferenced columns).",
+      C: "Physical Data Independence is generally easier to achieve in practice than Logical Data Independence because applications depend directly on logical table structures.",
+      D: "Both forms of data independence rely on the Three-Level Data Abstraction Architecture."
+    },
+    correct: ["A", "B", "C", "D"],
+    explanations: {
+      A: "TRUE — Physical Data Independence isolates internal storage changes from the conceptual logical layer.",
+      B: "TRUE — Logical Data Independence isolates conceptual schema evolution from external view definitions.",
+      C: "TRUE — Because user queries reference logical table and column names directly, shielding applications from structural logical changes is harder than hiding physical storage changes.",
+      D: "TRUE — Separating View, Logical, and Physical levels makes both forms of data independence possible."
+    }
+  },
   // ==================== MODULE 2: PROCEDURAL RELATIONAL ALGEBRA & DECLARATIVE SQL SEMANTICS (Q47–Q90) ====================
   {
     id: 47,
@@ -927,19 +945,19 @@ window.QUES_DATA = [
   {
     id: 53,
     module: "Module 2: Procedural Relational Algebra & Declarative SQL Semantics",
-    question: "Consider the relation `Enrollment(student_id, course_id, grade)`. Which of the following queries correctly find the students who have taken EVERY course offered in the `Courses(course_id)` relation?",
+    question: "Consider the relations `students(student_id, name, gpa, dept)` and `enrollments(student_id, course_id)`. Which Relational Algebra expressions correctly return the names of students enrolled in course `'CS301'`?",
     options: {
-      A: "Π_{student_id, course_id}(Enrollment) ÷ Π_{course_id}(Courses)",
-      B: "Π_{student_id}(Enrollment) − Π_{student_id}((Π_{student_id}(Enrollment) × Π_{course_id}(Courses)) − Π_{student_id, course_id}(Enrollment))",
-      C: "`SELECT E.student_id FROM Enrollment E GROUP BY E.student_id HAVING COUNT(DISTINCT E.course_id) = (SELECT COUNT(*) FROM Courses);`",
-      D: "Π_{student_id}(Enrollment) ∩ Π_{student_id}(Courses)"
+      A: "Π_{name}(σ_{course_id = 'CS301'}(students ⋈ enrollments))",
+      B: "Π_{name}(students ⋈ (Π_{student_id}(σ_{course_id = 'CS301'}(enrollments))))",
+      C: "σ_{course_id = 'CS301'}(Π_{name}(students))",
+      D: "Π_{name}(students × enrollments)"
     },
-    correct: ["A", "B", "C"],
+    correct: ["A", "B"],
     explanations: {
-      A: "TRUE — The relational division operator (÷) is specifically defined to answer universal quantification (\"for all\") queries like taking every course.",
-      B: "TRUE — This is the standard relational algebra formulation of division using primitive operators: subtract students who missed at least one course from the set of all students.",
-      C: "TRUE — Assuming courses in Enrollment reference valid Courses, grouping by student and requiring their distinct course count to match the total course count correctly identifies students who took every course.",
-      D: "FALSE — Intersecting student IDs with course IDs compares incompatible domains and does not express universal quantification."
+      A: "TRUE — Joining `students` and `enrollments` on `student_id`, filtering for `course_id = 'CS301'`, and projecting `name` yields the exact student names.",
+      B: "TRUE — Filtering `enrollments` for `'CS301'` first, projecting `student_id`, and joining with `students` before projecting `name` is an equivalent optimized expression.",
+      C: "FALSE — Once `Π_{name}(students)` is applied, the `course_id` attribute is discarded, so `σ_{course_id = 'CS301'}` cannot be evaluated.",
+      D: "FALSE — Taking the unfiltered Cartesian product pairs every student with every enrollment regardless of `student_id` or `course_id`."
     }
   },
   {
@@ -1017,19 +1035,19 @@ window.QUES_DATA = [
   {
     id: 58,
     module: "Module 2: Procedural Relational Algebra & Declarative SQL Semantics",
-    question: "Which of the following statements regarding the relational division operator R ÷ S are TRUE?",
+    question: "Consider the Rename operator (ρ) and Aggregate operator (γ) in Relational Algebra. Which of the following statements are TRUE?",
     options: {
-      A: "The schema of S must be a proper subset of the schema of R.",
-      B: "The schema of the result relation contains the attributes present in R that do not appear in S.",
-      C: "The division operation can be directly expressed using only projection, Cartesian product, and set difference.",
-      D: "Relational division is a primitive operator in relational algebra."
+      A: "The Rename operator `ρ_X(E)` allows an expression `E` to be referenced under a new name `X` (for example, to join a relation with itself).",
+      B: "The Aggregate operator `γ_{dept_name, AVG(salary)}(instructor)` groups tuples by `dept_name` and computes the average salary per department.",
+      C: "Projection `Π_L(R)` automatically eliminates duplicate tuples in formal set-based Relational Algebra.",
+      D: "Selection `σ_p(R)` changes the schema (number of columns) of relation `R`."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — To perform division R ÷ S, all attributes of S must be present in R so that combinations can be evaluated.",
-      B: "TRUE — The resulting relation schema has attributes schema(R) − schema(S).",
-      C: "TRUE — Division is derived using fundamental operators: R ÷ S = Π_{R−S}(R) − Π_{R−S}((Π_{R−S}(R) × S) − R).",
-      D: "FALSE — Relational division is a derived operator, not one of the primitive operators."
+      A: "TRUE — Rename `ρ` assigns a new relation or attribute name so self-joins or nested expressions can disambiguate column references.",
+      B: "TRUE — Generalized projection/aggregation `γ` partitions tuples by grouping attributes and applies aggregate functions (`SUM`, `AVG`, `COUNT`, `MIN`, `MAX`).",
+      C: "TRUE — Because formal relations are mathematical sets, `Π` removes duplicate rows from its output.",
+      D: "FALSE — Selection `σ` filters rows horizontally and always preserves the exact schema (columns) of `R`."
     }
   },
   {
@@ -1125,91 +1143,91 @@ window.QUES_DATA = [
   {
     id: 64,
     module: "Module 2: Procedural Relational Algebra & Declarative SQL Semantics",
-    question: "Which relational algebra expressions represent the set of tuples in R that do not have a matching tuple in S on their common attributes (Anti-Join R ▷ S)?",
+    question: "Consider two union-compatible relations `Fall_Courses(course_id)` and `Spring_Courses(course_id)`. Which Relational Algebra expressions represent courses offered in Fall 2017 but NOT in Spring 2018?",
     options: {
-      A: "R − (R ⋈ S)",
-      B: "R − Π_{schema(R)} (R ⋈ S)",
-      C: "σ_{S.A IS NULL} (R ⟕ S)",
-      D: "R ∩ S"
+      A: "`Fall_Courses − Spring_Courses`",
+      B: "`Spring_Courses − Fall_Courses`",
+      C: "`Fall_Courses − (Fall_Courses ∩ Spring_Courses)`",
+      D: "`Fall_Courses ∪ Spring_Courses`"
     },
-    correct: ["B", "C"],
+    correct: ["A", "C"],
     explanations: {
-      A: "FALSE — The schemas of R and (R ⋈ S) may differ in arity; set difference requires union-compatible schemas, so R − (R ⋈ S) is invalid when S has additional attributes.",
-      B: "TRUE — Projecting the natural join onto R's schema makes it union-compatible with R; subtracting it from R yields tuples with no join partner.",
-      C: "TRUE — Performing a left outer join (R ⟕ S) and filtering for NULL right-side attributes extracts unmatched left rows, implementing anti-join.",
-      D: "FALSE — Intersection returns common tuples between union-compatible relations, the opposite of an anti-join."
+      A: "TRUE — Set difference `Fall_Courses − Spring_Courses` keeps tuples present in `Fall_Courses` and absent from `Spring_Courses`.",
+      B: "FALSE — Set difference is not commutative; `Spring_Courses − Fall_Courses` returns courses offered in Spring but not Fall.",
+      C: "TRUE — Removing the intersection (`Fall_Courses ∩ Spring_Courses`) from `Fall_Courses` leaves courses exclusive to Fall.",
+      D: "FALSE — Set union (`∪`) returns all courses offered in either Fall or Spring."
     }
   },
   {
     id: 65,
     module: "Module 2: Procedural Relational Algebra & Declarative SQL Semantics",
-    question: "Which of the following statements about SQL Window Functions are TRUE?",
+    question: "In SQL, consider the query:\n`SELECT dept_name, COUNT(instructor_id) FROM instructor WHERE salary > 60000 GROUP BY dept_name HAVING COUNT(instructor_id) >= 3;`\nWhich statements about this query's execution are TRUE?",
     options: {
-      A: "Window functions compute aggregate values over a partition of rows while retaining individual row identities in the output.",
-      B: "The `OVER()` clause defines the row partitioning and ordering for window function evaluation.",
-      C: "Window functions can appear inside the `WHERE` clause of the same query block.",
-      D: "`ROW_NUMBER()`, `RANK()`, and `DENSE_RANK()` can produce different rankings when duplicate sort keys are present."
+      A: "`WHERE salary > 60000` filters out individual instructors earning 60,000 or less BEFORE rows are grouped by `dept_name`.",
+      B: "`GROUP BY dept_name` partitions the remaining high-earning instructors into one bucket per department.",
+      C: "`HAVING COUNT(instructor_id) >= 3` discards departments that have fewer than 3 instructors earning above 60,000.",
+      D: "Replacing `HAVING COUNT(instructor_id) >= 3` with `WHERE salary > 60000 AND COUNT(instructor_id) >= 3` is valid SQL."
     },
-    correct: ["A", "B", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Unlike standard `GROUP BY` which collapses rows, window functions calculate aggregates across partitions while keeping every original row intact.",
-      B: "TRUE — The `OVER(PARTITION BY ... ORDER BY ...)` clause defines the partition boundaries and ordering for window computation.",
-      C: "FALSE — Window functions evaluate after the `WHERE`, `GROUP BY`, and `HAVING` phases; they cannot appear in the `WHERE` clause of the same query block.",
-      D: "TRUE — With ties: `ROW_NUMBER()` assigns sequential integers (1, 2, 3), `RANK()` leaves gaps (1, 2, 2, 4), and `DENSE_RANK()` does not leave gaps (1, 2, 2, 3)."
+      A: "TRUE — `WHERE` evaluates row-level predicates prior to `GROUP BY` partitioning.",
+      B: "TRUE — `GROUP BY` collects rows sharing the same `dept_name` into distinct groups.",
+      C: "TRUE — `HAVING` evaluates group-level aggregate predicates after grouping.",
+      D: "FALSE — Aggregate functions like `COUNT()` are strictly forbidden in the `WHERE` clause because groups have not been formed yet."
     }
   },
   {
     id: 66,
     module: "Module 2: Procedural Relational Algebra & Declarative SQL Semantics",
-    question: "Consider relations R(A, B) and S(B, C). Which relational expressions compute the semijoin R ⋉ S?",
+    question: "Which of the following statements correctly describe `CASE WHEN` conditional expressions and `BETWEEN` / `IN` predicates in SQL?",
     options: {
-      A: "Π_{schema(R)} (R ⋈ S)",
-      B: "R ⋈ (Π_B(S))",
-      C: "Π_{schema(S)} (R ⋈ S)",
-      D: "σ_{R.B = S.B} (R × S)"
+      A: "`WHERE gpa BETWEEN 8.0 AND 9.0` is inclusive of both boundary values (`gpa >= 8.0 AND gpa <= 9.0`).",
+      B: "`WHERE dept IN ('CSE', 'AI', 'EE')` is equivalent to `WHERE dept = 'CSE' OR dept = 'AI' OR dept = 'EE'`.",
+      C: "`CASE WHEN score >= 90 THEN 'A' WHEN score >= 80 THEN 'B' ELSE 'C' END` evaluates conditions top-down and returns the result of the first matching branch.",
+      D: "`WHERE bonus = NULL` is the standard SQL predicate to match rows where `bonus` is missing."
     },
-    correct: ["A", "B"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — The semijoin R ⋉ S is defined as the projection of the natural join R ⋈ S onto the schema of R.",
-      B: "TRUE — Joining R with the projected join keys of S produces all tuples in R that find a match in S, matching the semijoin definition.",
-      C: "FALSE — Projecting onto S's schema yields the right semijoin S ⋊ R, returning attributes and tuples of S rather than R.",
-      D: "FALSE — This produces a cross product of R and S with arity schema(R) ∪ schema(S), retaining duplicate rows and right-hand columns."
+      A: "TRUE — SQL's `BETWEEN` operator includes both the lower and upper endpoints.",
+      B: "TRUE — `IN` checks set membership against a list of literal values or a subquery.",
+      C: "TRUE — `CASE WHEN` evaluates branches sequentially and returns the `THEN` value of the first true condition (or `ELSE` if none match).",
+      D: "FALSE — Comparing `bonus = NULL` evaluates to `UNKNOWN`; testing for null requires `bonus IS NULL`."
     }
   },
   {
     id: 67,
     module: "Module 2: Procedural Relational Algebra & Declarative SQL Semantics",
-    question: "Which of the following statements regarding the SQL `NULLIF` and `COALESCE` functions are TRUE?",
+    question: "Which of the following statements about Subqueries in SQL (`IN`, `NOT IN`, `EXISTS`, `ALL`, `SOME`) are TRUE?",
     options: {
-      A: "`COALESCE(e₁, e₂, ..., e_n)` returns the first non-null expression in the argument list.",
-      B: "`NULLIF(a, b)` returns NULL if a = b; otherwise, it returns a.",
-      C: "`COALESCE(a, b)` is equivalent to `CASE WHEN a IS NOT NULL THEN a ELSE b END`.",
-      D: "`NULLIF(a, b)` returns b whenever a is NULL."
+      A: "`salary > SOME (SELECT salary FROM instructor WHERE dept_name = 'Biology')` is TRUE if `salary` exceeds at least one Biology instructor's salary.",
+      B: "`salary > ALL (SELECT salary FROM instructor WHERE dept_name = 'Biology')` is TRUE if `salary` exceeds every Biology instructor's salary.",
+      C: "A subquery in the `FROM` clause creates a derived relation (inline view) that can be joined or aggregated by the outer query.",
+      D: "`NOT IN` returns TRUE when the subquery result set contains a `NULL` value and the outer value does not match any non-null element."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — By definition, `COALESCE` evaluates expressions from left to right and returns the first non-null value found.",
-      B: "TRUE — By definition, `NULLIF` compares two arguments and returns NULL if they are equal; otherwise it returns the first argument.",
-      C: "TRUE — `COALESCE` with two arguments is semantically equivalent to a `CASE` expression returning the first argument if not null, and the second otherwise.",
-      D: "FALSE — If a is NULL and b is not NULL, a ≠ b, so `NULLIF(a, b)` returns a (which is NULL), not b."
+      A: "TRUE — `> SOME` (or `> ANY`) holds if the comparison is true for at least one element returned by the subquery.",
+      B: "TRUE — `> ALL` holds only if the comparison is true for every element returned by the subquery.",
+      C: "TRUE — Subqueries in `FROM` produce temporary virtual relations usable by the enclosing query.",
+      D: "FALSE — Because `x NOT IN (a, NULL)` expands to `x != a AND x != NULL`, it evaluates to `UNKNOWN`, causing `WHERE` to filter out the row."
     }
   },
   {
     id: 68,
     module: "Module 2: Procedural Relational Algebra & Declarative SQL Semantics",
-    question: "Which of the following relational algebra operations are NOT monotonic, meaning that adding tuples to an input relation can cause the result set to lose tuples?",
+    question: "Which of the following statements about the `GROUP BY` Iron Rule in SQL are TRUE?",
     options: {
-      A: "Selection (σ)",
-      B: "Projection (Π)",
-      C: "Set Difference (−)",
-      D: "Natural Join (⋈)"
+      A: "Every column listed in the `SELECT` clause that is not enclosed inside an aggregate function (`COUNT`, `SUM`, `AVG`, `MIN`, `MAX`) must appear in the `GROUP BY` clause.",
+      B: "Writing `SELECT dept_name, name, AVG(salary) FROM instructor GROUP BY dept_name;` violates standard SQL because `name` is neither aggregated nor in `GROUP BY`.",
+      C: "A query with `GROUP BY dept_name` produces exactly one output row per distinct `dept_name` group (after `WHERE` and `HAVING` filtering).",
+      D: "Columns listed in `GROUP BY` must also always be displayed in the `SELECT` output list."
     },
-    correct: ["C"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "FALSE — Selection is monotonic: adding tuples to the input relation can only add or leave unchanged the set of tuples satisfying the predicate.",
-      B: "FALSE — Projection is monotonic: adding tuples to the input relation can only add or leave unchanged projected output tuples.",
-      C: "TRUE — Set difference R − S is non-monotonic with respect to S: adding tuples to S can remove existing tuples from the result set.",
-      D: "FALSE — Natural join is monotonic: adding tuples to either relation can only produce additional join matches, never remove existing ones."
+      A: "TRUE — Standard SQL requires non-aggregated `SELECT` expressions to be functionally grouped in `GROUP BY` so each group has a single unambiguous value.",
+      B: "TRUE — Multiple instructors in the same department have different `name` values, so selecting `name` without grouping or aggregating it causes a syntax/semantic error.",
+      C: "TRUE — `GROUP BY` collapses all tuples sharing the grouping key into a single summary row per group.",
+      D: "FALSE — A query can group by `dept_name` and select only `AVG(salary)` without projecting `dept_name`."
     }
   },
   {
@@ -1251,19 +1269,19 @@ window.QUES_DATA = [
   {
     id: 71,
     module: "Module 2: Procedural Relational Algebra & Declarative SQL Semantics",
-    question: "Which of the following statements about SQL views are TRUE?",
+    question: "Which of the following statements accurately compare Virtual Views and Materialized Views in SQL?",
     options: {
-      A: "A view can be referenced in SQL queries anywhere a table name is permitted.",
-      B: "Updating a view with a `CHECK OPTION` clause prevents updates that would cause rows to no longer satisfy the view's filter condition.",
-      C: "Views containing aggregation operations (SUM, AVG) are directly updatable without triggers.",
-      D: "Views consume physical disk storage for their computed result rows by default."
+      A: "A Virtual View (`CREATE VIEW v AS SELECT ...`) stores only its defining SQL query in the Data Dictionary, recomputing results whenever queried.",
+      B: "Virtual Views provide logical security by hiding sensitive columns (e.g., `credit_card_number`, `password_hash`) from unauthorized users.",
+      C: "A Materialized View physically stores the precomputed query result tuples on disk and updates them when underlying base tables change.",
+      D: "Virtual Views permanently duplicate all base table rows on disk, doubling storage consumption."
     },
-    correct: ["A", "B"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Views act as virtual tables and can be queried, joined, and filtered just like physical base tables.",
-      B: "TRUE — The `WITH CHECK OPTION` clause enforces that all INSERT and UPDATE operations through the view satisfy its defining WHERE predicate.",
-      C: "FALSE — Views with aggregates cannot be mapped unambiguously to single underlying rows, requiring INSTEAD OF triggers for update operations.",
-      D: "FALSE — Standard views store only their query definition in the data catalog; they materialize no data on disk unless explicitly defined as materialized views."
+      A: "TRUE — Virtual views persist only query metadata in the system catalog and expand dynamically at query execution time.",
+      B: "TRUE — Granting `SELECT` on a restricted view enforces column-level and row-level access control.",
+      C: "TRUE — Materialized views cache physical result tuples on disk to accelerate repeated expensive analytical aggregations.",
+      D: "FALSE — Standard virtual views store zero tuple data on disk."
     }
   },
   {
@@ -1305,19 +1323,19 @@ window.QUES_DATA = [
   {
     id: 74,
     module: "Module 2: Procedural Relational Algebra & Declarative SQL Semantics",
-    question: "Let relation R(A, B, C) have candidate key A. Which functional dependencies are GUARANTEED to hold?",
+    question: "Consider a table `watch_history(watch_id, user_id, movie_id, watch_minutes, completed)`. Which SQL queries correctly return the `user_id` of users whose total watch time exceeds 300 minutes?",
     options: {
-      A: "A → B",
-      B: "A → C",
-      C: "B → C",
-      D: "A → BC"
+      A: "`SELECT user_id FROM watch_history GROUP BY user_id HAVING SUM(watch_minutes) > 300;`",
+      B: "`SELECT user_id FROM watch_history WHERE SUM(watch_minutes) > 300 GROUP BY user_id;`",
+      C: "`SELECT user_id, SUM(watch_minutes) AS total_mins FROM watch_history GROUP BY user_id HAVING SUM(watch_minutes) > 300;`",
+      D: "`SELECT DISTINCT user_id FROM watch_history WHERE watch_minutes > 300;`"
     },
-    correct: ["A", "B", "D"],
+    correct: ["A", "C"],
     explanations: {
-      A: "TRUE — Because A is a candidate key, its closure includes all attributes of R, so A functionally determines B.",
-      B: "TRUE — Because A is a candidate key, its closure includes all attributes of R, so A functionally determines C.",
-      C: "FALSE — A being a key guarantees nothing about dependencies between non-key attributes B and C.",
-      D: "TRUE — By the union rule of functional dependencies, A → B and A → C together imply A → BC."
+      A: "TRUE — Grouping by `user_id` and filtering with `HAVING SUM(watch_minutes) > 300` sums across all sessions per user.",
+      B: "FALSE — Aggregate functions like `SUM()` cannot appear in the `WHERE` clause.",
+      C: "TRUE — Including `SUM(watch_minutes)` in the `SELECT` list alongside `user_id` satisfies the `GROUP BY` rule and filters with `HAVING`.",
+      D: "FALSE — Filtering `WHERE watch_minutes > 300` checks single watch sessions rather than a user's cumulative watch time across multiple sessions."
     }
   },
   {
@@ -1395,19 +1413,19 @@ window.QUES_DATA = [
   {
     id: 79,
     module: "Module 2: Procedural Relational Algebra & Declarative SQL Semantics",
-    question: "Which of the following conditions in an SQL statement prevent index usage, potentially triggering a full table scan?",
+    question: "Which of the following statements regarding SQL `ORDER BY`, `DISTINCT`, and `LIMIT` clauses are TRUE?",
     options: {
-      A: "Applying a function to an indexed column in the predicate: `WHERE UPPER(last_name) = 'SMITH'`.",
-      B: "Using a leading wildcard in a LIKE pattern: `WHERE last_name LIKE '%SON'`.",
-      C: "Comparing an indexed column with an incompatible data type requiring an implicit cast: `WHERE varchar_col = 12345`.",
-      D: "Searching for an exact equality match on the primary key: `WHERE emp_id = 500`."
+      A: "`SELECT DISTINCT dept_name FROM instructor;` eliminates duplicate department names from the query output.",
+      B: "`ORDER BY gpa DESC, name ASC` sorts rows primarily by `gpa` from highest to lowest, breaking ties alphabetically by `name`.",
+      C: "In SQL execution order, `ORDER BY` runs after `SELECT` and `HAVING` have computed the final result rows.",
+      D: "Without an `ORDER BY` clause, a relational DBMS guarantees that rows are always returned sorted by Primary Key."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Applying functions to columns prevents standard B+ tree lookups unless a dedicated functional index exists on that expression.",
-      B: "TRUE — B+ trees are ordered lexicographically from the start of the string; leading wildcards prevent prefix matching, requiring a full scan.",
-      C: "TRUE — Implicit type conversion wraps the column in a type-conversion cast, preventing the optimizer from performing a direct index lookup.",
-      D: "FALSE — Exact equality lookups on a primary key use the underlying primary index efficiently with logarithmic complexity."
+      A: "TRUE — `DISTINCT` removes duplicate rows from the `SELECT` projection.",
+      B: "TRUE — Multi-column `ORDER BY` sorts left-to-right, using subsequent columns to break ties.",
+      C: "TRUE — `ORDER BY` is evaluated near the very end of the query pipeline, right before `LIMIT`/`OFFSET`.",
+      D: "FALSE — Relations are unordered sets; without `ORDER BY`, output row order is arbitrary and implementation-dependent."
     }
   },
   {
@@ -1449,19 +1467,19 @@ window.QUES_DATA = [
   {
     id: 82,
     module: "Module 2: Procedural Relational Algebra & Declarative SQL Semantics",
-    question: "Which statements regarding Recursive Common Table Expressions (CTEs) in SQL are TRUE?",
+    question: "Consider the relations `R(A, B)` and `S(B, C)`. Which statements regarding `NATURAL JOIN` (`R ⋈ S`) vs. `THETA JOIN` (`R ⋈_θ S`) are TRUE?",
     options: {
-      A: "A recursive CTE consists of an anchor member query, a union operator (`UNION` or `UNION ALL`), and a recursive member query.",
-      B: "The recursive member references the CTE name itself to iterate over hierarchical or graph structures.",
-      C: "Recursive CTEs can traverse graphs of arbitrary depth without requiring a predefined limit on joins.",
-      D: "A recursive CTE will always terminate, even when the underlying data contains directed cycles."
+      A: "Natural Join (`R ⋈ S`) automatically equates all attributes sharing the same name (`R.B = S.B`) and eliminates the duplicate column `B` in the output.",
+      B: "Theta Join (`R ⋈_θ S`) combines tuples from `R` and `S` that satisfy an arbitrary predicate `θ` (such as `R.A > S.C`) and retains all columns of both `R` and `S`.",
+      C: "An Equijoin is a special case of Theta Join where the predicate `θ` uses only equality (`=`) comparisons.",
+      D: "Natural Join and Cartesian Product always produce the exact same number of columns when `R` and `S` share attribute `B`."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Standard recursive CTE syntax requires an anchor member to seed the result set, followed by `UNION [ALL]` and the recursive query member.",
-      B: "TRUE — The recursive query references the CTE itself to process the result rows produced by the preceding iteration.",
-      C: "TRUE — The recursion continues until an iteration produces no new rows, allowing traversal of hierarchies of arbitrary depth.",
-      D: "FALSE — If the underlying data contains cycles, a recursive CTE will loop infinitely unless cycle detection or iteration bounds are implemented."
+      A: "TRUE — Natural join matches on identically named attributes and projects out duplicate join columns (yielding schema `(A, B, C)`).",
+      B: "TRUE — Theta join filters the Cartesian product by condition `θ` without removing any columns.",
+      C: "TRUE — An equijoin restricts theta predicates to equality conditions.",
+      D: "FALSE — When `R(A, B)` and `S(B, C)` share `B`, `R ⋈ S` has 3 columns `(A, B, C)` whereas `R × S` has 4 columns `(R.A, R.B, S.B, S.C)`."
     }
   },
   {
@@ -1539,19 +1557,19 @@ window.QUES_DATA = [
   {
     id: 87,
     module: "Module 2: Procedural Relational Algebra & Declarative SQL Semantics",
-    question: "Which of the following statements regarding the SQL `MERGE` statement are TRUE?",
+    question: "Which of the following statements about SQL `INSERT`, `UPDATE`, and `DELETE` DML operations are TRUE?",
     options: {
-      A: "It allows conditionally updating existing rows and inserting new rows in a single atomic statement.",
-      B: "It requires a target table and a source table/subquery matched via a join condition.",
-      C: "It can include `WHEN MATCHED THEN UPDATE` and `WHEN NOT MATCHED THEN INSERT` clauses.",
-      D: "It can modify the same target row multiple times within a single execution."
+      A: "`DELETE FROM enrollments WHERE grade IS NULL;` removes only rows where `grade` is `NULL`, leaving the table schema intact.",
+      B: "`UPDATE instructor SET salary = salary * 1.10 WHERE dept_name = 'CSE';` updates the salary of every CSE instructor by 10%.",
+      C: "Omitting the `WHERE` clause in an `UPDATE` or `DELETE` statement applies the modification to every row in the table.",
+      D: "`DELETE FROM enrollments;` drops the table definition from the Data Dictionary so it can never be inserted into again."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — The `MERGE` (or upsert) statement combines conditional `UPDATE`, `INSERT`, and `DELETE` actions into a single operation.",
-      B: "TRUE — A `MERGE` statement joins a source relation to the target relation on a specified condition to determine match status.",
-      C: "TRUE — Standard SQL defines `WHEN MATCHED` for updating/deleting existing rows and `WHEN NOT MATCHED` for inserting missing rows.",
-      D: "FALSE — The SQL standard requires that a target row can be matched and updated at most once per `MERGE` statement; multiple matches trigger a runtime error."
+      A: "TRUE — `DELETE` with a `WHERE` predicate removes matching rows while preserving the table structure.",
+      B: "TRUE — `UPDATE ... SET ... WHERE` modifies target columns for all tuples satisfying the predicate.",
+      C: "TRUE — Without a `WHERE` filter, `UPDATE` and `DELETE` affect all tuples in the relation.",
+      D: "FALSE — `DELETE` removes data rows (leaving an empty instance); removing the table schema requires `DROP TABLE`."
     }
   },
   {
@@ -1593,22 +1611,21 @@ window.QUES_DATA = [
   {
     id: 90,
     module: "Module 2: Procedural Relational Algebra & Declarative SQL Semantics",
-    question: "Which of the following statements about query optimization and execution plans are TRUE?",
+    question: "Consider the SQL query:\n`SELECT S.name, C.title FROM students S INNER JOIN enrollments E ON S.student_id = E.student_id INNER JOIN courses C ON E.course_id = C.course_id;`\nWhich statements are TRUE?",
     options: {
-      A: "An `EXPLAIN` command displays the physical execution plan chosen by the query optimizer without executing the query.",
-      B: "A Hash Join typically builds an in-memory hash table on the smaller input relation and probes it with tuples from the larger relation.",
-      C: "Sort-Merge Join requires both input relations to be sorted on the join attributes prior to the merge step.",
-      D: "Nested Loop Join is always faster than Hash Join, regardless of input relation sizes or index availability."
+      A: "A student who has not enrolled in any course will NOT appear in the output of this `INNER JOIN` query.",
+      B: "A student enrolled in 3 courses will appear 3 times in the output (once per enrolled course).",
+      C: "Changing `INNER JOIN` to `LEFT JOIN` starting from `students S` preserves un-enrolled students in the output with `NULL` for `C.title`.",
+      D: "Table aliases (`S`, `E`, `C`) permanently rename the tables inside the Data Dictionary."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — `EXPLAIN` outputs the optimizer's selected physical plan (operators, join orders, estimated costs) without running the query.",
-      B: "TRUE — A classic Hash Join builds an in-memory hash table on the build relation (typically the smaller relation) and streams the probe relation through it.",
-      C: "TRUE — Sort-Merge Join requires both input relations to be ordered by the join keys, performing sorting beforehand if necessary.",
-      D: "FALSE — Nested Loop Join has O(|R| × |S|) complexity without indexes, making it significantly slower than Hash Join on large relations."
+      A: "TRUE — `INNER JOIN` returns only rows that have matching join keys across all joined tables.",
+      B: "TRUE — Each matching enrollment row produces a joined tuple pairing the student with that course.",
+      C: "TRUE — `LEFT JOIN` preserves all rows from the left table (`students`) even when no matching enrollment exists.",
+      D: "FALSE — Query aliases exist only within the scope of that single SQL statement."
     }
   },
-
   // ==================== MODULE 3: DATABASE INDEXING ARCHITECTURES — B+ TREES & HASHING (Q91–Q135) ====================
   {
     id: 91,
@@ -1757,37 +1774,37 @@ window.QUES_DATA = [
   {
     id: 99,
     module: "Module 3: Database Indexing Architectures — B+ Trees & Hashing",
-    question: "Consider Linear Hashing. Which of the following assertions are TRUE?",
+    question: "Which of the following four core evaluation metrics are used to compare database indexing techniques?",
     options: {
-      A: "Buckets are split in sequential order based on a pointer, regardless of which bucket experienced an overflow.",
-      B: "Linear hashing requires an in-memory directory that doubles in size on every split.",
-      C: "Two hash functions, h_i(k) and h_{i+1}(k), are active concurrently during an expansion round.",
-      D: "Splits are triggered based on predefined performance metrics such as load factor or overflow chain length."
+      A: "Access Time: Time required to locate a particular data item or range of items.",
+      B: "Insertion Time: Time required to find the proper location and insert a new data item (including index updates).",
+      C: "Deletion Time: Time required to locate an item, remove it, and update the index structure.",
+      D: "Space Overhead: Additional disk/memory storage occupied by the index structure itself."
     },
-    correct: ["A", "C", "D"],
+    correct: ["A", "B", "C", "D"],
     explanations: {
-      A: "TRUE — Linear hashing splits buckets systematically in round-robin order using a split pointer, rather than splitting the specific bucket that overflowed.",
-      B: "FALSE — Linear hashing avoids a centralized directory altogether, allocating buckets sequentially and using family hash functions.",
-      C: "TRUE — During round i, buckets before the split pointer use hash function h_{i+1}(k), while buckets at or after the pointer use h_i(k).",
-      D: "TRUE — Splits can be triggered based on overall storage metrics (such as capacity load factor) rather than only individual page overflows."
+      A: "TRUE — Access time measures point and range query lookup speed.",
+      B: "TRUE — Insertion time accounts for locating the target slot and updating index pointers/nodes.",
+      C: "TRUE — Deletion time accounts for removing the entry and rebalancing/updating index structures.",
+      D: "TRUE — Space overhead measures the extra storage cost beyond the base data file."
     }
   },
   {
     id: 100,
     module: "Module 3: Database Indexing Architectures — B+ Trees & Hashing",
-    question: "Which of the following index configurations can act as a Covering Index for the query:\n`SELECT emp_id, salary FROM Employees WHERE dept_id = 10;`",
+    question: "Consider an unordered data file with `b = 1,024` disk blocks storing `N = 50,000` employee records. Compare searching for a record by `emp_id` with and without an index:",
     options: {
-      A: "An index on `(dept_id, salary, emp_id)`",
-      B: "An index on `(dept_id, salary)` where `emp_id` is the primary key and the table uses clustered primary storage",
-      C: "An index on `(salary, dept_id)`",
-      D: "An index on `(dept_id)` only"
+      A: "Without any index on an unordered file, locating a record requires a linear sequential scan reading up to `b = 1,024` blocks in the worst case.",
+      B: "If the file is physically sorted on `emp_id` with no separate index, binary search requires approximately `⌈log₂(1024)⌉ = 10` disk block reads.",
+      C: "Building a Multi-Level B+ Tree index with high fanout reduces lookup cost to just 2–4 disk block reads.",
+      D: "A Dense index stores one entry per disk block, whereas a Sparse index stores one entry for every single record."
     },
-    correct: ["A", "B"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — The composite index contains all columns referenced in the query `(dept_id, salary, emp_id)`, allowing the engine to answer it entirely from index pages.",
-      B: "TRUE — In clustered storage engines (e.g., MySQL InnoDB), secondary indexes automatically include the primary key (`emp_id`), covering the query without heap lookups.",
-      C: "FALSE — The query filters on `dept_id`; because `dept_id` is the second column in this index, it cannot be used as an efficient prefix filter.",
-      D: "FALSE — An index on `dept_id` alone lacks the `salary` column, requiring additional page fetches from the base table to retrieve salary values."
+      A: "TRUE — Without ordering or an index, the DBMS must scan blocks sequentially until a match is found.",
+      B: "TRUE — Binary search across `b` sorted blocks takes `⌈log₂(b)⌉` I/Os (`log₂(1024) = 10`).",
+      C: "TRUE — High-fanout B+ trees keep tree height very small (typically 2–4 levels), requiring minimal block reads.",
+      D: "FALSE — That reverses the definitions: a Dense index has an entry for every search-key value/record, whereas a Sparse index has an entry for only some values (such as one per disk block)."
     }
   },
   {
@@ -1811,19 +1828,19 @@ window.QUES_DATA = [
   {
     id: 102,
     module: "Module 3: Database Indexing Architectures — B+ Trees & Hashing",
-    question: "Which of the following statements regarding Bitmap Indexes are TRUE?",
+    question: "Why MUST every Secondary (Non-Clustered) Index be a Dense Index rather than a Sparse Index?",
     options: {
-      A: "Bitmap indexes are particularly effective for columns with low cardinality (few distinct values, like gender or status).",
-      B: "Multiple bitmap indexes can be combined using fast bitwise Boolean operations (AND, OR, NOT) to evaluate complex predicates.",
-      C: "Bitmap indexes are well-suited for high-throughput OLTP systems with frequent concurrent row updates.",
-      D: "Each bit in a bitmap index vector corresponds to a physical tuple position or RID in the relation."
+      A: "Because records in the data file are physically ordered by the Primary (Clustered) key, NOT by the secondary attribute.",
+      B: "In a sparse index, entries point only to the start of disk blocks and rely on physical sort order to scan within a block—which fails when secondary key values are scattered randomly across blocks.",
+      C: "A Dense Secondary Index stores a search-key entry and pointer for every record so any value can be located directly regardless of physical disk order.",
+      D: "Because SQL syntax forbids creating indexes on non-primary columns unless the keyword `DENSE` is typed."
     },
-    correct: ["A", "B", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Bitmap indexes work well for low-cardinality attributes because each distinct value requires only a compact bit vector across table rows.",
-      B: "TRUE — Conjunctions and disjunctions across multiple indexed columns translate into hardware-level bitwise operations (AND, OR), filtering candidate rows quickly.",
-      C: "FALSE — Updating, inserting, or deleting rows requires locking or modifying the entire bitmap vector, causing lock contention in OLTP workloads.",
-      D: "TRUE — The n-th bit in a bitmap vector maps directly to the n-th physical row slot in the target data file."
+      A: "TRUE — Physical disk order follows at most one Clustered key; secondary attributes are unsorted on disk.",
+      B: "TRUE — Without physical sort order on the secondary attribute, a sparse block pointer cannot locate scattered matching records.",
+      C: "TRUE — Being dense guarantees every record is explicitly indexed and reachable.",
+      D: "FALSE — Secondary indexes are dense by structural necessity inside the storage engine, not via a SQL `DENSE` keyword."
     }
   },
   {
@@ -1883,19 +1900,19 @@ window.QUES_DATA = [
   {
     id: 106,
     module: "Module 3: Database Indexing Architectures — B+ Trees & Hashing",
-    question: "Which of the following index types can be used to accelerate range queries (`WHERE age BETWEEN 25 AND 35`)?",
+    question: "Consider a B+ Tree of order `V` (where every non-root internal and leaf node must hold between `V` and `2V` search keys). Which structural properties are TRUE?",
     options: {
-      A: "B+ Tree index on `(age)`",
-      B: "Hash index on `(age)`",
-      C: "B Tree index on `(age)`",
-      D: "GiST / R-Tree index on 1D range bounding boxes"
+      A: "All leaf nodes reside at the exact same depth from the root (the tree is height-balanced).",
+      B: "Leaf nodes are linked together sequentially (`<==>`) so range queries (`BETWEEN`, `>=`, `<=`) can scan consecutive leaves without climbing back up the tree.",
+      C: "An internal node containing `k` search keys holds `k + 1` child pointers (`P₀, P₁, ..., P_k`).",
+      D: "Actual data records or record pointers are stored inside internal routing nodes and omitted from leaf nodes."
     },
-    correct: ["A", "C", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — B+ trees store keys in sorted order with linked leaf pages, making them the standard choice for range queries.",
-      B: "FALSE — Hash indexes scatter keys across buckets pseudo-randomly, destroying key order and preventing efficient range lookups.",
-      C: "TRUE — B-trees maintain keys in sorted order throughout the tree, allowing range scans via in-order traversals (though less efficient than B+ trees).",
-      D: "TRUE — Generalized Search Trees (GiST) and R-Trees support continuous multi-dimensional interval queries, including one-dimensional numerical ranges."
+      A: "TRUE — B+ trees maintain uniform root-to-leaf path length across all leaves.",
+      B: "TRUE — Linked leaf pointers enable fast sequential range scans once the starting key is found.",
+      C: "TRUE — `k` dividing keys partition the key space into `k + 1` intervals, requiring `k + 1` child pointers.",
+      D: "FALSE — Internal nodes store routing keys only; all data pointers reside in the leaf nodes."
     }
   },
   {
@@ -1937,19 +1954,19 @@ window.QUES_DATA = [
   {
     id: 109,
     module: "Module 3: Database Indexing Architectures — B+ Trees & Hashing",
-    question: "Consider a table with columns `(A, B, C)` and a composite B+ tree index on `(A, B)`. Which of the following query predicates can effectively leverage this index?",
+    question: "Suppose a B+ Tree has order `V = 2` (so each non-root node holds a minimum of `2` keys and a maximum of `4` keys). A leaf node currently holds `[10, 20, 30, 40]` and key `25` is inserted. What happens?",
     options: {
-      A: "`WHERE A = 5 AND B = 10`",
-      B: "`WHERE A = 5`",
-      C: "`WHERE B = 10`",
-      D: "`WHERE A > 5 AND B = 10`"
+      A: "The leaf overflows (`5 > 2V = 4` keys) and splits into two leaf nodes: `[10, 20]` and `[25, 30, 40]`.",
+      B: "The middle dividing key (`25`) is copied up into the parent internal node as a new routing key.",
+      C: "If the parent internal node also overflows (`> 4` keys), it splits and pushes up its middle key recursively toward the root.",
+      D: "Key `25` is rejected with a duplicate-key error because the leaf node is full."
     },
-    correct: ["A", "B", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Both columns match the composite index prefix, allowing a direct point lookup on `(A, B)`.",
-      B: "TRUE — Attribute A is the leading column of the composite index, allowing the engine to search for `A = 5` via prefix matching.",
-      C: "FALSE — Attribute B is the second column of the index; without a predicate on the leading column A, the index cannot be searched efficiently.",
-      D: "TRUE — The leading column A can be searched via a range scan on `A > 5`, and B can be used as an index-level filter to discard non-matching entries."
+      A: "TRUE — Splitting the 5 keys evenly yields two valid leaf nodes of size 2 and 3 (both `>= V = 2`).",
+      B: "TRUE — On a leaf split in a B+ tree, the first key of the right leaf (`25`) is copied up to the parent.",
+      C: "TRUE — Splits propagate upward if parent internal nodes exceed `2V` keys, increasing tree height by 1 if the root splits.",
+      D: "FALSE — Full nodes trigger structural splits, not insertion errors."
     }
   },
   {
@@ -1973,19 +1990,19 @@ window.QUES_DATA = [
   {
     id: 111,
     module: "Module 3: Database Indexing Architectures — B+ Trees & Hashing",
-    question: "Which of the following assertions regarding B+ Tree Concurrency Control (Latch Crabbing/Coupling) are TRUE?",
+    question: "Which of the following statements accurately describe Multi-Level Indexing in database storage engines?",
     options: {
-      A: "During a search operation, a read lock (shared latch) is acquired on the child node before the shared latch on the parent node is released.",
-      B: "During an insert operation, an exclusive latch on the parent can be released if the child node is found to be \"safe\" (not full).",
-      C: "Latch crabbing prevents deadlocks by acquiring latches in a strict top-down root-to-leaf direction.",
-      D: "Latch crabbing requires holding exclusive latches on every node from root to leaf throughout the entire duration of every insert transaction."
+      A: "When a primary index grows too large to fit in main memory (RAM), searching it on disk still requires multiple block reads.",
+      B: "Multi-Level Indexing constructs a small Outer Sparse Index over the Inner Primary Index so the outer index fits entirely in RAM.",
+      C: "Each additional index level reduces the number of disk block accesses required to locate the target inner index block.",
+      D: "Multi-Level Indexing eliminates the need to update indexes when records are inserted or deleted."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Read latch coupling acquires a shared latch on the child page before releasing the parent's latch, ensuring the child is not moved or modified during traversal.",
-      B: "TRUE — In insert operations, if a child node has free space, it cannot split; the algorithm can safely release all ancestor exclusive latches.",
-      C: "TRUE — Enforcing a strict top-down traversal order for acquiring latches prevents cyclical wait-for dependencies, avoiding latches deadlocks.",
-      D: "FALSE — Holding exclusive latches along the entire traversal path would serialize all tree operations; \"safe\" checks allow early latch releases."
+      A: "TRUE — A large single-level index spanning hundreds of disk blocks requires binary search I/Os on disk.",
+      B: "TRUE — Treating the inner index as a sequential file and building a sparse outer index above it shrinks the top level into RAM.",
+      C: "TRUE — Following the outer pointer jumps directly to the relevant inner index block in 1 disk read.",
+      D: "FALSE — All index levels must still be maintained when underlying records are inserted or deleted."
     }
   },
   {
@@ -2009,19 +2026,19 @@ window.QUES_DATA = [
   {
     id: 113,
     module: "Module 3: Database Indexing Architectures — B+ Trees & Hashing",
-    question: "Which of the following are properties of Linear Hashing?",
+    question: "Which of the following statements accurately compare Static Hashing and Extendable (Dynamic) Hashing?",
     options: {
-      A: "The hash table expands incrementally by splitting one bucket at a time.",
-      B: "It does not require a central directory in memory to route queries.",
-      C: "The split pointer always points to the bucket that just experienced an overflow.",
-      D: "Once all buckets from round i have split, the number of buckets has doubled, and round i + 1 begins."
+      A: "Static Hashing fixes the number of buckets `N` at creation time; as records grow, collisions form linked overflow chains that degrade lookup time toward `O(N)`.",
+      B: "Extendable Hashing avoids long overflow chains by using a dynamic directory indexed by `i` hash bits (Global Depth) that doubles when needed.",
+      C: "In Extendable Hashing, each bucket `B` stores a Local Depth `i_B` indicating how many prefix bits are shared by keys in that bucket.",
+      D: "Static Hashing supports range queries (`WHERE salary BETWEEN 40000 AND 80000`) faster than B+ Trees because hash functions preserve sort order."
     },
-    correct: ["A", "B", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Linear hashing expands capacity incrementally by splitting one bucket at a time in round-robin order, avoiding large directory doubling pauses.",
-      B: "TRUE — Linear hashing relies on family hash functions and arithmetic boundary checks rather than an in-memory pointer directory.",
-      C: "FALSE — The split pointer advances sequentially from bucket 0 to N − 1; it does not jump to the bucket that triggered the overflow.",
-      D: "TRUE — When the split pointer traverses all N initial buckets, capacity has doubled to 2N, resetting the pointer to bucket 0 for round i + 1."
+      A: "TRUE — Fixed bucket counts in static hashing lead to overflow chains under database growth.",
+      B: "TRUE — Extendable hashing grows the directory dynamically (`2^i` entries) as buckets split.",
+      C: "TRUE — Local depth `i_B` tracks the bit prefix length shared by keys inside bucket `B`.",
+      D: "FALSE — Hash functions scatter adjacent keys across unrelated buckets, making hash indexes unsuitable for range queries."
     }
   },
   {
@@ -2045,19 +2062,19 @@ window.QUES_DATA = [
   {
     id: 115,
     module: "Module 3: Database Indexing Architectures — B+ Trees & Hashing",
-    question: "Which of the following statements about B+ Tree bulk-loading are TRUE?",
+    question: "Consider an Extendable Hashing index with Global Depth `i = 3` (directory size `2³ = 8`). Bucket `B` has Local Depth `i_B = 1` and overflows upon inserting a new key. Which statements are TRUE?",
     options: {
-      A: "Bulk-loading sorts the input data records by search key before building the tree.",
-      B: "Leaf pages are populated sequentially in sorted order up to a target fill factor.",
-      C: "Bulk-loading avoids the overhead of repeated top-down traversals and page splits required by individual inserts.",
-      D: "Bulk-loading always produces a B+ tree with 100% full leaf pages that have no free space for future inserts."
+      A: "Prior to the split, exactly `2^(3 − 1) = 4` directory pointers point to Bucket `B`.",
+      B: "Because `i_B (1) < i (3)`, the directory DOES NOT double (Global Depth remains `i = 3`).",
+      C: "Bucket `B` splits into two buckets `B` and `B'`, each with Local Depth `i_B = 2`, and each receives `2^(3 − 2) = 2` directory pointers.",
+      D: "The directory doubles to 16 entries (`i = 4`) whenever any bucket overflows."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Bulk-loading begins by sorting all input records on the indexing key to construct the tree bottom-up.",
-      B: "TRUE — Sorted records are written directly into contiguous leaf pages up to a configured fill factor (e.g., 70% or 80%) to leave space for future updates.",
-      C: "TRUE — Constructing the tree bottom-up avoids the repetitive traversals, latch acquisitions, and dynamic page splits of row-by-row inserts.",
-      D: "FALSE — Bulk loaders typically use a configurable fill-factor parameter to leave free space in leaf pages for future insertions."
+      A: "TRUE — The number of directory entries pointing to bucket `B` is `2^(i − i_B) = 2^(3 − 1) = 4`.",
+      B: "TRUE — Directory doubling occurs ONLY when `i_B == i` at the moment of overflow.",
+      C: "TRUE — Splitting `B` increments its local depth to `2` and divides its 4 directory pointers evenly (2 pointers each).",
+      D: "FALSE — When `i_B < i`, existing directory pointers are simply reassigned without doubling."
     }
   },
   {
@@ -2081,37 +2098,37 @@ window.QUES_DATA = [
   {
     id: 117,
     module: "Module 3: Database Indexing Architectures — B+ Trees & Hashing",
-    question: "Which of the following database index types are non-deterministic or approximate in their membership tests?",
+    question: "What is the edge-case behavior in Extendable Hashing when many records share the EXACT SAME search key value (duplicate keys exceeding bucket capacity)?",
     options: {
-      A: "Bloom Filters",
-      B: "Standard B+ Trees",
-      C: "Hash Indexes",
-      D: "Inverted Indexes"
+      A: "Increasing Global Depth `i` and splitting buckets cannot separate identical keys because they produce the exact same hash bit prefix.",
+      B: "To prevent infinite directory doubling, the DBMS attaches a linked overflow bucket chain to hold the duplicate-key records.",
+      C: "Extendable Hashing automatically deletes duplicate records to keep bucket occupancy below capacity.",
+      D: "Duplicate keys are hashed using the current system timestamp so they land in different buckets."
     },
-    correct: ["A"],
+    correct: ["A", "B"],
     explanations: {
-      A: "TRUE — Bloom filters are probabilistic structures that can produce false positives (reporting an item is present when it is not), but never false negatives.",
-      B: "FALSE — B+ trees are deterministic search structures that never produce false positives or false negatives.",
-      C: "FALSE — Hash indexes compute exact bucket matches and verify candidate keys deterministically.",
-      D: "FALSE — Inverted indexes map terms directly to exact posting lists of document IDs without probabilistic approximation."
+      A: "TRUE — Identical search keys always hash to the exact same bit sequence regardless of how many prefix bits `i` are inspected.",
+      B: "TRUE — When all keys in an overflowing bucket are identical, Extendable Hashing falls back to an overflow bucket rather than doubling endlessly.",
+      C: "FALSE — An index cannot silently delete valid non-unique table records.",
+      D: "FALSE — Hashing by timestamp would make deterministic key lookups impossible."
     }
   },
   {
     id: 118,
     module: "Module 3: Database Indexing Architectures — B+ Trees & Hashing",
-    question: "Which of the following statements regarding inverted indexes are TRUE?",
+    question: "Which of the following queries benefit most from a B+ Tree index vs. a Hash index?",
     options: {
-      A: "Inverted indexes map words/terms to lists of document or record identifiers (posting lists).",
-      B: "Inverted indexes are the standard storage architecture used by full-text search engines.",
-      C: "Posting lists can store term frequency and position offsets to support phrase search queries.",
-      D: "Inverted indexes cannot be combined with standard relational tables."
+      A: "`SELECT * FROM orders WHERE order_date BETWEEN '2026-01-01' AND '2026-03-31';` benefits from a B+ Tree index because leaf nodes are linked in sorted order.",
+      B: "`SELECT * FROM users WHERE user_id = 1042;` achieves `O(1)` expected lookup time with a Hash index (and `O(log_V N)` with a B+ Tree).",
+      C: "`SELECT * FROM customers WHERE lifetime_value >= 50000;` can use a B+ Tree index to locate `50000` and scan forward through linked leaf pages.",
+      D: "Loading all 100 million rows into RAM (`SELECT * FROM training_data;`) uses a Hash index to avoid reading disk blocks."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — An inverted index maintains a vocabulary of terms, each pointing to a posting list of document/record IDs containing that term.",
-      B: "TRUE — Modern full-text search engines (e.g., Lucene, Elasticsearch) use inverted indexes as their primary search structure.",
-      C: "TRUE — Storing term frequencies and token positional offsets in posting lists enables phrase queries and relevance ranking algorithms (like BM25).",
-      D: "FALSE — Relational databases routinely integrate inverted indexes (such as GIN indexes in PostgreSQL) to index text and JSON columns."
+      A: "TRUE — Date range scans traverse linked B+ tree leaves sequentially.",
+      B: "TRUE — Exact equality lookups (`=`) are supported by both Hash indexes (`O(1)`) and B+ trees.",
+      C: "TRUE — Open-ended range predicates (`>=`, `<=`) leverage sorted leaf chains in B+ trees.",
+      D: "FALSE — Reading 100% of a table is a full sequential scan and bypasses indexes."
     }
   },
   {
@@ -2153,19 +2170,19 @@ window.QUES_DATA = [
   {
     id: 121,
     module: "Module 3: Database Indexing Architectures — B+ Trees & Hashing",
-    question: "Which of the following statements about B+ Tree fill factor are TRUE?",
+    question: "Consider deleting a key from a B+ Tree of order `V = 3` (minimum `3` keys, maximum `6` keys per non-root node). Suppose leaf `L` drops to `2` keys (`< V = 3`). Which statements are TRUE?",
     options: {
-      A: "Setting a fill factor below 100% leaves free space in leaf nodes to accommodate future inserts without triggering immediate page splits.",
-      B: "A 100% fill factor is ideal for static read-only tables because it minimizes total leaf pages and index storage footprint.",
-      C: "A low fill factor always improves sequential table scan performance across leaf pages.",
-      D: "Standard B+ tree balance rules require non-root nodes to maintain at least a 50% fill factor during deletions."
+      A: "If an adjacent sibling leaf has `4` or more keys (`> V`), `L` borrows (redistributes) a key from that sibling and updates the separator key in the parent node.",
+      B: "If adjacent siblings have only `3` keys (`= V`), `L` merges with a sibling into a single node of `2 + 3 = 5` keys (`<= 2V`) and deletes the separator key from the parent.",
+      C: "If merging cascades all the way to the root and leaves the root with 0 keys (1 child pointer), that child becomes the new root and tree height decreases by 1.",
+      D: "Deleting a key from a leaf node never affects parent separator keys under any circumstance."
     },
-    correct: ["A", "B", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Reserving free space per page reduces the frequency of leaf splits and record reorganizations as new keys are inserted.",
-      B: "TRUE — In read-only workloads with no incoming inserts, a 100% fill factor packs data densely, reducing page count and I/O costs.",
-      C: "FALSE — Lower fill factors spread the same data across more pages, increasing the total number of blocks that must be read during a full scan.",
-      D: "TRUE — B+ tree invariants require internal and leaf nodes to maintain at least half-full capacity (⌈m/2⌉ pointers), rebalancing or merging if underfilled."
+      A: "TRUE — Redistribution (borrowing) restores minimum occupancy (`>= V`) while adjusting the parent routing key.",
+      B: "TRUE — Merging combines two under-capacity siblings (`2 + 3 = 5 <= 6`) and removes their dividing key from the parent.",
+      C: "TRUE — Tree height shrinks only when root-level merging collapses the old root.",
+      D: "FALSE — Both redistribution and merging modify or remove separator keys in parent nodes."
     }
   },
   {
@@ -2189,37 +2206,37 @@ window.QUES_DATA = [
   {
     id: 123,
     module: "Module 3: Database Indexing Architectures — B+ Trees & Hashing",
-    question: "Consider a composite B+ tree index built on columns `(Country, State, City)`. For which of the following queries can this index provide a prefix-match search?",
+    question: "Which of the following statements about Clustered (Primary) Indexes and Unclustered (Secondary) Indexes are TRUE?",
     options: {
-      A: "`WHERE Country = 'India' AND State = 'Rajasthan' AND City = 'Jodhpur'`",
-      B: "`WHERE Country = 'India' AND State = 'Rajasthan'`",
-      C: "`WHERE Country = 'India'`",
-      D: "`WHERE City = 'Jodhpur'`"
+      A: "A table can have at most ONE Clustered Index because physical rows on disk can be sorted in only one physical order.",
+      B: "A Clustered Index can be either Dense or Sparse (e.g., storing one pointer per sorted disk block).",
+      C: "A table can have multiple Secondary Indexes on different columns (such as `email`, `dept_id`, and `gpa`).",
+      D: "Secondary Indexes physically reorder the rows of the base table whenever a new index is created."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — This matches the full composite key prefix `(Country, State, City)`, allowing an exact index point lookup.",
-      B: "TRUE — This matches a 2-column leading prefix of the composite index, allowing a focused index range lookup.",
-      C: "TRUE — This matches the leading column of the composite index, allowing the engine to search using the index prefix.",
-      D: "FALSE — Querying `City` without providing `Country` or `State` skips the leading index columns, preventing an index prefix search."
+      A: "TRUE — Physical tuple order on disk is unique, limiting a table to one clustered index.",
+      B: "TRUE — Because rows are physically ordered by the clustered key, sparse block-level entries work accurately.",
+      C: "TRUE — Multiple dense secondary indexes can point into the same base data file.",
+      D: "FALSE — Secondary indexes maintain separate sorted pointer structures without reordering the base table."
     }
   },
   {
     id: 124,
     module: "Module 3: Database Indexing Architectures — B+ Trees & Hashing",
-    question: "Which of the following statements regarding GiST (Generalized Search Tree) indexes are TRUE?",
+    question: "In Extendable Hashing, suppose Global Depth is `i = 2` (directory size `4`: `00, 01, 10, 11`). Bucket `B₀` has Local Depth `i_B = 2` (pointed to only by `00`) and overflows when a new key with prefix `00...` is inserted. What happens?",
     options: {
-      A: "GiST is an extensible index framework that allows custom data types and user-defined search predicates.",
-      B: "GiST generalizes B+ tree and R-Tree search structures into a unified interface.",
-      C: "GiST indexes support queries on geometric and spatial data (e.g., points, polygons, bounding boxes).",
-      D: "GiST indexes can only be used for standard integer equality searches."
+      A: "Because `i_B == i` (`2 == 2`), the directory doubles in size from `4` entries to `8` entries, and Global Depth becomes `i = 3`.",
+      B: "Bucket `B₀` splits into two buckets (`000` and `001`), each with Local Depth `i_B = 3`.",
+      C: "Other buckets that did not overflow (such as `01`, `10`, `11`) keep their existing Local Depth `i_B = 2` and simply receive two directory pointers each.",
+      D: "All existing keys across every bucket in the entire hash table must be completely deleted and re-inserted from scratch."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — GiST provides a template indexing interface that developers can extend to implement specialized search semantics for new data domains.",
-      B: "TRUE — GiST abstracts hierarchical tree structures, supporting B-tree range searches, R-tree spatial searches, and other tree paradigms.",
-      C: "TRUE — GiST is widely used in spatial extensions (such as PostGIS) to index geometric types, bounding boxes, and nearest-neighbor relationships.",
-      D: "FALSE — GiST is specifically designed for complex, non-scalar data types; standard integer lookups typically use standard B+ trees."
+      A: "TRUE — Overflow when `i_B == i` triggers directory doubling (`2² → 2³ = 8`).",
+      B: "TRUE — Only the overflowing bucket splits and increments its local depth to `3`.",
+      C: "TRUE — Unsplit buckets retain `i_B = 2` and are referenced by `2^(3 − 2) = 2` directory entries each.",
+      D: "FALSE — Only the keys inside the splitting bucket `B₀` are redistributed; all other buckets remain untouched."
     }
   },
   {
@@ -2387,19 +2404,19 @@ window.QUES_DATA = [
   {
     id: 134,
     module: "Module 3: Database Indexing Architectures — B+ Trees & Hashing",
-    question: "Which of the following statements about LSM (Log-Structured Merge) Trees compared to B+ Trees are TRUE?",
+    question: "Which of the following trade-offs accurately contrast B+ Tree Indexes and Hash-Based Indexes?",
     options: {
-      A: "LSM Trees append incoming writes to an in-memory buffer (MemTable) and a sequential log, offering higher write throughput than in-place B+ trees.",
-      B: "In an LSM tree, background compaction threads periodically merge sorted runs (SSTables) from disk.",
-      C: "Read queries in an LSM tree may need to check multiple SSTable levels, making point reads potentially slower than in a B+ tree without Bloom filters.",
-      D: "B+ Trees perform random updates in-place on disk pages, which can cause higher write amplification compared to append-only writes."
+      A: "B+ Trees support both point lookups (`=`) and range queries (`<`, `>`, `BETWEEN`), whereas Hash Indexes efficiently support only exact-match point lookups (`=`).",
+      B: "Hash Indexes offer `O(1)` expected lookup time for equality predicates, whereas B+ Trees require `O(log_V N)` node traversals.",
+      C: "Both B+ Trees and Hash Indexes incur the Double Update write overhead whenever indexed attributes are inserted, updated, or deleted.",
+      D: "Hash Indexes are always strictly superior to B+ Trees for `ORDER BY` sorting and prefix searches."
     },
-    correct: ["A", "B", "C", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — LSM trees buffer updates in memory and write to an append-only commit log, transforming random writes into high-speed sequential I/O.",
-      B: "TRUE — Background compaction runs merge-sort operations on sorted string tables (SSTables) to eliminate obsolete entries and reclaim space.",
-      C: "TRUE — Lookups may need to inspect the MemTable and multiple on-disk SSTable runs, making point reads more involved than single-path B+ tree lookups.",
-      D: "TRUE — Modifying B+ tree pages in-place requires writing entire pages back to disk, causing higher write amplification under random update workloads."
+      A: "TRUE — Sorted leaf chains give B+ trees range-scan capability that hash buckets lack.",
+      B: "TRUE — Direct bucket hashing provides constant expected lookup time on equality.",
+      C: "TRUE — Any index structure must be updated on DML writes to stay consistent with base tables.",
+      D: "FALSE — Hash indexes destroy key ordering and cannot accelerate `ORDER BY` or prefix queries."
     }
   },
   {
@@ -2420,42 +2437,41 @@ window.QUES_DATA = [
       D: "FALSE — Unique B+ trees maintain their sorted leaf structure and support range scans just as effectively as non-unique indexes."
     }
   },
-
   // ==================== MODULE 4: TRANSACTIONS, ACID, CONCURRENCY ANOMALIES, SERIALIZABILITY & 2PL (Q136–Q180) ====================
   {
     id: 136,
     module: "Module 4: Transactions, ACID, Concurrency Anomalies, Serializability & 2PL",
-    question: "Which of the following concurrency anomalies are defined in the ANSI SQL-92 isolation level standard?",
+    question: "Which of the following are the five states in the standard Transaction State Lifecycle model?",
     options: {
-      A: "Dirty Read (reading uncommitted updates that are later rolled back)",
-      B: "Non-Repeatable (Fuzzy) Read (re-reading a row within a transaction and observing modified values committed by another)",
-      C: "Phantom Read (re-executing a range query and discovering new rows inserted and committed by another transaction)",
-      D: "Write Skew (two transactions concurrently read overlapping data sets and make disjoint updates that violate a cross-record constraint)"
+      A: "Active (initial state while read/write statements are executing)",
+      B: "Partially Committed (final statement has executed in RAM, awaiting log/disk flush)",
+      C: "Committed (changes permanently persisted to stable storage; cannot be undone except via a Compensatory Transaction)",
+      D: "Failed and Aborted (execution cannot proceed normally, changes rolled back via Undo logs, and database restored to prior consistent state)"
     },
-    correct: ["A", "B", "C"],
+    correct: ["A", "B", "C", "D"],
     explanations: {
-      A: "TRUE — ANSI SQL-92 explicitly defines Dirty Read as reading modifications made by an uncommitted transaction that may ultimately abort.",
-      B: "TRUE — ANSI SQL-92 defines Non-Repeatable Read as reading a row, allowing a concurrent transaction to commit updates to it, and re-reading different values.",
-      C: "TRUE — ANSI SQL-92 defines Phantom Read as executing a range query, allowing a concurrent transaction to insert and commit matching rows, and re-executing to find new rows.",
-      D: "FALSE — Write Skew is a well-known concurrency anomaly found under Snapshot Isolation, but it was not defined in the original ANSI SQL-92 standard."
+      A: "TRUE — Every transaction starts in the Active state.",
+      B: "TRUE — After the final operation runs in memory, the transaction enters Partially Committed before durable log flush completes.",
+      C: "TRUE — Once committed, updates are durable and require a new compensating transaction to reverse logically.",
+      D: "TRUE — Crashes or constraint violations move a transaction to Failed, and rolling back moves it to Aborted."
     }
   },
   {
     id: 137,
     module: "Module 4: Transactions, ACID, Concurrency Anomalies, Serializability & 2PL",
-    question: "Consider the four ANSI SQL isolation levels. Which of the following mappings between isolation levels and prevented anomalies are TRUE?",
+    question: "Which of the following correctly match the three classic Concurrency Anomalies with their read/write conflict patterns?",
     options: {
-      A: "`READ UNCOMMITTED` permits Dirty Reads, Non-Repeatable Reads, and Phantom Reads.",
-      B: "`READ COMMITTED` prevents Dirty Reads, but permits Non-Repeatable Reads and Phantom Reads.",
-      C: "`REPEATABLE READ` prevents Dirty Reads and Non-Repeatable Reads, but permits Phantom Reads under ANSI definitions.",
-      D: "`SERIALIZABLE` prevents Dirty Reads, Non-Repeatable Reads, and Phantom Reads."
+      A: "Lost Update (W–W overwrite): `T₁` and `T₂` both read an item and update it, with `T₂` overwriting `T₁`'s update.",
+      B: "Dirty Read / Uncommitted Dependency (W–R): `T₂` reads data modified by `T₁` before `T₁` commits, and `T₁` subsequently aborts.",
+      C: "Inconsistent Analysis (R–W): `T₁` computes an aggregate sum across accounts while `T₂` concurrently transfers funds between those accounts.",
+      D: "All three anomalies occur even when transactions execute strictly one after another in a Serial Schedule."
     },
-    correct: ["A", "B", "C", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — `READ UNCOMMITTED` is the lowest ANSI isolation level, permitting dirty reads, non-repeatable reads, and phantom reads.",
-      B: "TRUE — `READ COMMITTED` guarantees that only committed changes are visible, preventing dirty reads while still allowing non-repeatable reads and phantoms.",
-      C: "TRUE — Under ANSI SQL-92, `REPEATABLE READ` prevents dirty reads and non-repeatable reads by holding read locks, but allows phantom row insertions.",
-      D: "TRUE — ANSI `SERIALIZABLE` requires execution equivalent to a serial schedule, preventing dirty reads, non-repeatable reads, and phantom reads."
+      A: "TRUE — Uncoordinated concurrent updates cause one transaction's write to be overwritten.",
+      B: "TRUE — Reading uncommitted changes from a transaction that later rolls back leaves `T₂` with invalid data.",
+      C: "TRUE — Reading some records before an update and others after produces an inconsistent aggregate.",
+      D: "FALSE — Serial schedules execute transactions one at a time with zero interleaving, preventing all concurrency anomalies."
     }
   },
   {
@@ -2659,37 +2675,37 @@ window.QUES_DATA = [
   {
     id: 149,
     module: "Module 4: Transactions, ACID, Concurrency Anomalies, Serializability & 2PL",
-    question: "Which of the following statements about Multiple Granularity Locking (MGL) are TRUE?",
+    question: "In Two-Phase Locking (2PL), what is the Lock Point of a transaction and why is it significant?",
     options: {
-      A: "Intention locks (IS, IX) allow ancestor nodes in a database hierarchy to be locked without inspecting every descendant node.",
-      B: "To lock a node in Shared (S) mode, all ancestors of that node must be locked in at least Intention Shared (IS) mode.",
-      C: "To lock a node in Exclusive (X) mode, all ancestors of that node must be locked in Intention Exclusive (IX) or SIX mode.",
-      D: "Lock releases in Multiple Granularity Locking must proceed from top to bottom (root to leaf)."
+      A: "The Lock Point is the exact moment when a transaction acquires its final lock (the peak of the Growing Phase, right before releasing its first lock).",
+      B: "If a transaction attempts to acquire a new lock after passing its Lock Point (during the Shrinking Phase), the 2PL protocol forces it to abort.",
+      C: "In any 2PL schedule, the equivalent conflict-serializable execution order of transactions matches the chronological order of their Lock Points.",
+      D: "Lock Point refers to the disk block address where deadlocked transactions are stored."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Intention locks flag that locking activity is occurring lower in the hierarchy, avoiding tree-wide scans at higher levels.",
-      B: "TRUE — MGL protocol rules require holding IS or IX locks on all ancestor nodes before acquiring a shared lock on a node.",
-      C: "TRUE — MGL protocol rules require holding IX (or SIX) locks on all ancestor nodes before acquiring an exclusive lock on a node.",
-      D: "FALSE — Locks are acquired top-down (root to leaf) but must be released bottom-up (leaf to root)."
+      A: "TRUE — The Lock Point marks the transition from the Growing Phase to the Shrinking Phase.",
+      B: "TRUE — Acquiring any lock after releasing a lock violates the two-phase rule and risks non-serializable cycles.",
+      C: "TRUE — Transactions under 2PL serialize in the exact order in which they reach their respective Lock Points.",
+      D: "FALSE — Lock Point is a temporal milestone in a transaction's locking lifecycle, not a disk address."
     }
   },
   {
     id: 150,
     module: "Module 4: Transactions, ACID, Concurrency Anomalies, Serializability & 2PL",
-    question: "In Multiple Granularity Locking, which of the following lock compatibility pairs are COMPATIBLE?",
+    question: "Which of the following statements accurately describe Conservative (Static) 2PL compared to Basic 2PL?",
     options: {
-      A: "IS (Intention Shared) and IS (Intention Shared)",
-      B: "IS (Intention Shared) and IX (Intention Exclusive)",
-      C: "IX (Intention Exclusive) and IX (Intention Exclusive)",
-      D: "Exclusive (X) and Intention Shared (IS)"
+      A: "Conservative 2PL requires a transaction to pre-declare and acquire ALL required locks before it begins executing any read or write operations.",
+      B: "If any requested lock is unavailable at startup, Conservative 2PL releases any already-acquired locks and waits rather than holding partial locks.",
+      C: "Conservative 2PL eliminates deadlocks completely because it prevents the hold-and-wait condition.",
+      D: "Basic 2PL is completely deadlock-free even without pre-declaring locks."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Multiple transactions can hold IS locks on the same node simultaneously to read different descendants.",
-      B: "TRUE — IS and IX are compatible; one transaction reading lower-level data does not conflict with another updating disjoint lower-level items.",
-      C: "TRUE — Two transactions can hold IX locks on the same table or file, provided they modify different, non-overlapping child records.",
-      D: "FALSE — An exclusive lock requires isolated access to the entire sub-tree, conflicting with IS locks on that node."
+      A: "TRUE — Conservative 2PL collapses the Growing Phase to transaction startup by acquiring all locks upfront.",
+      B: "TRUE — All-or-nothing lock acquisition upfront ensures a waiting transaction never holds locks needed by others.",
+      C: "TRUE — Eliminating hold-and-wait guarantees freedom from deadlocks.",
+      D: "FALSE — Basic 2PL acquires locks incrementally and can easily enter circular wait deadlocks."
     }
   },
   {
@@ -2785,55 +2801,55 @@ window.QUES_DATA = [
   {
     id: 156,
     module: "Module 4: Transactions, ACID, Concurrency Anomalies, Serializability & 2PL",
-    question: "Which of the following statements regarding the Phantom Problem are TRUE?",
+    question: "Consider Deadlock Recovery once a cycle is detected in a Wait-For Graph. Which factors guide Victim Selection and Rollback?",
     options: {
-      A: "Phantoms can occur when transactions use 2PL on individual data records without locking the index or predicate space.",
-      B: "Predicate locking prevents phantoms by locking all records that satisfy a predicate, including records inserted in the future.",
-      C: "Index-locking (such as next-key locking in B+ trees) is a practical implementation that prevents phantom inserts.",
-      D: "Phantom anomalies can occur under ANSI `SERIALIZABLE` isolation."
+      A: "How long the transaction has already computed and how much work remains before completion.",
+      B: "How many data items the transaction has locked and how many additional transactions would be affected by a cascading rollback.",
+      C: "To prevent Starvation (repeatedly aborting the same transaction as victim), the DBMS tracks the number of rollbacks in the victim cost metric.",
+      D: "Deadlock recovery always aborts every single transaction currently active in the database."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Record-level locks protect only existing rows; new rows matching the search condition can be inserted concurrently, producing phantoms.",
-      B: "TRUE — Predicate locking locks the predicate condition itself, blocking concurrent inserts of any record matching that condition.",
-      C: "TRUE — Next-key locking locks both the index record and the gap preceding it, preventing concurrent insertions into the scanned range.",
-      D: "FALSE — True `SERIALIZABLE` isolation must prevent phantom anomalies by definition."
+      A: "TRUE — The DBMS prefers aborting younger/shorter transactions that have completed less work.",
+      B: "TRUE — Minimizing lock count and cascading rollback impact reduces recovery cost.",
+      C: "TRUE — Including rollback count ensures a repeatedly aborted transaction eventually gains priority and completes.",
+      D: "FALSE — Only the minimum number of victim transactions needed to break the Wait-For cycle are aborted."
     }
   },
   {
     id: 157,
     module: "Module 4: Transactions, ACID, Concurrency Anomalies, Serializability & 2PL",
-    question: "Which of the following statements about Snapshot Isolation (SI) are TRUE?",
+    question: "Consider the schedule hierarchy: `Strict ⊂ Cascadeless (ACA) ⊂ Recoverable`. Which statements about this hierarchy are TRUE?",
     options: {
-      A: "Transactions read from a private snapshot of the database taken at the start of the transaction.",
-      B: "Readers do not block writers, and writers do not block readers.",
-      C: "Snapshot Isolation prevents the Write Skew anomaly.",
-      D: "SI uses the \"First-Committer-Wins\" rule to abort concurrent transactions that attempt to update the same record."
+      A: "Every Strict schedule is guaranteed to be Cascadeless, and every Cascadeless schedule is guaranteed to be Recoverable.",
+      B: "A schedule can be Recoverable without being Cascadeless (for example, `W₁(X); R₂(X); Commit₁; Commit₂;` is recoverable, but `T₂` read uncommitted data).",
+      C: "Strict 2PL produces Strict schedules because exclusive (`X`) locks are held until commit or abort.",
+      D: "Every Recoverable schedule is guaranteed to be Conflict Serializable."
     },
-    correct: ["A", "B", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Under Snapshot Isolation, a transaction observes a consistent snapshot formed by all transactions committed prior to its start timestamp.",
-      B: "TRUE — Readers retrieve data versions without locking, so reads do not block concurrent writes, and writes do not block concurrent reads.",
-      C: "FALSE — Snapshot Isolation allows Write Skew anomalies where transactions modify disjoint rows to violate a cross-row constraint.",
-      D: "TRUE — If two concurrent transactions attempt to write to the same data item, the first to commit succeeds and the second is aborted."
+      A: "TRUE — Strictness is the strongest property in the hierarchy, implying both cascadelessness and recoverability.",
+      B: "TRUE — In `W₁(X); R₂(X); Commit₁; Commit₂;`, `T₁` commits before `T₂` commits (recoverable), but if `T₁` aborted before committing, `T₂` would cascade abort (not cascadeless).",
+      C: "TRUE — Holding `X` locks until termination prevents any other transaction from reading or overwriting uncommitted changes.",
+      D: "FALSE — Recoverability governs commit order on read-from dependencies, which is orthogonal to conflict serializability cycles."
     }
   },
   {
     id: 158,
     module: "Module 4: Transactions, ACID, Concurrency Anomalies, Serializability & 2PL",
-    question: "Consider two bank accounts with balances `balance_A = 500` and `balance_B = 500`, with an integrity constraint that `balance_A + balance_B ≥ 0`. Under Snapshot Isolation:\n• T₁ reads `balance_A` and `balance_B`, then withdraws 600 from `balance_A`.\n• T₂ reads `balance_A` and `balance_B`, then withdraws 600 from `balance_B`.\nBoth transactions execute and commit concurrently. What happens?",
+    question: "Consider a schedule `S` with two transactions `T₁` and `T₂` accessing `A` and `B`:\n`S: R₁(A); W₁(A); R₂(A); W₂(A); R₁(B); W₁(B); R₂(B); W₂(B); Commit₁; Commit₂;`\nWhich statements are TRUE?",
     options: {
-      A: "Both transactions are allowed to commit under Snapshot Isolation.",
-      B: "The final database state violates the integrity constraint (`balance_A + balance_B = −200`).",
-      C: "This execution is an example of the Write Skew anomaly.",
-      D: "First-Committer-Wins detects a write-write conflict and aborts T₂."
+      A: "All conflicting pairs on `A` and `B` have `T₁`'s operation before `T₂`'s operation, creating only the directed edge `T₁ → T₂`.",
+      B: "Because the Precedence Graph has no cycles, `S` is Conflict Serializable with equivalent serial order `T₁ → T₂`.",
+      C: "Because `T₂` reads uncommitted `A` written by `T₁` (`W₁(A)` before `R₂(A)`), `S` is NOT Cascadeless.",
+      D: "Because `T₁` commits before `T₂` commits, `S` IS Recoverable."
     },
-    correct: ["A", "B", "C"],
+    correct: ["A", "B", "C", "D"],
     explanations: {
-      A: "TRUE — Because T₁ updates A and T₂ updates B, they do not update the same data item; Snapshot Isolation permits both to commit.",
-      B: "TRUE — The resulting balances are −100 and −100, totaling −200 and violating the non-negative balance constraint.",
-      C: "TRUE — This is the canonical Write Skew anomaly, where concurrent transactions make conflicting updates across different records under Snapshot Isolation.",
-      D: "FALSE — First-Committer-Wins flags conflicts only when transactions write to the same record; here they write to disjoint records."
+      A: "TRUE — Every conflict (`R₁/W₂`, `W₁/R₂`, `W₁/W₂` on both `A` and `B`) points from `T₁` to `T₂`.",
+      B: "TRUE — An acyclic precedence graph confirms conflict serializability (`T₁` followed by `T₂`).",
+      C: "TRUE — `T₂` reads uncommitted data from `T₁`, violating the cascadeless requirement.",
+      D: "TRUE — `T₁` commits prior to `T₂`'s commit, satisfying the recoverability condition."
     }
   },
   {
@@ -2893,19 +2909,19 @@ window.QUES_DATA = [
   {
     id: 162,
     module: "Module 4: Transactions, ACID, Concurrency Anomalies, Serializability & 2PL",
-    question: "Which of the following anomalies are PREVENTED under the ANSI `READ COMMITTED` isolation level?",
+    question: "Which of the following statements about View Serializability and Blind Writes are TRUE?",
     options: {
-      A: "Dirty Reads",
-      B: "Non-Repeatable Reads",
-      C: "Phantom Reads",
-      D: "Reading uncommitted data from aborted transactions"
+      A: "Two schedules `S` and `S'` over the same transactions are View Equivalent if they agree on (1) initial reads, (2) read-from dependencies (`W_i(Q)` followed by `R_j(Q)`), and (3) final writes on every data item.",
+      B: "Testing whether an arbitrary schedule is View Serializable is NP-Complete, whereas testing Conflict Serializability takes polynomial time via cycle detection.",
+      C: "Every Conflict Serializable schedule is View Serializable, and any View Serializable schedule that is not Conflict Serializable must contain a Blind Write.",
+      D: "Every View Serializable schedule is guaranteed to be Conflict Serializable."
     },
-    correct: ["A", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — `READ COMMITTED` guarantees that transactions can read only data that has already been committed, preventing dirty reads.",
-      B: "FALSE — `READ COMMITTED` releases read locks immediately after each read, allowing concurrent commits to change row values between reads.",
-      C: "FALSE — Because predicate or range locks are not held until commit, concurrent transactions can insert new matching rows, causing phantom reads.",
-      D: "TRUE — Changes from aborted transactions are never committed and therefore cannot be observed under `READ COMMITTED`."
+      A: "TRUE — Initial reads, read-from pairs, and final writes define view equivalence.",
+      B: "TRUE — View serializability testing is NP-Complete due to blind-write permutations.",
+      C: "TRUE — Without blind writes, view serializability collapses to conflict serializability.",
+      D: "FALSE — Blind writes allow schedules (such as `R₁(Q); W₂(Q); W₁(Q); W₃(Q);`) to be view serializable without being conflict serializable."
     }
   },
   {
@@ -2947,19 +2963,19 @@ window.QUES_DATA = [
   {
     id: 165,
     module: "Module 4: Transactions, ACID, Concurrency Anomalies, Serializability & 2PL",
-    question: "Which of the following statements about Multiversion Concurrency Control (MVCC) are TRUE?",
+    question: "Which of the following statements accurately explain why a committed transaction CANNOT simply be rolled back using Undo logs?",
     options: {
-      A: "Each successful write creates a new physical version of the data item with associated transaction timestamps.",
-      B: "Read requests never wait for write locks because they access an appropriate historical version.",
-      C: "Old, unneeded tuple versions must be purged by a garbage collection mechanism (e.g., vacuuming).",
-      D: "MVCC eliminates the need for write locks entirely when two transactions attempt to update the same row."
+      A: "Once a transaction reaches the `Committed` state, Durability guarantees its effects are permanent and visible to subsequent transactions.",
+      B: "Other committed transactions may have already read and built upon the committed values, so silently erasing them would corrupt database consistency.",
+      C: "To logically reverse an erroneous committed transaction (such as an accidental bank transfer), the application must execute a new Compensatory Transaction.",
+      D: "Committed transactions can be undone at any time simply by pressing `ROLLBACK` after `COMMIT`."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — MVCC maintains multiple physical versions of each record, tagging each with creation and expiration transaction IDs.",
-      B: "TRUE — Reads access the appropriate historical version based on their snapshot timestamp, so they never block or wait for active write locks.",
-      C: "TRUE — Versions that are no longer visible to any active transaction must be reclaimed by background garbage collection to prevent table bloat.",
-      D: "FALSE — Concurrent updates to the same record still require write locks or first-committer checks to prevent conflicting updates to that row."
+      A: "TRUE — Durability makes committed updates permanent.",
+      B: "TRUE — Subsequent transactions rely on committed state transitions.",
+      C: "TRUE — A new compensatory transaction (e.g., crediting back an erroneous debit) logically reverses the effect while preserving audit history.",
+      D: "FALSE — `ROLLBACK` only affects active, uncommitted transactions."
     }
   },
   {
@@ -3055,19 +3071,19 @@ window.QUES_DATA = [
   {
     id: 171,
     module: "Module 4: Transactions, ACID, Concurrency Anomalies, Serializability & 2PL",
-    question: "Which of the following statements regarding Predicate Locks are TRUE?",
+    question: "Consider three transactions `T₁`, `T₂`, and `T₃` in a Precedence Graph with edges `T₁ → T₂`, `T₂ → T₃`, and `T₁ → T₃`. Which statements are TRUE?",
     options: {
-      A: "A predicate lock locks all current and future tuples that satisfy a given `WHERE` clause predicate.",
-      B: "Predicate locks prevent the Phantom Read anomaly completely.",
-      C: "Predicate locks are widely used in commercial DBMSs due to their low computational evaluation overhead.",
-      D: "Predicate locking requires checking incoming writes against arbitrary logical predicates, which is computationally expensive."
+      A: "The Precedence Graph is a Directed Acyclic Graph (DAG), so the schedule is Conflict Serializable.",
+      B: "The unique equivalent serial schedule order is `T₁ → T₂ → T₃`.",
+      C: "If an additional conflict created the edge `T₃ → T₁`, the graph would contain a cycle (`T₁ → T₂ → T₃ → T₁`) and cease to be Conflict Serializable.",
+      D: "The schedule is equivalent to the serial order `T₃ → T₂ → T₁`."
     },
-    correct: ["A", "B", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — A predicate lock protects the predicate expression itself, covering existing rows as well as future inserts that match the condition.",
-      B: "TRUE — Because predicate locks block inserts that satisfy the search predicate, they eliminate the phantom read anomaly.",
-      C: "FALSE — Evaluating arbitrary predicate intersections has high computational complexity, leading production engines to use index/next-key locking instead.",
-      D: "TRUE — Checking whether an incoming insert conflicts with arbitrary active predicates requires complex geometric or theorem-proving algorithms with high CPU cost."
+      A: "TRUE — No directed cycles exist in `{T₁ → T₂, T₂ → T₃, T₁ → T₃}`.",
+      B: "TRUE — Topological sort uniquely orders `T₁` first, `T₂` second, and `T₃` third.",
+      C: "TRUE — Adding `T₃ → T₁` closes a cycle across all three transactions.",
+      D: "FALSE — Reversing the arrows violates all three conflict dependencies."
     }
   },
   {
@@ -3109,37 +3125,37 @@ window.QUES_DATA = [
   {
     id: 174,
     module: "Module 4: Transactions, ACID, Concurrency Anomalies, Serializability & 2PL",
-    question: "Under ANSI SQL-92, which isolation level is REQUIRED to guarantee prevention of Non-Repeatable Reads?",
+    question: "Which of the following statements correctly compare `Wait-Die` and `Wound-Wait` deadlock prevention schemes?",
     options: {
-      A: "`READ UNCOMMITTED`",
-      B: "`READ COMMITTED`",
-      C: "`REPEATABLE READ`",
-      D: "`SERIALIZABLE`"
+      A: "Both schemes assign each transaction a unique startup timestamp `TS(T_i)` (smaller timestamp = older transaction) and preserve the original timestamp upon restart.",
+      B: "`Wait-Die` is non-preemptive: an older transaction waits for a younger lock-holder, while a younger requester dies (aborts).",
+      C: "`Wound-Wait` is preemptive: an older requester wounds (aborts) a younger lock-holder, while a younger requester waits for an older lock-holder.",
+      D: "`Wound-Wait` generally causes fewer transaction rollbacks than `Wait-Die` because a wounded younger transaction aborts once rather than repeatedly dying while waiting for an older transaction."
     },
-    correct: ["C", "D"],
+    correct: ["A", "B", "C", "D"],
     explanations: {
-      A: "FALSE — `READ UNCOMMITTED` permits dirty reads, non-repeatable reads, and phantoms.",
-      B: "FALSE — `READ COMMITTED` releases read locks immediately after each statement, allowing concurrent updates to cause non-repeatable reads.",
-      C: "TRUE — `REPEATABLE READ` retains shared locks on read rows until transaction completion, preventing concurrent modifications and non-repeatable reads.",
-      D: "TRUE — `SERIALIZABLE` prevents all ANSI concurrency anomalies, including non-repeatable reads."
+      A: "TRUE — Retaining the original timestamp on restart ensures older transactions eventually become the oldest in the system and never starve.",
+      B: "TRUE — In Wait-Die, old waits for young; young dies.",
+      C: "TRUE — In Wound-Wait, old wounds young; young waits.",
+      D: "TRUE — Under Wait-Die, a younger transaction restarting repeatedly while an older transaction still holds the lock dies multiple times; Wound-Wait avoids this."
     }
   },
   {
     id: 175,
     module: "Module 4: Transactions, ACID, Concurrency Anomalies, Serializability & 2PL",
-    question: "Which of the following statements about Graph-Based Locking protocols (such as the Tree Protocol) are TRUE?",
+    question: "Suppose `T₁` holds an Exclusive lock `X(A)` and requests `X(B)`, while `T₂` holds `X(B)` and requests `X(A)`. Which statements are TRUE?",
     options: {
-      A: "The database items are organized as a directed tree or acyclic graph of resources.",
-      B: "The first lock acquired by a transaction can be on any data item in the graph.",
-      C: "A subsequent node can be locked only if the transaction currently holds a lock on the parent node.",
-      D: "The Tree Protocol guarantees conflict serializability and freedom from deadlocks without requiring two-phase locking."
+      A: "The Wait-For Graph contains directed edges `T₁ → T₂` and `T₂ → T₁`, forming a cycle of length 2.",
+      B: "Neither transaction can make progress without external intervention (a Deadlock exists).",
+      C: "Under Basic 2PL without deadlock prevention or detection, both transactions remain blocked indefinitely.",
+      D: "This schedule is Conflict Serializable because both transactions eventually commit."
     },
-    correct: ["A", "B", "C", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — The Tree Protocol requires that resources be organized in a directed acyclic tree hierarchy (e.g., B-tree node pages).",
-      B: "TRUE — A transaction can begin by acquiring a lock on any node in the tree; it does not have to start at the root.",
-      C: "TRUE — After the initial lock, a node can be locked only if the transaction currently holds an active lock on that node's parent.",
-      D: "TRUE — By enforcing a top-down locking order, the Tree Protocol prevents cyclic wait dependencies and guarantees conflict serializability without requiring 2PL."
+      A: "TRUE — `T₁` waits for `T₂` (`T₁ → T₂`) and `T₂` waits for `T₁` (`T₂ → T₁`).",
+      B: "TRUE — Mutual circular waiting is the exact definition of a deadlock.",
+      C: "TRUE — Basic 2PL does not prevent deadlocks; a detector or timeout must abort a victim.",
+      D: "FALSE — Neither transaction can finish or commit while deadlocked."
     }
   },
   {
@@ -3199,19 +3215,19 @@ window.QUES_DATA = [
   {
     id: 179,
     module: "Module 4: Transactions, ACID, Concurrency Anomalies, Serializability & 2PL",
-    question: "Which of the following statements about Isolation Level degradation are TRUE?",
+    question: "Which of the following correctly summarize the guarantees of Two-Phase Locking (2PL) and Strict 2PL?",
     options: {
-      A: "Lower isolation levels increase transaction concurrency at the expense of potential data anomalies.",
-      B: "Selecting `READ UNCOMMITTED` avoids acquiring read shared locks entirely during data queries.",
-      C: "`SERIALIZABLE` isolation can cause higher transaction abort rates under optimistic or snapshot concurrency protocols.",
-      D: "Most commercial relational database engines set their default isolation level to `SERIALIZABLE`."
+      A: "Basic 2PL guarantees Conflict Serializability for every schedule it permits.",
+      B: "Basic 2PL does NOT guarantee freedom from deadlocks and does NOT prevent cascading aborts.",
+      C: "Strict 2PL holds all Exclusive (`X`) locks until the transaction commits or aborts, eliminating cascading aborts.",
+      D: "Basic 2PL permits every possible Conflict Serializable schedule without ever blocking any transaction."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Relaxing isolation constraints reduces lock wait times and improves throughput, but exposes applications to concurrency anomalies.",
-      B: "TRUE — `READ UNCOMMITTED` reads current memory versions without acquiring shared locks, allowing it to observe uncommitted data.",
-      C: "TRUE — Enforcing serializability under optimistic or snapshot protocols detects more conflicts, leading to higher abort and retry rates.",
-      D: "FALSE — Most commercial relational database engines (e.g., PostgreSQL, Oracle, SQL Server) use `READ COMMITTED` as their default isolation level."
+      A: "TRUE — Any schedule following 2PL has an acyclic precedence graph.",
+      B: "TRUE — Releasing `X` locks early in the shrinking phase allows dirty reads (cascading aborts), and incremental locking allows deadlocks.",
+      C: "TRUE — Holding `X` locks until commit/abort prevents reading uncommitted data.",
+      D: "FALSE — 2PL is a sufficient (not necessary) condition for conflict serializability and can block or deadlock valid serializable schedules."
     }
   },
   {
@@ -3232,7 +3248,6 @@ window.QUES_DATA = [
       D: "FALSE — This is a write-write conflict between two update operations, not a read-write conflict."
     }
   },
-
   // ==================== MODULE 5: DEADLOCK-FREE PROTOCOLS, WAL CRASH RECOVERY & ER SCHEMA MAPPING (Q181–Q220) ====================
   {
     id: 181,
@@ -3255,109 +3270,109 @@ window.QUES_DATA = [
   {
     id: 182,
     module: "Module 5: Deadlock-Free Protocols, WAL Crash Recovery & ER Schema Mapping",
-    question: "Which of the following buffer pool management policies describe the standard STEAL / NO-FORCE combination used in modern DBMS crash recovery (e.g., ARIES)?",
+    question: "Consider the Timestamp-Based Concurrency Control Protocol where data item `Q` currently has `R-timestamp(Q) = 10` and `W-timestamp(Q) = 15`. Transaction `T₁` with `TS(T₁) = 12` issues `read(Q)`. What happens?",
     options: {
-      A: "STEAL: The buffer manager can flush a dirty page containing uncommitted updates to disk to free a frame.",
-      B: "NO-STEAL: The buffer manager is forbidden from writing any dirty page containing uncommitted updates to disk.",
-      C: "FORCE: The buffer manager must flush all pages modified by a transaction to disk before allowing it to commit.",
-      D: "NO-FORCE: A transaction can commit without flushing its dirty data pages to disk immediately."
+      A: "Because `TS(T₁) = 12 < W-timestamp(Q) = 15`, the read request is REJECTED.",
+      B: "`T₁` is rolled back (aborted) and restarted with a new, larger timestamp.",
+      C: "`T₁` is allowed to read `Q` and updates `R-timestamp(Q)` to `12`.",
+      D: "`T₁` was trying to read a value before a younger transaction (`TS = 15`) already overwrote `Q`, which would violate serializability."
     },
-    correct: ["A", "D"],
+    correct: ["A", "B", "D"],
     explanations: {
-      A: "TRUE — The STEAL policy allows the buffer manager to evict dirty pages modified by uncommitted transactions to disk to reclaim memory frames.",
-      B: "FALSE — While NO-STEAL exists conceptually, enterprise engines use STEAL to avoid running out of buffer frames during long-running transactions.",
-      C: "FALSE — The FORCE policy requires flushing all modified pages at commit; modern engines avoid this because it turns sequential log writes into random I/O.",
-      D: "TRUE — The NO-FORCE policy avoids writing dirty pages to disk at commit time, relying on flushed WAL records to reconstruct changes after a crash."
+      A: "TRUE — Under the Timestamp Ordering Protocol, a read is rejected whenever `TS(T_i) < W-timestamp(Q)`.",
+      B: "TRUE — `T₁` aborts and restarts with a fresh timestamp.",
+      C: "FALSE — Reads succeed only when `TS(T_i) >= W-timestamp(Q)`.",
+      D: "TRUE — In the equivalent serial order (`T₁` before `TS = 15`), `T₁` should have read the older value of `Q`, which has already been overwritten."
     }
   },
   {
     id: 183,
     module: "Module 5: Deadlock-Free Protocols, WAL Crash Recovery & ER Schema Mapping",
-    question: "Consider the ARIES crash recovery algorithm. Which of the following phases are executed during recovery, and in what order?",
+    question: "Suppose data item `Q` has `R-timestamp(Q) = 10` and `W-timestamp(Q) = 18`. Transaction `T₁` with `TS(T₁) = 14` issues `write(Q)`. Compare the Standard Timestamp Protocol vs. the Thomas Write Rule:",
     options: {
-      A: "Phase 1: Analysis Phase",
-      B: "Phase 2: Redo Phase",
-      C: "Phase 3: Undo Phase",
-      D: "Redo proceeds backward from the end of the log to the checkpoint."
+      A: "Under the Standard Timestamp Protocol, `T₁` is REJECTED and rolled back because `TS(T₁) = 14 < W-timestamp(Q) = 18`.",
+      B: "Under the Thomas Write Rule, because `TS(T₁) = 14 >= R-timestamp(Q) = 10` and `TS(T₁) < W-timestamp(Q) = 18`, `T₁`'s obsolete write is IGNORED (skipped) and `T₁` continues executing.",
+      C: "If `TS(T₁)` had been `8` (`< R-timestamp(Q) = 10`), BOTH the Standard Timestamp Protocol and the Thomas Write Rule would reject and roll back `T₁`.",
+      D: "The Thomas Write Rule overwrites `Q` with `T₁`'s outdated value and resets `W-timestamp(Q)` to `14`."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Phase 1 is the Analysis Phase, which scans the log forward from the last checkpoint to identify dirty pages and active transactions at the time of the crash.",
-      B: "TRUE — Phase 2 is the Redo Phase, which repeats history by scanning forward from the earliest unwritten change to restore the database to its pre-crash state.",
-      C: "TRUE — Phase 3 is the Undo Phase, which scans backward from the crash point to roll back changes made by transactions that were active when the crash occurred.",
-      D: "FALSE — The Redo Phase scans forward through the log to replay history; the Undo Phase is the phase that scans backward."
+      A: "TRUE — Standard timestamp ordering rejects any write where `TS(T_i) < W-timestamp(Q)`.",
+      B: "TRUE — Because a younger transaction (`TS = 18`) has already written a newer value and no transaction between `14` and `18` read `Q`, `T₁`'s write is obsolete and can be safely ignored.",
+      C: "TRUE — When `TS(T_i) < R-timestamp(Q)`, a younger transaction already read the old value `T₁` was supposed to produce, so `T₁` must always abort.",
+      D: "FALSE — Thomas' Write Rule skips the write; it never overwrites a newer value with an older one."
     }
   },
   {
     id: 184,
     module: "Module 5: Deadlock-Free Protocols, WAL Crash Recovery & ER Schema Mapping",
-    question: "During the Analysis Phase of ARIES recovery, which of the following tasks are performed?",
+    question: "Which of the following statements accurately describe the Validation-Based (Optimistic) Concurrency Control Protocol?",
     options: {
-      A: "Identifying all transactions that were active (uncommitted) at the time of the crash (Transaction Table).",
-      B: "Identifying all dirty pages in the buffer pool at the time of the crash and calculating `RecLSN` (Dirty Page Table).",
-      C: "Scanning the log forward starting from the last checkpoint record to the end of the log.",
-      D: "Undoing the updates of all aborted transactions immediately."
+      A: "Phase 1 (Read & Execution Phase): The transaction reads from the database and performs all writes exclusively on private local variables without acquiring locks.",
+      B: "Phase 2 (Validation Phase): At commit time, the DBMS checks validation timestamps (`Start`, `Validation`, `Finish`) to ensure no conflicting overlap occurred with other transactions.",
+      C: "Phase 3 (Write Phase): If validation succeeds, private local updates are written to the database; if validation fails, the transaction aborts and restarts.",
+      D: "Optimistic Validation is best suited for read-dominated workloads where conflicts are rare."
     },
-    correct: ["A", "B", "C"],
+    correct: ["A", "B", "C", "D"],
     explanations: {
-      A: "TRUE — The Analysis Phase reconstructs the active Transaction Table (TT) to identify which transactions must be rolled back during the Undo Phase.",
-      B: "TRUE — The Analysis Phase reconstructs the Dirty Page Table (DPT) and determines the smallest `RecLSN` from which Redo processing must begin.",
-      C: "TRUE — Analysis begins at the checkpoint record and scans forward through the end of the log to capture all events leading up to the crash.",
-      D: "FALSE — Undoing uncommitted updates is performed later in Phase 3 (Undo Phase); the Analysis Phase only reconstructs state tables."
+      A: "TRUE — Isolating writes in local memory during execution avoids locking overhead and prevents dirty reads.",
+      B: "TRUE — Validation verifies serializability at the end of execution before exposing writes.",
+      C: "TRUE — Only validated transactions apply changes to persistent database storage.",
+      D: "TRUE — When read-to-write ratios are high, almost all transactions pass validation without lock contention."
     }
   },
   {
     id: 185,
     module: "Module 5: Deadlock-Free Protocols, WAL Crash Recovery & ER Schema Mapping",
-    question: "Which of the following statements about Log Sequence Numbers (LSNs) in ARIES are TRUE?",
+    question: "In Log-Based Recovery, consider the standard update log record format `<T_i, X, V₁, V₂>`. Which statements are TRUE?",
     options: {
-      A: "`PageLSN` is stored in the header of each data page and records the LSN of the log record for the most recent update to that page.",
-      B: "`FlushedLSN` tracks the largest LSN written and persisted to non-volatile storage.",
-      C: "The WAL protocol invariant can be stated formally as: `PageLSN ≤ FlushedLSN` before a page is written to disk.",
-      D: "`RecLSN` in the Dirty Page Table indicates the earliest log record that modified that page since it was last flushed to disk."
+      A: "`T_i` is the unique identifier of the transaction performing the write.",
+      B: "`X` identifies the data item being modified.",
+      C: "`V₁` is the OLD value of `X` before the write, used during the Backward UNDO phase.",
+      D: "`V₂` is the NEW value of `X` after the write, used during the Forward REDO phase."
     },
     correct: ["A", "B", "C", "D"],
     explanations: {
-      A: "TRUE — Every data page header stores a `PageLSN` recording the LSN of the latest update applied to that page.",
-      B: "TRUE — `FlushedLSN` is an in-memory variable tracking the latest log sequence number that has been written to stable storage.",
-      C: "TRUE — The WAL condition requires that a page cannot be written to disk unless its `PageLSN ≤ FlushedLSN`, ensuring log records precede page writes.",
-      D: "TRUE — `RecLSN` records the LSN of the first log record that dirtied the page since its last disk flush, marking where Redo must begin for that page."
+      A: "TRUE — `T_i` associates the log entry with its transaction.",
+      B: "TRUE — `X` specifies the target data item/attribute.",
+      C: "TRUE — `V₁` stores the before-image needed to undo uncommitted writes.",
+      D: "TRUE — `V₂` stores the after-image needed to redo committed (and history-replay) writes."
     }
   },
   {
     id: 186,
     module: "Module 5: Deadlock-Free Protocols, WAL Crash Recovery & ER Schema Mapping",
-    question: "What is the primary purpose of Compensation Log Records (CLRs) written during the Undo phase of recovery?",
+    question: "Which of the following statements accurately compare Deferred Database Modification and Immediate Database Modification?",
     options: {
-      A: "To record the undoing of an operation so that undo actions are never repeated if the system crashes again during recovery.",
-      B: "To inform the buffer pool that a page should be pinned permanently.",
-      C: "CLRs contain an `UndoNextLSN` field pointing to the next log record that must be undone for that transaction.",
-      D: "To lock the database against incoming queries during recovery."
+      A: "Under Deferred Modification, all database writes to disk are postponed until the transaction commits (after `<T_i, commit>` is logged); crash recovery requires REDO only (no UNDO).",
+      B: "Under Immediate Modification, database updates may be written to disk while the transaction is still active (before `<T_i, commit>`), requiring both UNDO and REDO during recovery.",
+      C: "Both schemes require log records to be written to Stable Storage before corresponding disk modifications occur (Write-Ahead Logging).",
+      D: "Deferred Modification requires storing `V₁` (old value) in log records so uncommitted disk writes can be rolled back."
     },
-    correct: ["A", "C"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — CLRs log compensating actions taken during rollbacks; if recovery is interrupted by another crash, replayed CLRs prevent repeating already-undone actions.",
-      B: "FALSE — CLRs are standard WAL log records; they do not pin buffer frames permanently in memory.",
-      C: "TRUE — A CLR stores an `UndoNextLSN` pointer referencing the next log record to undo, allowing the Undo phase to skip already-compensated operations.",
-      D: "FALSE — CLRs are logging structures for crash recovery; they do not manage database-level query access locks."
+      A: "TRUE — Because uncommitted transactions never modify disk blocks under Deferred Modification, nothing ever needs to be undone on crash.",
+      B: "TRUE — Immediate Modification permits early disk writes, requiring `V₁` for UNDO and `V₂` for REDO.",
+      C: "TRUE — Write-Ahead Logging is mandatory in both approaches.",
+      D: "FALSE — Deferred Modification never writes uncommitted changes to disk, so old values (`V₁`) are unnecessary."
     }
   },
   {
     id: 187,
     module: "Module 5: Deadlock-Free Protocols, WAL Crash Recovery & ER Schema Mapping",
-    question: "Which of the following statements about Fuzzy Checkpointing in ARIES are TRUE?",
+    question: "Which of the following statements about Checkpoints (`<checkpoint L>`) in Log-Based Recovery are TRUE?",
     options: {
-      A: "A fuzzy checkpoint does not require flushing all dirty data pages to disk while the checkpoint record is written.",
-      B: "The checkpoint record stores the contents of the Transaction Table and Dirty Page Table as of the checkpoint time.",
-      C: "Database query processing can continue running concurrently while a fuzzy checkpoint is taken.",
-      D: "All active transactions must be terminated before writing a fuzzy checkpoint record."
+      A: "During a checkpoint, all log records currently in main memory and all modified buffer blocks are flushed to disk, and `<checkpoint L>` (listing active transactions `L`) is written to the log.",
+      B: "Transactions committed BEFORE `<checkpoint L>` already have their updates safely persisted on disk and never need to be redone during crash recovery.",
+      C: "Checkpoints significantly shorten recovery time by eliminating the need to scan the log back to the beginning of time.",
+      D: "Writing `<checkpoint L>` automatically commits all active transactions listed in `L`."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Fuzzy checkpointing avoids flushing all dirty pages at once, instead writing the active state tables to log without stalling query processing.",
-      B: "TRUE — The checkpoint record captures snapshots of the active Transaction Table and Dirty Page Table to seed the Analysis Phase during recovery.",
-      C: "TRUE — Query transactions continue executing concurrently while the checkpoint writes its state metadata, avoiding system stalls.",
-      D: "FALSE — Fuzzy checkpoints record the state of in-flight transactions precisely so that active workloads do not need to be aborted or paused."
+      A: "TRUE — Checkpointing flushes dirty buffers and records the list `L` of currently active transactions.",
+      B: "TRUE — Any transaction that committed before the checkpoint already had its pages flushed to disk at checkpoint time.",
+      C: "TRUE — Recovery only needs to scan forward from the most recent `<checkpoint L>` record.",
+      D: "FALSE — Transactions in `L` remain active and uncommitted; if they fail to commit before a crash, they will still be undone."
     }
   },
   {
@@ -3435,19 +3450,19 @@ window.QUES_DATA = [
   {
     id: 192,
     module: "Module 5: Deadlock-Free Protocols, WAL Crash Recovery & ER Schema Mapping",
-    question: "Which of the following statements regarding the Redo Phase of ARIES recovery are TRUE?",
+    question: "In the Two-Phase Log-Based Crash Recovery Algorithm (with Checkpoints and CLRs), how does Phase 1 (Forward Redo Scan) operate?",
     options: {
-      A: "Redo repeating history replays the actions of all transactions, including those that were active and will ultimately be undone.",
-      B: "Redo begins scanning forward from the smallest `RecLSN` found in the Dirty Page Table (DPT).",
-      C: "An update operation recorded in a log record with sequence number `LSN_i` is skipped during Redo if the target page's `PageLSN ≥ LSN_i`.",
-      D: "Redo skips replaying updates for transactions that aborted before the crash."
+      A: "It initializes `Undo-List = L` from the latest `<checkpoint L>` record and scans forward from that checkpoint to the end of the log.",
+      B: "For every update record `<T_i, X, V₁, V₂>` encountered (whether `T_i` committed or not), it reapplies `X = V₂` (\"repeating history\").",
+      C: "When it encounters `<T_i, start>`, it adds `T_i` to `Undo-List`; when it encounters `<T_i, commit>` or `<T_i, abort>`, it removes `T_i` from `Undo-List`.",
+      D: "It skips all updates belonging to uncommitted transactions during the forward scan."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — ARIES uses the \"repeating history\" paradigm, replaying all logged actions—including uncommitted and aborted operations—to restore pre-crash state.",
-      B: "TRUE — The smallest `RecLSN` in the Dirty Page Table marks the oldest logged update that may not have been flushed to disk, serving as the Redo start point.",
-      C: "TRUE — If `PageLSN ≥ LSN_i`, the page already contains that update on disk, allowing Redo to skip reapplying it.",
-      D: "FALSE — Repeating history replays all logged changes uniformly; transactions that aborted or were active are rolled back later during the Undo Phase."
+      A: "TRUE — Forward Redo starts from the last `<checkpoint L>` and builds the exact `Undo-List` of loser transactions.",
+      B: "TRUE — Replaying all logged updates (`V₂`) reconstructs the exact database state at the moment of the crash.",
+      C: "TRUE — Tracking starts and commits/aborts leaves only incomplete transactions in `Undo-List` at the end of Phase 1.",
+      D: "FALSE — Phase 1 replays ALL logged records forward; Phase 2 then rolls back uncommitted transactions."
     }
   },
   {
@@ -3489,19 +3504,19 @@ window.QUES_DATA = [
   {
     id: 195,
     module: "Module 5: Deadlock-Free Protocols, WAL Crash Recovery & ER Schema Mapping",
-    question: "Which of the following statements about Specialization and Generalization in Extended ER (EER) modeling are TRUE?",
+    question: "In an Entity-Relationship (ER) Diagram, which visual symbols correspond to the following modeling constructs?",
     options: {
-      A: "Disjoint specialization dictates that an entity can be a member of at most one specialized subclass.",
-      B: "Overlapping specialization permits an entity to belong to multiple specialized subclasses simultaneously.",
-      C: "Total specialization requires that every entity in the superclass must be a member of at least one subclass.",
-      D: "Generalization is a top-down design process where higher-level entities are divided into specialized sub-entities."
+      A: "Strong Entity Set: Single Rectangle; Weak Entity Set: Double Rectangle.",
+      B: "Regular Relationship Set: Single Diamond; Identifying Relationship (for a Weak Entity): Double Diamond.",
+      C: "Multivalued Attribute: Double Oval; Derived Attribute: Dashed Oval.",
+      D: "Total Participation of an Entity in a Relationship: Double Line connecting the Entity to the Relationship."
     },
-    correct: ["A", "B", "C"],
+    correct: ["A", "B", "C", "D"],
     explanations: {
-      A: "TRUE — A disjointness constraint specifies that subclasses must be mutually exclusive; an entity can belong to at most one subclass.",
-      B: "TRUE — An overlapping constraint permits an entity instance to be a member of more than one subclass at the same time.",
-      C: "TRUE — Total specialization (double line) requires that every superclass instance must exist in at least one subordinate subclass.",
-      D: "FALSE — Generalization is a bottom-up process that combines common attributes into a superclass; specialization is the top-down refinement process."
+      A: "TRUE — Double borders visually distinguish existence-dependent weak entities from strong entities.",
+      B: "TRUE — Double diamonds denote the identifying relationship linking a weak entity to its owner.",
+      C: "TRUE — Double ovals indicate multiple values per entity (e.g., `Phone_Numbers`), while dashed ovals denote computed attributes (e.g., `Age`).",
+      D: "TRUE — A double line specifies mandatory (total) participation, whereas a single line indicates partial participation."
     }
   },
   {
@@ -3561,37 +3576,37 @@ window.QUES_DATA = [
   {
     id: 199,
     module: "Module 5: Deadlock-Free Protocols, WAL Crash Recovery & ER Schema Mapping",
-    question: "Which of the following statements about Aggregation in ER modeling are TRUE?",
+    question: "Which of the following statements about Mapping Cardinalities (`1:1`, `1:N`, `N:1`, `M:N`) in ER modeling are TRUE?",
     options: {
-      A: "Aggregation allows treating a relationship set as an abstract higher-level entity set.",
-      B: "It is used when a relationship set needs to participate in another relationship set.",
-      C: "Aggregation eliminates the need for primary keys in participating entities.",
-      D: "In relational mapping, the aggregated relationship is represented using its composite primary key inside the outer relationship table."
+      A: "In a `1:N` relationship from `Department` (1) to `Employee` (N), each department can have many employees, while each employee belongs to at most one department.",
+      B: "In an `M:N` relationship between `Student` and `Course`, a student can enroll in many courses and a course can enroll many students.",
+      C: "When translating a `1:N` relationship into relational tables, the Primary Key of the `'1'` side (`Department`) is placed as a Foreign Key inside the `'N'` side (`Employee`) table.",
+      D: "When translating an `M:N` relationship into relational tables, no new table is needed because you can simply store a comma-separated list of course IDs inside `Student`."
     },
-    correct: ["A", "B", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Aggregation abstracts an entire relationship (along with its participating entities) into a higher-level composite entity.",
-      B: "TRUE — It is used when an existing relationship needs to enter into a relationship with another entity set or relationship.",
-      C: "FALSE — Participating entities still require primary keys to establish identity within the aggregated relationship.",
-      D: "TRUE — In relational mapping, the primary key of the aggregated relationship (the combined keys of its entities) becomes a foreign key in the outer relationship."
+      A: "TRUE — `1:N` allows one parent entity on the `1` side to associate with multiple child entities on the `N` side.",
+      B: "TRUE — `M:N` allows unrestricted multiplicity in both directions.",
+      C: "TRUE — Placing the `1`-side PK as an FK in the `N`-side table avoids redundancy and requires no extra junction table.",
+      D: "FALSE — Storing comma-separated lists violates 1NF atomicity; `M:N` relationships require a separate junction table."
     }
   },
   {
     id: 200,
     module: "Module 5: Deadlock-Free Protocols, WAL Crash Recovery & ER Schema Mapping",
-    question: "In ARIES, how does the recovery manager determine whether an update in a log record needs to be reapplied during the Redo phase?",
+    question: "Why are Compensation Log Records (CLRs) `<T_i, X, V₁>` written during Phase 2 (Backward Undo Scan) of crash recovery?",
     options: {
-      A: "It reads the target page and checks if `PageLSN < LogRecord.LSN`.",
-      B: "It checks if the page is listed in the Dirty Page Table with a `RecLSN ≤ LogRecord.LSN`.",
-      C: "It blindly reapplies all log records without inspecting page headers.",
-      D: "If the target page is not present in the DPT, the update has already been flushed to disk and Redo can be skipped for that page."
+      A: "To record that an undo restoration (`X = V₁`) has been performed on disk.",
+      B: "If the system crashes a SECOND time while recovery is still in progress, replaying the CLR prevents recovery from redoing an undo or getting stuck in an infinite crash-recovery loop.",
+      C: "Once all updates of an uncommitted transaction `T_i` have been undone, `<T_i, abort>` is written to the log.",
+      D: "CLRs permanently delete all committed transactions from the database."
     },
-    correct: ["A", "B", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — If `PageLSN < LogRecord.LSN`, the page on disk does not yet reflect this update, so the Redo action must be applied.",
-      B: "TRUE — If the page is in the DPT and its `RecLSN ≤ LogRecord.LSN`, the update occurred after or at the time the page became dirty, warranting inspection.",
-      C: "FALSE — ARIES inspects page headers to avoid redundant I/O, rather than blindly reapplying every log record.",
-      D: "TRUE — If the page is not in the DPT at the end of the Analysis Phase, all changes prior to the crash were already flushed to disk, skipping Redo for that page."
+      A: "TRUE — CLRs make undo operations idempotent during crash recovery.",
+      B: "TRUE — Without CLRs, a repeated crash during Phase 2 would cause Phase 1 to replay the original update without knowing it had already been undone.",
+      C: "TRUE — Writing `<T_i, abort>` marks the rollback complete so future recoveries treat `T_i` as aborted.",
+      D: "FALSE — CLRs only track rollback actions for uncommitted loser transactions."
     }
   },
   {
@@ -3615,55 +3630,55 @@ window.QUES_DATA = [
   {
     id: 202,
     module: "Module 5: Deadlock-Free Protocols, WAL Crash Recovery & ER Schema Mapping",
-    question: "Which of the following components are recorded within a standard ARIES update log record?",
+    question: "Consider a Strong Entity `Customer(cust_id, first_name, middle_name, last_name, dob)` with Composite Attribute `name(first_name, middle_name, last_name)` and Derived Attribute `age` (computed from `dob`). How is `Customer` mapped to a relational table?",
     options: {
-      A: "`PrevLSN` (the LSN of the previous log record written by this transaction).",
-      B: "`TransID` (the identifier of the transaction performing the update).",
-      C: "`Type` (indicating update, commit, abort, or CLR).",
-      D: "Redo information (new value/after-image) and Undo information (old value/before-image)."
+      A: "Create table `customers(cust_id PK, first_name, middle_name, last_name, dob)`.",
+      B: "Flatten the composite attribute `name` into its atomic sub-attributes (`first_name`, `middle_name`, `last_name`) without storing a separate `name` column.",
+      C: "Omit `age` as a stored table column and compute it dynamically at query time from `dob`.",
+      D: "Store `age` as a mandatory Primary Key column and drop `dob`."
     },
-    correct: ["A", "B", "C", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — `PrevLSN` creates a backward-linked list of log records for each transaction, speeding up traversal during the Undo phase.",
-      B: "TRUE — `TransID` identifies which transaction generated the log record, enabling active transaction tracking.",
-      C: "TRUE — The record type field identifies whether the entry represents an update, commit, abort, or compensation action.",
-      D: "TRUE — Update log records store both Redo data (after-images to reapply) and Undo data (before-images to roll back)."
+      A: "TRUE — Only simple, atomic attributes are stored in the resulting relational table.",
+      B: "TRUE — Composite attributes are expanded into their atomic components to satisfy 1NF.",
+      C: "TRUE — Derived attributes are omitted from storage to avoid stale values and update overhead.",
+      D: "FALSE — Age changes every year and is derived from `dob`, making it unsuitable for storage or as a Primary Key."
     }
   },
   {
     id: 203,
     module: "Module 5: Deadlock-Free Protocols, WAL Crash Recovery & ER Schema Mapping",
-    question: "Consider mapping an ISA inheritance hierarchy (Generalization) with Superclass `Person(pid, name)` and Subclasses `Employee(salary)` and `Customer(credit_rating)`. Which relational schema mapping strategies are valid?",
+    question: "Which of the following statements about Weak Entities in ER Modeling and Schema Mapping are TRUE?",
     options: {
-      A: "Map Superclass and Subclasses to separate tables: `Person(pid, name)`, `Employee(pid, salary)`, `Customer(pid, credit_rating)`.",
-      B: "Map only Subclasses to tables: `Employee(pid, name, salary)` and `Customer(pid, name, credit_rating)`.",
-      C: "Collapse into a single table with a type discriminator: `AllPersons(pid, name, salary, credit_rating, person_type)`.",
-      D: "Ignore subclasses and drop attributes `salary` and `credit_rating` entirely."
+      A: "A Weak Entity does not have enough attributes of its own to form a Primary Key and depends on an Identifying Strong Entity (owner).",
+      B: "A Weak Entity has a Partial Key (Discriminator), denoted with a dashed underline in ER diagrams, that distinguishes weak entities belonging to the same owner.",
+      C: "When mapped to a relational table, the Primary Key of a Weak Entity is the composite key `{Owner_Primary_Key, Discriminator}`.",
+      D: "Weak Entities can exist independently in the database even if their Identifying Strong Entity is deleted."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — This standard mapping creates a base table for the superclass and child tables with foreign keys linking back to `Person(pid)`.",
-      B: "TRUE — If specialization is total and disjoint, common attributes can be pushed down into subclass tables without a separate superclass table.",
-      C: "TRUE — Collapsing into a single wide table avoids joins, using a type column and accepting NULLs for non-applicable subclass fields.",
-      D: "FALSE — Discarding subclass-specific attributes loses domain data and is not a valid schema mapping technique."
+      A: "TRUE — Weak entities have existence and identification dependency on an owner strong entity.",
+      B: "TRUE — The discriminator (e.g., `payment_no` or `step_no`) uniquely identifies siblings under the same parent.",
+      C: "TRUE — Combining the owner's PK (as an FK) with the discriminator forms a globally unique Primary Key.",
+      D: "FALSE — Deleting the owner strong entity must cascade-delete its dependent weak entities."
     }
   },
   {
     id: 204,
     module: "Module 5: Deadlock-Free Protocols, WAL Crash Recovery & ER Schema Mapping",
-    question: "Which of the following statements regarding the Write-Ahead Logging buffer flush mechanism are TRUE?",
+    question: "Consider the Storage Hierarchy in Database Recovery Systems. Which statements accurately distinguish Volatile, Non-Volatile, and Stable Storage?",
     options: {
-      A: "Log records are held in a volatile log buffer in memory before being flushed to stable disk storage.",
-      B: "A group commit flushes the log records of multiple concurrent committing transactions in a single sequential disk I/O.",
-      C: "The log buffer must be flushed whenever a transaction commits under the WAL protocol.",
-      D: "Flushing the log buffer requires seeking randomly across data disk blocks."
+      A: "Volatile Storage (Main Memory / RAM, cache) loses its contents immediately upon a power failure or system crash.",
+      B: "Non-Volatile Storage (magnetic HDDs, SSDs) survives power outages, though it remains vulnerable to physical head crashes or media corruption.",
+      C: "Stable Storage is an idealized storage abstraction that survives all failures, approximated in practice by replicating WAL logs across independent disks (RAID) or remote sites.",
+      D: "Write-Ahead Log (WAL) records are kept exclusively in Volatile RAM and never written to Stable Storage."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Log entries are written to an in-memory log buffer first and periodically flushed to persistent storage in batches.",
-      B: "TRUE — Group commits batch log flushes for multiple concurrent committing transactions into one sequential write, improving I/O throughput.",
-      C: "TRUE — To guarantee durability, a transaction cannot complete its commit until its corresponding log records are flushed from the log buffer to disk.",
-      D: "FALSE — WAL logs are append-only structures written sequentially to disk, avoiding random head seeks across table data blocks."
+      A: "TRUE — RAM is fast but volatile across power losses.",
+      B: "TRUE — Disk drives persist data across reboots but can suffer physical media failure.",
+      C: "TRUE — Redundant replication across independent non-volatile devices implements Stable Storage.",
+      D: "FALSE — WAL records MUST be flushed to Stable Storage before commit or dirty page eviction."
     }
   },
   {
@@ -3705,19 +3720,19 @@ window.QUES_DATA = [
   {
     id: 207,
     module: "Module 5: Deadlock-Free Protocols, WAL Crash Recovery & ER Schema Mapping",
-    question: "Which of the following statements about the Dirty Page Table (DPT) in ARIES are TRUE?",
+    question: "In the Validation-Based (Optimistic) Concurrency Protocol, each transaction `T_i` is associated with three timestamps: `Start(T_i)`, `Validation(T_i)`, and `Finish(T_i)`. Which validation condition allows `T_j` to pass validation against an earlier committed/validating transaction `T_i` (`TS(T_i) < TS(T_j)`)?",
     options: {
-      A: "It contains an entry for every dirty page currently resident in the buffer pool.",
-      B: "Each entry in the DPT associates a `PageID` with a `RecLSN`.",
-      C: "When a dirty page is flushed to disk, its entry is removed from the DPT.",
-      D: "The DPT is stored permanently on disk in the primary database file header."
+      A: "`Finish(T_i) < Start(T_j)`: `T_i` completely finished writing to the database before `T_j` even started reading.",
+      B: "`Start(T_j) < Finish(T_i) < Validation(T_j)`, AND the set of data items written by `T_i` (`WriteSet(T_i)`) does NOT intersect the set of data items read by `T_j` (`ReadSet(T_j)`).",
+      C: "Transactions are ordered by their `Validation(T_i)` timestamp (which serves as `TS(T_i)`).",
+      D: "`T_j` always passes validation even if `T_i` modified every single data item that `T_j` read during `T_i`'s write phase."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — The DPT tracks all pages in the buffer pool that have been modified in memory but not yet written to disk.",
-      B: "TRUE — Each DPT entry pairs a `PageID` with the `RecLSN` of the earliest log record that dirtied the page since its last flush.",
-      C: "TRUE — Once a page's updates are persisted to disk, the page is clean, and its entry is removed from the DPT.",
-      D: "FALSE — The DPT is a transient in-memory structure maintained by the buffer manager and reconstructed during the Analysis Phase of recovery."
+      A: "TRUE — Non-overlapping execution (`Finish(T_i) < Start(T_j)`) is trivially serial.",
+      B: "TRUE — If `T_i` finishes before `T_j` validates and `WriteSet(T_i) ∩ ReadSet(T_j) = ∅`, `T_j` never read stale data overwritten by `T_i`.",
+      C: "TRUE — The validation timestamp defines the transaction's serial order.",
+      D: "FALSE — Overlapping `WriteSet(T_i)` and `ReadSet(T_j)` while `T_j` was active indicates `T_j` read stale values, forcing `T_j` to fail validation and abort."
     }
   },
   {
@@ -3795,37 +3810,37 @@ window.QUES_DATA = [
   {
     id: 212,
     module: "Module 5: Deadlock-Free Protocols, WAL Crash Recovery & ER Schema Mapping",
-    question: "What is the effect of executing an `ABORT` operation for an active transaction during normal database operation?",
+    question: "Consider a Write-Ahead Log trace:\n`<T₁, start>; <T₁, X, 100, 250>; <T₂, start>; <T₂, Y, 400, 300>; <T₁, commit>; CRASH`\nWhen crash recovery completes (Forward Redo followed by Backward Undo), what are the final consistent values of `X` and `Y`?",
     options: {
-      A: "The DBMS reads the transaction's log records in reverse order using `PrevLSN` links.",
-      B: "It applies undo before-images to restore original data values on modified pages.",
-      C: "It writes Compensation Log Records (CLRs) for each undone modification.",
-      D: "It immediately deletes all base tables modified by the transaction."
+      A: "`X = 250` (restored/kept via REDO using `V₂ = 250` because `T₁` committed before the crash).",
+      B: "`Y = 400` (replayed temporarily as `300` during Forward Redo, then rolled back to `V₁ = 400` during Backward Undo because `T₂` never committed).",
+      C: "`X = 100` and `Y = 300`.",
+      D: "The `Undo-List` at the end of the Forward Redo scan is `{T₂}`."
     },
-    correct: ["A", "B", "C"],
+    correct: ["A", "B", "D"],
     explanations: {
-      A: "TRUE — The abort handler follows the transaction's `PrevLSN` backward chain to locate its log records in reverse chronological order.",
-      B: "TRUE — The handler uses the logged before-images to reverse updates and restore data pages to their pre-transaction values.",
-      C: "TRUE — CLRs are written during rollback to log each compensation step, preserving progress if a crash occurs during abort processing.",
-      D: "FALSE — Aborting a transaction rolls back modified data rows; it does not drop or delete underlying base tables."
+      A: "TRUE — `T₁` logged `<T₁, commit>`, so its update `X = 250` is durable.",
+      B: "TRUE — `T₂` was still active at the crash (`Undo-List = {T₂}`), so Phase 2 undoes `Y` back to its old value `V₁ = 400`.",
+      C: "FALSE — This reverses the committed and uncommitted outcomes.",
+      D: "TRUE — `T₁` was removed from `Undo-List` upon `<T₁, commit>`, leaving `{T₂}`."
     }
   },
   {
     id: 213,
     module: "Module 5: Deadlock-Free Protocols, WAL Crash Recovery & ER Schema Mapping",
-    question: "Which of the following statements regarding the Transaction Table (TT) in ARIES are TRUE?",
+    question: "Which of the following ER-to-Relational Schema Mapping rules are ALWAYS required to preserve First Normal Form (1NF) and prevent redundancy?",
     options: {
-      A: "It tracks all transactions that are currently active in the system.",
-      B: "Each entry records the `TransID`, transaction status (`Running`, `Committing`, `Aborting`), and `LastLSN`.",
-      C: "When a transaction successfully commits and flushes its commit log record, it is removed from the TT.",
-      D: "The TT is stored in a permanent relational table on disk."
+      A: "Every Multivalued Attribute (double oval) must be mapped to a separate table with composite Primary Key `{Entity_PK, Attribute_Value}`.",
+      B: "Every Many-to-Many (`M:N`) Relationship must be mapped to a separate Junction Table containing the Primary Keys of both entities as Foreign Keys.",
+      C: "Every Derived Attribute (dashed oval) should be omitted from physical storage and calculated dynamically in queries/views.",
+      D: "Every `1:N` relationship must be mapped by creating three separate junction tables."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — The Transaction Table is an in-memory tracking structure that maintains state for all currently running transactions.",
-      B: "TRUE — Each entry tracks the transaction identifier, execution status, and the LSN of its most recently generated log record (`LastLSN`).",
-      C: "TRUE — Once a transaction finishes committing or aborting, its work is complete and its entry is removed from the active Transaction Table.",
-      D: "FALSE — The TT is an internal in-memory structure maintained by the transaction manager; it is not a user-facing relational table on disk."
+      A: "TRUE — Separate child tables allow arbitrary numbers of values per entity without violating 1NF atomicity.",
+      B: "TRUE — Junction tables decompose `M:N` associations cleanly without duplicating entity attributes.",
+      C: "TRUE — Computing derived attributes on demand prevents stale stored values.",
+      D: "FALSE — A `1:N` relationship requires zero junction tables; the `1`-side PK is simply added as an FK in the `N`-side table."
     }
   },
   {
@@ -3849,19 +3864,19 @@ window.QUES_DATA = [
   {
     id: 215,
     module: "Module 5: Deadlock-Free Protocols, WAL Crash Recovery & ER Schema Mapping",
-    question: "Which of the following statements about `UndoNextLSN` stored inside a Compensation Log Record (CLR) are TRUE?",
+    question: "Which of the following statements about `Logical Logging` vs. `Physical Logging` and Idempotency in crash recovery are TRUE?",
     options: {
-      A: "It points to the next log record of the transaction that remains to be undone.",
-      B: "It allows the Undo Phase to skip over log records that were already undone during a previous rollback.",
-      C: "It points to the end of the log to terminate recovery.",
-      D: "It prevents cascading rollbacks of compensation operations."
+      A: "Physical log records `<T_i, X, V₁, V₂>` record exact before-images (`V₁`) and after-images (`V₂`), making Redo and Undo operations idempotent (applying them multiple times yields the exact same state).",
+      B: "Writing a Compensation Log Record (CLR) during Undo ensures that if a second crash occurs during recovery, already-undone updates are not repeated.",
+      C: "Write-Ahead Logging requires that log records are flushed to Stable Storage BEFORE the corresponding modified data blocks are written to Non-Volatile disk.",
+      D: "If a transaction crashes before writing `<T_i, commit>` to Stable Storage, its updates must be rolled back to preserve Atomicity."
     },
-    correct: ["A", "B", "D"],
+    correct: ["A", "B", "C", "D"],
     explanations: {
-      A: "TRUE — `UndoNextLSN` stores the `PrevLSN` of the update record being compensated, pointing directly to the next log record requiring undo.",
-      B: "TRUE — If a crash occurs during rollback, replaying the CLR uses `UndoNextLSN` to resume undoing remaining work without re-compensating already-undone actions.",
-      C: "FALSE — `UndoNextLSN` points backward to earlier uncompensated records for that transaction, not forward to the end of the log.",
-      D: "TRUE — By design, CLR actions are not undone, preventing recursive cascades of compensation operations during recovery."
+      A: "TRUE — Value-based logging (`V₁`, `V₂`) is naturally idempotent across repeated crash restarts.",
+      B: "TRUE — CLRs record completed undo steps so recovery resumes cleanly after nested crashes.",
+      C: "TRUE — The WAL rule guarantees undo/redo information is persisted before disk pages change.",
+      D: "TRUE — Uncommitted transactions are rolled back in Phase 2 to enforce all-or-nothing Atomicity."
     }
   },
   {
@@ -3885,37 +3900,37 @@ window.QUES_DATA = [
   {
     id: 217,
     module: "Module 5: Deadlock-Free Protocols, WAL Crash Recovery & ER Schema Mapping",
-    question: "Which of the following statements about the STEAL buffer management policy are TRUE?",
+    question: "Consider an ER diagram with `Instructor(ID, name, salary)` and `Department(dept_name, building, budget)` connected by a `1:N` relationship `Member` (1 Department has N Instructors, and every Instructor must belong to a Department — Total Participation). Which schema design is best?",
     options: {
-      A: "It complicates crash recovery because disk pages can contain uncommitted, invalid changes.",
-      B: "It requires the recovery engine to implement an Undo mechanism.",
-      C: "It simplifies buffer management by allowing the buffer pool to evict any unpinned page when space is needed.",
-      D: "It eliminates the need for write-ahead logging."
+      A: "Include `dept_name` as a `NOT NULL` Foreign Key column inside the `Instructor` table: `Instructor(ID PK, name, salary, dept_name FK NOT NULL)`.",
+      B: "Enforcing `NOT NULL` on `Instructor.dept_name` captures the Total Participation constraint of `Instructor` in `Member`.",
+      C: "Add `instructor_id` as a column inside `Department`.",
+      D: "Create a separate `Member` junction table even though the relationship is `1:N`."
     },
-    correct: ["A", "B", "C"],
+    correct: ["A", "B"],
     explanations: {
-      A: "TRUE — STEAL allows uncommitted updates to reach disk pages, meaning disk storage can contain dirty states that require recovery after a crash.",
-      B: "TRUE — Because uncommitted data can be written to disk, the recovery engine must implement Undo logic using before-images to roll back failed transactions.",
-      C: "TRUE — STEAL gives the buffer manager flexibility to evict any unpinned frame when memory is full, avoiding transaction stalls.",
-      D: "FALSE — STEAL relies directly on WAL logging to record before-images so that evicted uncommitted pages can be safely undone."
+      A: "TRUE — Placing the `1`-side PK (`dept_name`) inside the `N`-side table (`Instructor`) is the standard `1:N` mapping.",
+      B: "TRUE — `NOT NULL` ensures every instructor tuple references a valid department.",
+      C: "FALSE — A single department has many instructors, so a single `instructor_id` column in `Department` cannot hold them.",
+      D: "FALSE — Extra junction tables are unnecessary for `1:N` relationships."
     }
   },
   {
     id: 218,
     module: "Module 5: Deadlock-Free Protocols, WAL Crash Recovery & ER Schema Mapping",
-    question: "Which of the following statements about the FORCE buffer management policy are TRUE?",
+    question: "Compare the Timestamp Ordering Protocol and Two-Phase Locking (2PL). Which statements are TRUE?",
     options: {
-      A: "It requires every dirty page updated by a transaction to be written to disk before the transaction commits.",
-      B: "It eliminates the need to redo updates of committed transactions during crash recovery.",
-      C: "It results in poor transaction throughput due to frequent random disk writes at commit time.",
-      D: "It is the standard buffer management policy used in high-performance enterprise DBMSs."
+      A: "Timestamp Ordering is completely deadlock-free because transactions never wait on locks; conflicting transactions immediately abort and restart.",
+      B: "2PL can suffer from deadlocks when transactions acquire locks in conflicting orders, whereas Timestamp Ordering can suffer from starvation/cascading rollbacks if a long transaction repeatedly conflicts with younger transactions.",
+      C: "In Timestamp Ordering, the equivalent serial schedule order is fixed upfront by startup timestamps `TS(T_i)`, whereas in 2PL the serial order is determined dynamically by Lock Points.",
+      D: "Timestamp Ordering allows dirty reads and never rolls back any transaction."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Under the FORCE policy, all pages modified by a committing transaction must be flushed from the buffer pool to non-volatile disk before the commit completes.",
-      B: "TRUE — Because all updates of committed transactions are guaranteed to be on disk prior to commit, the recovery manager never needs to replay committed changes during Redo.",
-      C: "TRUE — Forcing random data pages to disk at every commit introduces heavy synchronous disk I/O bottlenecks, severely degrading OLTP throughput.",
-      D: "FALSE — High-performance enterprise DBMSs (such as PostgreSQL, Oracle, and SQL Server) use the NO-FORCE policy paired with Write-Ahead Logging to turn random data writes into fast sequential log appends."
+      A: "TRUE — Immediate abort on timestamp conflict prevents circular waits and deadlocks.",
+      B: "TRUE — Each protocol trades lock waiting/deadlocks against timestamp-induced restarts.",
+      C: "TRUE — Startup timestamps predetermine serial order in TS protocols, while lock points determine order in 2PL.",
+      D: "FALSE — Timestamp ordering frequently rolls back transactions whenever `TS(T_i)` violates `R-timestamp` or `W-timestamp`."
     }
   },
   {
@@ -3954,7 +3969,6 @@ window.QUES_DATA = [
       D: "TRUE — Because `Milestone`'s full Primary Key is `(PID, Step_No)` and `Course`'s Primary Key is `(CID)`, the junction table for their M:N relationship takes all three attributes `(PID, Step_No, CID)` as its composite Primary Key."
     }
   },
-
   // ==================== MODULE 6: DISTRIBUTED DATABASES, FRAGMENTATION & TWO-PHASE COMMIT (2PC) (Q221–Q250) ====================
   {
     id: 221,
@@ -4087,17 +4101,17 @@ window.QUES_DATA = [
     module: "Module 6: Distributed Databases, Fragmentation & Two-Phase Commit (2PC)",
     question: "Why is the standard Two-Phase Commit (2PC) protocol classified as a Blocking Protocol?",
     options: {
-      A: "If the Coordinator crashes after participants have logged `<ready T>` and before broadcasting `<commit T>` or `<abort T>`, participants cannot resolve T until the Coordinator recovers.",
-      B: "While blocked in the `<ready T>` in-doubt state, participants must continue holding write locks on T's data items, stalling other concurrent transactions.",
-      C: "If a participant crashes before receiving `prepare T`, the Coordinator blocks forever without ever aborting T.",
-      D: "Three-Phase Commit (3PC) resolves this blocking issue under fail-stop assumptions by introducing a pre-commit phase."
+      A: "If the Coordinator `C_i` crashes after participant sites have logged `<ready T>` and before broadcasting `<commit T>` or `<abort T>`, surviving participants cannot resolve `T` until `C_i` recovers.",
+      B: "While blocked in the `<ready T>` in-doubt state, participants must continue holding locks `L` on `T`'s data items, stalling other conflicting transactions at those sites.",
+      C: "If a participant site crashes BEFORE responding to `prepare T`, the Coordinator blocks forever without ever aborting `T`.",
+      D: "Logging `<ready T, L>` at the participant allows it to reacquire locks `L` on reboot and continue processing unrelated non-conflicting transactions while `T` remains in-doubt."
     },
     correct: ["A", "B", "D"],
     explanations: {
       A: "TRUE — When all surviving participants hold `<ready T>`, they cannot tell whether the crashed Coordinator logged `<commit T>` or `<abort T>` before failing, forcing them to block.",
-      B: "TRUE — To preserve Isolation for in-doubt transaction T, participants must hold T's locks until the outcome is known, blocking conflicting local transactions.",
-      C: "FALSE — If a participant fails to respond to `prepare T` within a timeout, the Coordinator does not block—it safely decides `<abort T>` and broadcasts `abort T`.",
-      D: "TRUE — 3PC adds a Pre-Commit phase so surviving participants can safely reach a consensus decision if the Coordinator crashes without network partitions."
+      B: "TRUE — To preserve Isolation for in-doubt transaction `T`, participants must retain `T`'s locks until the Coordinator's outcome is known.",
+      C: "FALSE — If a participant fails to reply to `prepare T` within a timeout, the Coordinator does not block—it decides `<abort T>` and broadcasts `abort T`.",
+      D: "TRUE — Recording lock metadata `L` in `<ready T, L>` lets a rebooting participant isolate `T` without halting the entire local database."
     }
   },
   {
@@ -4139,73 +4153,73 @@ window.QUES_DATA = [
   {
     id: 231,
     module: "Module 6: Distributed Databases, Fragmentation & Two-Phase Commit (2PC)",
-    question: "How does the Three-Phase Commit (3PC) protocol eliminate the blocking problem of 2PC under fail-stop site crashes?",
+    question: "Which of the following four Distributed Failure Types must a Distributed DBMS handle to preserve Global ACID properties?",
     options: {
-      A: "It splits Phase 2 into a Pre-Commit phase and a Do-Commit phase so no site transitions directly from Ready to Committed.",
-      B: "If a new Coordinator elects itself after a Coordinator crash and sees at least one site in Pre-Commit, it knows all sites voted Yes and safely commits T.",
-      C: "If no site is in Pre-Commit, the new Coordinator safely aborts T because no site could have committed yet.",
-      D: "3PC remains completely non-blocking and immune to split-brain divergence even during arbitrary network partitions."
+      A: "Site Failure (crash of a participant server or the transaction coordinator node).",
+      B: "Message Loss (packets dropped or corrupted in transit over the network).",
+      C: "Communication Link Failure (breakage of a network link between two sites).",
+      D: "Network Partition (split of the network into two or more isolated sub-networks that cannot communicate with each other)."
     },
-    correct: ["A", "B", "C"],
+    correct: ["A", "B", "C", "D"],
     explanations: {
-      A: "TRUE — Introducing the intermediate Pre-Commit state removes the ambiguity between Ready and Committed.",
-      B: "TRUE — A site enters Pre-Commit only after the Coordinator received `ready T` from every participant, guaranteeing unanimous agreement.",
-      C: "TRUE — Because no participant can enter Committed without first passing through Pre-Commit, absence of Pre-Commit across surviving sites guarantees no site committed.",
-      D: "FALSE — Under a network partition separating Pre-Commit sites from Ready sites, 3PC can still block or risk divergence—consistent with the CAP theorem."
+      A: "TRUE — Individual nodes can crash and reboot at any phase of a distributed transaction.",
+      B: "TRUE — Protocols must tolerate lost votes or lost decision messages via timeouts and retransmissions.",
+      C: "TRUE — Link outages prevent direct point-to-point coordination.",
+      D: "TRUE — Network partitions isolate subsets of sites, creating ambiguity between node crashes and network splits."
     }
   },
   {
     id: 232,
     module: "Module 6: Distributed Databases, Fragmentation & Two-Phase Commit (2PC)",
-    question: "[Numerical — Distributed Join Shipping Cost] Relation R at Site 1 has size 400 MB, and relation S at Site 2 has size 100 MB. A query at Site 3 (the result site) requests R ⋈ S. Which of the following distributed join execution strategies are valid?",
+    question: "Compare Hybrid (Mixed) Fragmentation with pure Horizontal and Vertical Fragmentation in a Distributed DBMS:",
     options: {
-      A: "Ship R (400 MB) and S (100 MB) directly to Site 3 (500 MB total transfer) and compute R ⋈ S at Site 3.",
-      B: "Ship S (100 MB) to Site 1, compute R ⋈ S at Site 1, and ship the join result to Site 3.",
-      C: "Ship R (400 MB) to Site 2, compute R ⋈ S at Site 2, and ship the join result to Site 3.",
-      D: "Use a Semi-Join Reduction (`R ⋉ Π_key(S)`) before shipping matching tuples to minimize network transfer volume."
+      A: "Hybrid Fragmentation applies horizontal selection (`σ`) and vertical projection (`Π`) successively (e.g., horizontally partitioning rows by region, then vertically splitting sensitive columns from public columns).",
+      B: "Reconstructing the global relation from Hybrid Fragments requires both Natural Join (`⋈`, to recombine vertical attributes via the Primary Key) and Set Union (`∪`, to recombine horizontal row subsets).",
+      C: "Every vertical component in Hybrid Fragmentation must retain the Primary Key (or tuple identifier) to guarantee a lossless join.",
+      D: "Hybrid Fragmentation is illegal in relational Distributed DBMSs because `σ` and `Π` cannot be composed."
     },
-    correct: ["A", "B", "C", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Centralizing both relations at the query origin Site 3 is valid when intermediate join selectivity is very high.",
-      B: "TRUE — Shipping the smaller relation S (100 MB) to Site 1 avoids moving 400 MB of R across the network.",
-      C: "TRUE — Shipping R to Site 2 is also a valid execution plan (though more expensive if |R| > |S|).",
-      D: "TRUE — Semi-join reduction ships only distinct join keys first to filter out non-matching tuples prior to transferring full rows."
+      A: "TRUE — Hybrid fragmentation nests horizontal and vertical partitioning to match regional and departmental access patterns.",
+      B: "TRUE — Vertical fragments are joined with `⋈` and horizontal partitions are combined with `∪`.",
+      C: "TRUE — Retaining the Primary Key preserves tuple identity across vertical slices.",
+      D: "FALSE — Selection and projection compose naturally in relational algebra."
     }
   },
   {
     id: 233,
     module: "Module 6: Distributed Databases, Fragmentation & Two-Phase Commit (2PC)",
-    question: "[Numerical — Semi-Join Reduction Cost Calculation] Relation `Orders(Order_ID, Cust_ID, Amount)` resides at Site 1 with total size 1,000 KB (10,000 tuples × 100 bytes). Relation `VIP_Customers(Cust_ID, Tier)` resides at Site 2 with 500 tuples, where each `Cust_ID` is 8 bytes. Only 200 tuples in `Orders` match `VIP_Customers`. Compare shipping all of `Orders` to Site 2 versus Semi-Join Reduction (`Orders ⋉ VIP_Customers`):",
+    question: "Consider a global relation `Account(acc_no PK, branch_city, balance)` fragmented horizontally into `Acc_Delhi = σ_{branch_city='Delhi'}(Account)` at Site 1 and `Acc_Mumbai = σ_{branch_city='Mumbai'}(Account)` at Site 2 (assuming all accounts are in Delhi or Mumbai). Which statements are TRUE?",
     options: {
-      A: "Shipping full `Orders` to Site 2 requires transferring 1,000 KB (1,000,000 bytes).",
-      B: "Semi-Join Step 1 ships `Π_{Cust_ID}(VIP_Customers)` from Site 2 to Site 1, costing 500 × 8 = 4,000 bytes (4 KB).",
-      C: "Semi-Join Step 2 ships only the 200 matching `Orders` tuples from Site 1 to Site 2, costing 200 × 100 = 20,000 bytes (20 KB), for a total transfer of 24 KB.",
-      D: "Semi-Join Reduction saves 1,000 KB − 24 KB = 976 KB (97.6%) of network traffic compared to shipping full `Orders`."
+      A: "The global relation is losslessly reconstructed via `Account = Acc_Delhi ∪ Acc_Mumbai`.",
+      B: "Because the selection predicates `branch_city = 'Delhi'` and `branch_city = 'Mumbai'` are mutually exclusive, the fragments are disjoint (zero duplicate tuples).",
+      C: "Under Fragmentation Transparency, an application runs `SELECT SUM(balance) FROM Account;` without knowing that `Acc_Delhi` and `Acc_Mumbai` exist on separate servers.",
+      D: "Reconstructing `Account` requires computing `Acc_Delhi ⋈ Acc_Mumbai`."
     },
-    correct: ["A", "B", "C", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Transferring all 10,000 rows of `Orders` at 100 bytes each consumes 1,000,000 bytes (1,000 KB).",
-      B: "TRUE — Projecting the 500 join keys (8 bytes each) requires only 4,000 bytes (4 KB) over the network.",
-      C: "TRUE — Filtering `Orders` at Site 1 reduces the payload to 200 × 100 = 20,000 bytes (20 KB), making total transfer 4 KB + 20 KB = 24 KB.",
-      D: "TRUE — Because join selectivity is low (2%), Semi-Join Reduction eliminates 97.6% of network transfer cost."
+      A: "TRUE — Horizontal fragments have identical schemas and are combined via Set Union (`∪`).",
+      B: "TRUE — Disjoint selection predicates ensure every tuple resides in exactly one fragment.",
+      C: "TRUE — Fragmentation transparency hides horizontal/vertical partitioning from user queries.",
+      D: "FALSE — Joining two disjoint horizontal fragments on `acc_no` would produce an empty set (`0` rows)."
     }
   },
   {
     id: 234,
     module: "Module 6: Distributed Databases, Fragmentation & Two-Phase Commit (2PC)",
-    question: "Under what formal cost condition is a Semi-Join Reduction (R at Site 1, S at Site 2, joined on attribute A) strictly cheaper in network bytes transferred than shipping full relation R to Site 2?",
+    question: "Which of the following statements accurately explain the trade-offs of Data Replication in a Distributed DBMS?",
     options: {
-      A: "Size(Π_A(S)) + Size(R ⋉ S) < Size(R)",
-      B: "When join selectivity is low, so most tuples in R do not match any tuple in S.",
-      C: "When Size(Π_A(S)) is much smaller than the non-join attributes of R.",
-      D: "When 100% of tuples in R match tuples in S and S has millions of distinct keys."
+      A: "Availability: If one site crashes, users can continue reading data from surviving replica sites.",
+      B: "Increased Parallelism & Reduced Latency: Multiple sites can serve read queries locally in parallel without cross-network transfers.",
+      C: "Increased Update Overhead: Every `INSERT`, `UPDATE`, or `DELETE` must be propagated to all replicas to prevent stale, inconsistent copies.",
+      D: "Replication reduces total disk storage usage across the cluster compared to storing a single un-replicated copy."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — This is the exact network communication cost inequality for Semi-Join Reduction (Key Transfer + Filtered R Transfer < Full R Transfer).",
-      B: "TRUE — Low join selectivity causes Size(R ⋉ S) to be a small fraction of Size(R).",
-      C: "TRUE — Compact join keys (Π_A(S)) make the initial projection transfer negligible compared to wide full tuples of R.",
-      D: "FALSE — If 100% of R matches S, Size(R ⋉ S) = Size(R), so adding Size(Π_A(S)) makes Semi-Join more expensive than shipping R directly."
+      A: "TRUE — Redundant copies eliminate single points of failure for read operations.",
+      B: "TRUE — Local replicas eliminate wide-area network round-trips for reads and enable parallel query execution.",
+      C: "TRUE — Keeping `N` replicas synchronized increases write latency and network/concurrency coordination cost.",
+      D: "FALSE — Storing `N` copies multiplies total storage footprint by `N`."
     }
   },
   {
@@ -4229,37 +4243,37 @@ window.QUES_DATA = [
   {
     id: 236,
     module: "Module 6: Distributed Databases, Fragmentation & Two-Phase Commit (2PC)",
-    question: "Under the Read-One, Write-All (ROWA) replica control protocol:",
+    question: "Which of the following statements distinguish Fragmentation Transparency, Replication Transparency, and Location Transparency?",
     options: {
-      A: "A read operation can be satisfied by reading any single available replica (typically the nearest local copy).",
-      B: "A write operation must lock and update every replica across all sites before committing.",
-      C: "If even a single replica site crashes or becomes unreachable, write operations cannot proceed under strict synchronous ROWA.",
-      D: "ROWA maximizes write availability during network partitions."
+      A: "Fragmentation Transparency allows users to query global tables without knowing whether or how tables are split horizontally or vertically.",
+      B: "Replication Transparency shields users from knowing how many copies of a relation exist or which physical replica serves their query.",
+      C: "Location Transparency hides the physical network site or IP address where a data fragment or replica is stored.",
+      D: "With full transparency, moving a fragment from Site 1 to Site 2 requires rewriting all client SQL queries."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Because all replicas are kept synchronously identical on writes, reading any single copy yields the latest committed value.",
-      B: "TRUE — Synchronous ROWA updates all N replicas atomically via 2PC before acknowledging commit.",
-      C: "TRUE — Requiring N/N replicas for writes means any single node outage blocks all write transactions.",
-      D: "FALSE — ROWA optimizes read latency and read availability at the expense of fragile write availability."
+      A: "TRUE — Users write queries against the unified logical schema rather than fragment names.",
+      B: "TRUE — Replica selection and synchronization are managed internally by the DDBMS.",
+      C: "TRUE — Physical site locations are abstracted away from applications.",
+      D: "FALSE — Location transparency ensures physical data migration across sites requires zero SQL changes."
     }
   },
   {
     id: 237,
     module: "Module 6: Distributed Databases, Fragmentation & Two-Phase Commit (2PC)",
-    question: "[Numerical — Quorum Consensus Calculation] A distributed database replicates a critical account table across N = 7 sites using Gifford's Quorum Consensus protocol. Let V_R be the Read Quorum and V_W be the Write Quorum. Which of the following (V_R, V_W) configurations guarantee strict serializable consistency (preventing both stale reads and split-brain concurrent writes)?",
+    question: "In the Two-Phase Commit (2PC) protocol, what exact sequence of log records and messages occurs when ALL participant sites (`S₁, S₂, S₃`) vote to commit transaction `T`?",
     options: {
-      A: "`V_R = 4, V_W = 4` (since 4 + 4 = 8 > 7 and 2 × 4 = 8 > 7)",
-      B: "`V_R = 3, V_W = 5` (since 3 + 5 = 8 > 7 and 2 × 5 = 10 > 7)",
-      C: "`V_R = 5, V_W = 3` (since 5 + 3 = 8 > 7 and 2 × 3 = 6 ≤ 7)",
-      D: "`V_R = 2, V_W = 5` (since 2 + 5 = 7 ≤ 7)"
+      A: "Phase 1: Coordinator `C_i` writes `<prepare T>` to its log and sends `prepare T` to `S₁, S₂, S₃`.",
+      B: "Phase 1: Each participant flushes local `T` logs, writes `<ready T>` to its stable log, and replies `ready T` to `C_i`.",
+      C: "Phase 2: Upon receiving `ready T` from all 3 sites, `C_i` writes `<commit T>` to its stable log and broadcasts `commit T` to `S₁, S₂, S₃`.",
+      D: "Phase 2: Each participant receives `commit T`, writes `<commit T>` to its local log, releases locks, and sends an acknowledgment (`ack T`) to `C_i`."
     },
-    correct: ["A", "B"],
+    correct: ["A", "B", "C", "D"],
     explanations: {
-      A: "TRUE — Both quorum invariants hold: V_R + V_W = 8 > N (7) (every read quorum overlaps every write quorum by at least 1 replica) and 2 × V_W = 8 > N (7) (two concurrent writes cannot both reach quorum).",
-      B: "TRUE — Both invariants hold: 3 + 5 = 8 > 7 and 2 × 5 = 10 > 7, favoring faster reads (3 sites) with stronger write quorums (5 sites).",
-      C: "FALSE — 2 × V_W = 6 ≤ 7 violates the write-write overlap rule; two partitioned groups of 3 sites each could commit conflicting writes simultaneously.",
-      D: "FALSE — V_R + V_W = 7 is not strictly greater than N = 7; a read quorum of 2 sites could miss all 5 sites updated by the latest write, returning stale data."
+      A: "TRUE — Phase 1 begins with the Coordinator logging `<prepare T>` and polling all participants.",
+      B: "TRUE — Participants persist `<ready T>` before sending their `ready T` vote.",
+      C: "TRUE — Flushing `<commit T>` at the Coordinator is the binding commit point of `T`.",
+      D: "TRUE — Participants commit locally, release locks, and acknowledge completion so `C_i` can write `<end T>`."
     }
   },
   {
@@ -4283,37 +4297,37 @@ window.QUES_DATA = [
   {
     id: 239,
     module: "Module 6: Distributed Databases, Fragmentation & Two-Phase Commit (2PC)",
-    question: "Which of the following statements accurately describe a Primary-Copy distributed replication scheme?",
+    question: "In Two-Phase Commit (2PC), why MUST a participant site `S_k` write `<ready T>` to non-volatile stable storage BEFORE sending the `ready T` message to Coordinator `C_i`?",
     options: {
-      A: "Each replicated data item or fragment has one designated Primary Site responsible for coordinating all updates to that item.",
-      B: "All transactions updating the data item must acquire locks and apply writes at the Primary Site first, which then propagates updates to secondary replicas.",
-      C: "Primary-Copy simplifies distributed concurrency control by centralizing lock management for each data item at its Primary Site.",
-      D: "If the Primary Site crashes, secondary replicas can never be promoted even with a consensus election protocol."
+      A: "Because once `S_k` sends `ready T`, the Coordinator may decide `<commit T>` globally; if `S_k` crashes immediately afterward, it must still have the redo logs and `<ready T>` on disk to commit `T` upon reboot.",
+      B: "If `<ready T>` were only in volatile RAM and `S_k` crashed after sending `ready T`, `S_k` would reboot with no memory of voting `ready T` and might wrongly abort `T` while other sites committed—violating Global Atomicity.",
+      C: "Writing `<ready T>` to stable storage commits `T` immediately so `S_k` can release all write locks before Phase 2 even starts.",
+      D: "Writing `<ready T>` is purely optional and skipped whenever the network is fast."
     },
-    correct: ["A", "B", "C"],
+    correct: ["A", "B"],
     explanations: {
-      A: "TRUE — Designating a single Primary Copy per item avoids distributed multi-master lock deadlocks across replicas.",
-      B: "TRUE — Writes route to the Primary Site, which serializes updates and replicates them synchronously or asynchronously to backup sites.",
-      C: "TRUE — Lock requests for an item only need to visit its Primary Site rather than locking every replica globally.",
-      D: "FALSE — Modern replicated systems use failover/election mechanisms to promote an up-to-date secondary replica to become the new Primary Site."
+      A: "TRUE — Persisting redo logs and `<ready T>` guarantees `S_k` can fulfill its commit promise across crashes.",
+      B: "TRUE — Losing the `<ready T>` state in a crash after voting yes would cause a split-brain atomicity violation.",
+      C: "FALSE — `<ready T>` places `T` in an in-doubt state; locks must remain held until Phase 2's `<commit T>` or `<abort T>` arrives.",
+      D: "FALSE — Force-writing `<ready T>` is mandatory for 2PC correctness."
     }
   },
   {
     id: 240,
     module: "Module 6: Distributed Databases, Fragmentation & Two-Phase Commit (2PC)",
-    question: "[Numerical — Distributed Global Deadlock Detection] Site 1 runs transactions T₁ and T₂ with local Wait-For edge T₁ → T₂ (since T₁ waits for a lock held by T₂ at Site 1). Site 2 runs T₁ and T₂ with local Wait-For edge T₂ → T₁ (since T₂ waits for a lock held by T₁ at Site 2). Which of the following statements are TRUE?",
+    question: "In Two-Phase Commit (2PC), suppose participant site `S₂` encounters a local integrity violation during Phase 1 and decides to vote against `T`. What happens?",
     options: {
-      A: "Neither Site 1's local Wait-For Graph nor Site 2's local Wait-For Graph contains a cycle on its own.",
-      B: "Merging the local graphs into a Global Wait-For Graph reveals a distributed deadlock cycle T₁ → T₂ → T₁.",
-      C: "Centralized Global Wait-For Graph construction or Edge-Chasing (Path-Pushing) probe algorithms can detect this distributed deadlock.",
-      D: "Because both local Wait-For Graphs are acyclic, T₁ and T₂ will complete without deadlocking."
+      A: "`S₂` writes `<no T>` (or `<abort T>`) to its local stable log and sends `abort T` to Coordinator `C_i`.",
+      B: "`S₂` can immediately undo its local changes for `T` without waiting for Phase 2 because unanimous `ready T` consent is now impossible.",
+      C: "Upon receiving `abort T` from `S₂`, Coordinator `C_i` writes `<abort T>` to its log and broadcasts `abort T` to all other participants (`S₁, S₃`).",
+      D: "Coordinator `C_i` ignores `S₂`'s `abort T` vote if `S₁` and `S₃` both voted `ready T`."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Site 1 has only T₁ → T₂ (1 edge, acyclic) and Site 2 has only T₂ → T₁ (1 edge, acyclic).",
-      B: "TRUE — Combining edges across both sites forms T₁ → T₂ → T₁, meaning neither transaction can ever proceed.",
-      C: "TRUE — Distributed deadlock detectors either aggregate local graphs at a central coordinator or forward probe messages (`Probe(T₁, T₁, T₂)`) across sites until a probe returns to its initiator.",
-      D: "FALSE — Local acyclicity does not guarantee global acyclicity in distributed locking systems."
+      A: "TRUE — `S₂` logs `<no T>` and reports `abort T` to the Coordinator.",
+      B: "TRUE — Because 2PC requires 100% unanimous `ready T` votes, a `no` voter knows `T` can never commit globally.",
+      C: "TRUE — The Coordinator logs `<abort T>` and instructs all prepared participants to roll back `T`.",
+      D: "FALSE — 2PC is a unanimous consensus protocol, not a majority vote."
     }
   },
   {
@@ -4391,19 +4405,19 @@ window.QUES_DATA = [
   {
     id: 245,
     module: "Module 6: Distributed Databases, Fragmentation & Two-Phase Commit (2PC)",
-    question: "[Numerical — Horizontal Partition Pruning] A global table `Transactions(Txn_ID, Region, Amount)` is horizontally fragmented across 4 regional data centers:\n• `Frag_North = σ_{Region = 'North'}(Transactions)` (Site 1, 250,000 rows)\n• `Frag_South = σ_{Region = 'South'}(Transactions)` (Site 2, 300,000 rows)\n• `Frag_East = σ_{Region = 'East'}(Transactions)` (Site 3, 200,000 rows)\n• `Frag_West = σ_{Region = 'West'}(Transactions)` (Site 4, 250,000 rows)\n\nA user executes: `SELECT SUM(Amount) FROM Transactions WHERE Region = 'East' AND Amount > 5000;`\nWhich statements are TRUE?",
+    question: "How does a participant site `S_k` resolve an In-Doubt transaction `T` (`<ready T>` logged, neither `<commit T>` nor `<abort T>` present) after rebooting when the Coordinator `C_i` is temporarily unreachable?",
     options: {
-      A: "Through Fragmentation Transparency, the user writes the query against `Transactions` without naming `Frag_East` or Site 3.",
-      B: "The distributed query optimizer applies Partition Pruning, routing the query exclusively to Site 3 (200,000 rows) and skipping Sites 1, 2, and 4 (800,000 rows).",
-      C: "If `WHERE Region = 'East'` were omitted, the DDBMS would execute `SUM(Amount)` in parallel across all 4 sites and sum the 4 partial aggregates at the coordinator.",
-      D: "Horizontal fragmentation prevents parallel query execution across sites."
+      A: "`S_k` can query peer participant sites (`S_j`) participating in `T`; if any peer has already received `<commit T>` or `<abort T>` from `C_i`, `S_k` safely adopts that exact same decision.",
+      B: "If ALL reachable peer participants are also in the `<ready T>` in-doubt state (none has `<commit T>` or `<abort T>`), all sites must remain blocked until `C_i` recovers.",
+      C: "If `S_k` logged `<ready T, L>` (including the list of write locks `L`), `S_k` reacquires locks `L` on reboot so other local transactions not touching `L` can execute immediately while `T` waits.",
+      D: "`S_k` can unilaterally commit `T` after waiting 5 seconds without contacting `C_i` or any peers."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Fragmentation transparency hides the underlying fragment names and site locations from the SQL query.",
-      B: "TRUE — Because `Region = 'East'` is disjoint from `'North'`, `'South'`, and `'West'`, the optimizer prunes Sites 1, 2, and 4, eliminating 80% of row scans.",
-      C: "TRUE — Decomposing `SUM` into parallel local `SUM` queries at each site followed by a final `SUM` of partial results minimizes network transfer (4 numbers instead of 1,000,000 rows).",
-      D: "FALSE — Horizontal fragmentation actively enables intra-query parallelism by allowing independent sites to scan disjoint partitions concurrently."
+      A: "TRUE — Cooperative termination allows an in-doubt site to learn the Coordinator's decision from any peer that already received Phase 2.",
+      B: "TRUE — If every surviving site holds only `<ready T>`, the Coordinator's decision is unknown (the 2PC Blocking Problem).",
+      C: "TRUE — Reacquiring only `T`'s specific write locks `L` prevents global server stalls during blocking.",
+      D: "FALSE — Unilaterally committing while the Coordinator may have aborted `T` violates Global Atomicity."
     }
   },
   {
@@ -4427,73 +4441,73 @@ window.QUES_DATA = [
   {
     id: 247,
     module: "Module 6: Distributed Databases, Fragmentation & Two-Phase Commit (2PC)",
-    question: "Consider the Edge-Chasing (Path-Pushing) algorithm for distributed deadlock detection:",
+    question: "Which of the following statements correctly compare Centralized DBMSs and Distributed DBMSs (DDBMS)?",
     options: {
-      A: "When transaction T_i at Site 1 waits for T_j (whose subtransaction is waiting at Site 2), Site 1 sends a probe message `Probe(T_i, T_i, T_j)` to Site 2.",
-      B: "Each receiving site forwards the probe along its local Wait-For edges (`T_j → T_k` forwards `Probe(T_i, T_j, T_k)`).",
-      C: "If a probe message returns to its original initiator T_i, a global deadlock cycle has been detected.",
-      D: "Edge-chasing eliminates the need to maintain a single centralized Global Wait-For Graph."
+      A: "A Centralized DBMS stores the entire database on a single computer system, whereas a DDBMS distributes data across multiple networked sites.",
+      B: "A DDBMS improves reliability and availability because failure of a single site does not necessarily bring down the entire system.",
+      C: "A DDBMS enables faster local query access and parallel processing across multiple nodes.",
+      D: "Distributed transaction coordination and query processing are simpler and have zero network latency compared to single-node systems."
     },
-    correct: ["A", "B", "C", "D"],
+    correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Probes carry `(initiator, sender, receiver)` along inter-site wait dependencies.",
-      B: "TRUE — Forwarding probes transitively along local Wait-For edges traces distributed wait paths across sites.",
-      C: "TRUE — Receiving a probe whose initiator matches the current waiting transaction proves a closed directed cycle exists.",
-      D: "TRUE — Edge-chasing distributes deadlock detection across participating nodes without a central bottleneck."
+      A: "TRUE — Multi-site distribution over a network defines a DDBMS.",
+      B: "TRUE — Replication and independent site operation increase fault tolerance.",
+      C: "TRUE — Data locality and inter-site parallelism boost read throughput.",
+      D: "FALSE — Distributed coordination (such as 2PC) and network communication add substantial complexity and latency."
     }
   },
   {
     id: 248,
     module: "Module 6: Distributed Databases, Fragmentation & Two-Phase Commit (2PC)",
-    question: "Which three fundamental system properties are governed by the CAP Theorem in distributed database systems?",
+    question: "Consider a global relation `R(A, B, C, D)` where `A` is the Primary Key. Which of the following represent VALID Vertical Fragmentations of `R`?",
     options: {
-      A: "Consistency (every read receives the most recent write or an error—linearizability).",
-      B: "Availability (every non-failing node returns a non-error response for every request).",
-      C: "Partition Tolerance (the system continues operating despite arbitrary message loss or network splits between nodes).",
-      D: "Atomicity (all-or-nothing local disk page writes)."
+      A: "`R₁ = Π_{A, B}(R)` and `R₂ = Π_{A, C, D}(R)`",
+      B: "`R₁ = Π_{A, B, C}(R)` and `R₂ = Π_{A, D}(R)`",
+      C: "`R₁ = Π_{A, B}(R)` and `R₂ = Π_{C, D}(R)` (omitting `A` from `R₂`)",
+      D: "`R₁ = σ_{B > 10}(R)` and `R₂ = σ_{B <= 10}(R)`"
     },
-    correct: ["A", "B", "C"],
+    correct: ["A", "B"],
     explanations: {
-      A: "TRUE — C in CAP stands for Consistency (single-copy linearizability across nodes).",
-      B: "TRUE — A in CAP stands for Availability (every active node responds without timing out or refusing requests).",
-      C: "TRUE — P in CAP stands for Partition Tolerance (continued operation across network splits).",
-      D: "FALSE — Atomicity is an ACID transactional property, not one of the three CAP theorem guarantees."
+      A: "TRUE — Both vertical fragments retain Primary Key `A`, and `R₁ ⋈ R₂` losslessly reconstructs `R(A, B, C, D)`.",
+      B: "TRUE — Every attribute of `R` is covered, and shared Primary Key `A` guarantees a lossless Natural Join.",
+      C: "FALSE — Omitting `A` from `R₂` leaves zero common attributes, causing `R₁ ⋈ R₂` to degenerate into a lossy Cartesian product.",
+      D: "FALSE — Using selection (`σ`) partitions rows horizontally, which is Horizontal Fragmentation, not Vertical Fragmentation."
     }
   },
   {
     id: 249,
     module: "Module 6: Distributed Databases, Fragmentation & Two-Phase Commit (2PC)",
-    question: "According to the CAP Theorem, when a Network Partition (P) splits a distributed database cluster into two isolated sub-networks:",
+    question: "Which of the following statements about Local Transaction Managers (TM) and Transaction Coordinators (TC) in a DDBMS are TRUE?",
     options: {
-      A: "The distributed system must trade off between Consistency (CP) and Availability (AP).",
-      B: "A CP system preserves consistency by rejecting or blocking writes on the minority/partitioned side until the partition heals.",
-      C: "An AP system remains available by accepting writes on both sides of the partition, requiring conflict resolution once connectivity returns.",
-      D: "A distributed system can simultaneously guarantee 100% linearizable Consistency, 100% Availability, and Partition Tolerance during an active network split."
+      A: "Each site runs a Local Transaction Manager (TM) responsible for maintaining local WAL logs, executing local subtransactions, and performing local `redo/undo` recovery.",
+      B: "Each site runs a Transaction Coordinator (TC) responsible for initiating global transactions originating at that site, splitting them into subtransactions, and running 2PC.",
+      C: "A single global transaction touching fragments at Site 1, Site 2, and Site 3 is coordinated by one TC (at the originating site) communicating with the TMs at all participating sites.",
+      D: "Local TMs commit their subtransactions independently without ever communicating with the TC."
     },
     correct: ["A", "B", "C"],
     explanations: {
-      A: "TRUE — Because network partitions (P) are unavoidable in distributed networks, systems must choose CP or AP during a partition event.",
-      B: "TRUE — CP systems (such as strict 2PC/quorum stores) sacrifice availability on isolated nodes to prevent divergent writes.",
-      C: "TRUE — AP systems prioritize availability and eventual consistency, resolving conflicting updates afterward.",
-      D: "FALSE — Brewer's CAP Theorem proves that no distributed system can simultaneously guarantee C, A, and P during a network partition."
+      A: "TRUE — The TM manages local ACID execution and recovery at its site.",
+      B: "TRUE — The TC orchestrates distributed execution and Two-Phase Commit across sites.",
+      C: "TRUE — One TC drives Phase 1 and Phase 2 of 2PC across all participating TMs.",
+      D: "FALSE — Independent commits without 2PC coordination would break Global Atomicity."
     }
   },
   {
     id: 250,
     module: "Module 6: Distributed Databases, Fragmentation & Two-Phase Commit (2PC)",
-    question: "Consider the Presumed Abort optimization to the Two-Phase Commit (2PC) protocol:",
+    question: "Consider the complete lifecycle of a Two-Phase Commit (2PC) transaction `T` at Coordinator `C_i` and Participant `S_k`. Which statements are TRUE?",
     options: {
-      A: "If a recovering Coordinator finds no log record for a queried transaction T, it presumes T aborted and instructs the participant to abort T.",
-      B: "In the abort case, the Coordinator does not need to force-write `<abort T>` to stable storage before sending `abort T`, and participants do not need to send final ACK messages.",
-      C: "Presumed Abort reduces disk force-writes and network messages for aborted transactions while preserving full Global Atomicity.",
-      D: "Presumed Abort also eliminates the need to force-write `<commit T>` to stable storage when committing transactions."
+      A: "Before sending `prepare T` messages in Phase 1, `C_i` writes `<prepare T>` to its stable log.",
+      B: "If all participants reply `ready T`, `C_i` writes `<commit T>` to its stable log (the exact commit point) and broadcasts `commit T`.",
+      C: "Once all participants acknowledge executing `commit T` (or `abort T`), `C_i` writes `<end T>` to its log to mark completion.",
+      D: "If `C_i` crashes after writing `<commit T>` and before writing `<end T>`, upon reboot `C_i` re-sends `commit T` to participants until all acknowledgments are received."
     },
-    correct: ["A", "B", "C"],
+    correct: ["A", "B", "C", "D"],
     explanations: {
-      A: "TRUE — Treating missing transaction state as an implicit abort allows the Coordinator to forget aborted transactions immediately.",
-      B: "TRUE — Because an unlogged transaction defaults to abort on Coordinator recovery, neither forced `<abort T>` flushes nor Phase 2 abort ACKs are required.",
-      C: "TRUE — Presumed Abort significantly lowers I/O and message overhead for read-only and aborted transactions without compromising correctness.",
-      D: "FALSE — `<commit T>` must still be force-written to stable storage at the Coordinator so a crash never causes a committed transaction to be presumed aborted."
+      A: "TRUE — Logging `<prepare T>` persists the participant list for crash recovery.",
+      B: "TRUE — Flushing `<commit T>` commits the distributed transaction globally.",
+      C: "TRUE — `<end T>` closes the 2PC protocol once all participant ACKs arrive.",
+      D: "TRUE — Without `<end T>`, `C_i` retransmits `commit T` upon reboot to ensure every participant finishes committing."
     }
   }
 ];
