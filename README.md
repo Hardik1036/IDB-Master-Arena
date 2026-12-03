@@ -62,7 +62,7 @@ Because this is a pure static web app with zero build dependencies, open `index.
 python -m http.server 8080
 ```
 
-Then visit `http://localhost:8080`.
+Then visit `https://idb-mastery-arena.hardiknopany.workers.dev/`.
 
 ### Deploy to GitHub Pages
 1. Push the repository to GitHub (`main` or `master` branch).
