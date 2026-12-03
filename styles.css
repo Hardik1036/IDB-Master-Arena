@@ -1488,8 +1488,11 @@ pre.code-block {
   width: 100%;
   max-width: 780px;
   max-height: 88vh;
+  max-height: 88dvh;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
   padding: 24px;
   animation: fadeSlideUp 0.24s var(--ease-spring);
 }
@@ -1532,6 +1535,10 @@ pre.code-block {
 
 .leaderboard-table-wrap {
   overflow-y: auto;
+  overflow-x: auto;
+  flex: 1;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
   border: 1px solid var(--border-slate);
   border-radius: 12px;
   margin-bottom: 16px;
@@ -1541,6 +1548,10 @@ pre.code-block {
   width: 100%;
   border-collapse: collapse;
   font-size: 13.5px;
+}
+
+.lb-player-name {
+  word-break: break-word;
 }
 
 .leaderboard-table th {
@@ -1609,7 +1620,7 @@ pre.code-block {
 .modal-footer,
 .confirm-actions {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   gap: 10px;
 }
@@ -1999,5 +2010,78 @@ pre.code-block {
   }
   .question-card {
     padding: 20px 16px;
+  }
+  .modal-backdrop {
+    padding: 10px;
+  }
+  .modal-dialog {
+    padding: 16px;
+    max-height: 92vh;
+    max-height: 92dvh;
+  }
+  .leaderboard-note {
+    font-size: 12.5px;
+    margin-bottom: 10px;
+  }
+  .leaderboard-table-wrap {
+    border: none;
+    overflow-x: visible;
+    margin-bottom: 12px;
+  }
+  .leaderboard-table,
+  .leaderboard-table tbody {
+    display: block;
+    width: 100%;
+  }
+  .leaderboard-table thead {
+    display: none;
+  }
+  .leaderboard-table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border-slate);
+    border-radius: 12px;
+    background: var(--bg-surface);
+  }
+  .leaderboard-table tr:last-child {
+    margin-bottom: 0;
+  }
+  .leaderboard-table td {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0;
+    border-bottom: none;
+    font-size: 13px;
+    min-width: 0;
+  }
+  .leaderboard-table td::before {
+    content: attr(data-label);
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+  }
+  .leaderboard-table td.lb-rank,
+  .leaderboard-table td.lb-player {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .leaderboard-table td.lb-rank::before,
+  .leaderboard-table td.lb-player::before {
+    display: none;
+  }
+  .leaderboard-table td.lb-player {
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border-slate);
+    font-size: 14.5px;
+    font-weight: 700;
   }
 }

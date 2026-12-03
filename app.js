@@ -1,12 +1,12 @@
 /**
  * IDB Mastery Arena — Core Application Logic
- * Game state machine, Fisher-Yates 50-question sampler, All-or-Nothing MSQ grading,
- * staggered explanation renderer, live timer, and localStorage leaderboard.
+ * Game state machine, Fisher-Yates 25-question sampler, All-or-Nothing MSQ grading,
+ * staggered explanation renderer, live timer, and leaderboard integration.
  */
 (function () {
   "use strict";
 
-  const EXAM_QUESTION_COUNT = 50;
+  const EXAM_QUESTION_COUNT = 25;
   const DRILL_QUESTION_COUNT = 20;
   const MARKS_PER_QUESTION = 2;
   const LEADERBOARD_KEY = "idb_mastery_arena_leaderboard_v1";
@@ -141,7 +141,6 @@
     leaderboardTable: document.getElementById("leaderboard-table"),
     closeLeaderboardBtn: document.getElementById("close-leaderboard-btn"),
     modalCloseFooterBtn: document.getElementById("modal-close-footer-btn"),
-    clearLeaderboardBtn: document.getElementById("clear-leaderboard-btn"),
 
     confirmModal: document.getElementById("confirm-modal"),
     confirmTitle: document.getElementById("confirm-title"),
@@ -337,7 +336,7 @@
     state.diagScope = "session";
 
     if (dom.hudModePill) {
-      dom.hudModePill.textContent = isDrill ? "Practice Drill • Unranked" : "Official 50-MSQ Exam";
+      dom.hudModePill.textContent = isDrill ? "Practice Drill • Unranked" : "Official 25-MSQ Exam";
       dom.hudModePill.classList.toggle("is-drill", Boolean(isDrill));
     }
 
@@ -1204,6 +1203,7 @@
   // ==================== LEADERBOARD PERSISTENCE (D1 + LOCAL FALLBACK) ====================
   function sortLeaderboard(list) {
     return list.slice().sort((a, b) => {
+      if (b.percentage !== a.percentage) return b.percentage - a.percentage;
       if (b.score !== a.score) return b.score - a.score;
       return a.timeSeconds - b.timeSeconds;
     });
@@ -1266,27 +1266,11 @@
     saveLocalLeaderboardEntry(entry);
   }
 
-  async function clearAllLeaderboardEntries() {
-    if (isApiAvailable()) {
-      try {
-        await fetch("/api/leaderboard", { method: "DELETE" });
-      } catch (_) {
-        // Ignore network error and clear local fallback too
-      }
-    }
-    try {
-      localStorage.removeItem(LEADERBOARD_KEY);
-    } catch (_) {
-      // Ignore
-    }
-  }
-
   async function openLeaderboard() {
     dom.leaderboardTbody.innerHTML = "";
     dom.leaderboardTable.hidden = true;
     dom.leaderboardEmpty.hidden = false;
     dom.leaderboardEmpty.innerHTML = "<p>Loading leaderboard...</p>";
-    dom.clearLeaderboardBtn.disabled = true;
 
     dom.leaderboardModal.hidden = false;
     dom.leaderboardModal.setAttribute("aria-hidden", "false");
@@ -1298,13 +1282,11 @@
       dom.leaderboardEmpty.hidden = false;
       dom.leaderboardEmpty.innerHTML =
         "<p>No completed exams yet. Be the first to set a benchmark in the IDB Mastery Arena!</p>";
-      dom.clearLeaderboardBtn.disabled = true;
       return;
     }
 
     dom.leaderboardTable.hidden = false;
     dom.leaderboardEmpty.hidden = true;
-    dom.clearLeaderboardBtn.disabled = false;
 
     list.forEach((row, index) => {
       const rank = index + 1;
@@ -1314,12 +1296,12 @@
 
       const rankClass = rank <= 3 ? `rank-badge rank-${rank}` : "rank-badge";
       tr.innerHTML = `
-        <td><span class="${rankClass}">#${rank}</span></td>
-        <td>${escapeHtml(row.playerName)}${isLatest ? '<span class="latest-tag">Latest</span>' : ""}</td>
-        <td class="mono"><strong>${row.score}</strong> / ${row.maxScore}</td>
-        <td class="mono">${row.percentage}%</td>
-        <td class="mono">${escapeHtml(row.formattedTime)}</td>
-        <td>${escapeHtml(row.date || "—")}</td>
+        <td class="lb-rank" data-label="Rank"><span class="${rankClass}">#${rank}</span></td>
+        <td class="lb-player" data-label="Player"><span class="lb-player-name">${escapeHtml(row.playerName)}</span>${isLatest ? '<span class="latest-tag">Latest</span>' : ""}</td>
+        <td class="mono" data-label="Score"><strong>${row.score}</strong> / ${row.maxScore}</td>
+        <td class="mono" data-label="Accuracy">${row.percentage}%</td>
+        <td class="mono" data-label="Time">${escapeHtml(row.formattedTime)}</td>
+        <td data-label="Date">${escapeHtml(row.date || "—")}</td>
       `;
       dom.leaderboardTbody.appendChild(tr);
     });
@@ -1464,18 +1446,6 @@
 
     dom.leaderboardModal.addEventListener("click", (e) => {
       if (e.target === dom.leaderboardModal) closeLeaderboard();
-    });
-
-    dom.clearLeaderboardBtn.addEventListener("click", () => {
-      openConfirm(
-        "Clear Leaderboard?",
-        "This will permanently erase all saved player scores from the leaderboard database.",
-        async () => {
-          await clearAllLeaderboardEntries();
-          state.latestRunId = null;
-          await openLeaderboard();
-        }
-      );
     });
 
     // Confirm modal buttons

@@ -84,7 +84,7 @@ async function handleGetLeaderboard(env) {
        date,
        created_at AS createdAt
      FROM leaderboard
-     ORDER BY score DESC, time_seconds ASC, created_at ASC
+     ORDER BY percentage DESC, score DESC, time_seconds ASC, created_at ASC
      LIMIT 100`
   ).all();
 
@@ -125,17 +125,6 @@ async function handlePostLeaderboard(request, env) {
   return jsonResponse({ entry: e }, 201);
 }
 
-async function handleDeleteLeaderboard(env) {
-  const result = await env.DB.prepare("DELETE FROM leaderboard").run();
-  console.log(
-    JSON.stringify({
-      message: "leaderboard cleared",
-      changes: result?.meta?.changes ?? 0
-    })
-  );
-  return jsonResponse({ cleared: true });
-}
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -151,9 +140,6 @@ export default {
         }
         if (request.method === "POST") {
           return await handlePostLeaderboard(request, env);
-        }
-        if (request.method === "DELETE") {
-          return await handleDeleteLeaderboard(env);
         }
         return jsonResponse({ error: "Method not allowed." }, 405);
       }

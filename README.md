@@ -16,8 +16,8 @@ An interactive, static Multiple-Select Question (MSQ) exam simulator and 6-modul
 - `index.html` — Semantic layout for the landing hero, player entry card, 6-module quick-revision hub, active exam arena HUD, end-of-exam scorecard, and persistent leaderboard modal.
 - `styles.css` — Soft-solid tactile UI design system (`#F5F6FA` canvas, `#FFFFFF` cards, `#4F46E5` royal indigo accents, `Plus Jakarta Sans` / `Inter` / `JetBrains Mono` typography, smooth CSS grid-row expandable drawers, and staggered explanation reveal animations).
 - `ques_data.js` — Dedicated question bank exporting `window.QUES_DATA`.
-- `app.js` — Game state machine, Fisher-Yates random 50-question sampler, strict all-or-nothing MSQ grading engine, live `MM:SS` timer, animated option-by-option breakdown renderer, module accuracy analytics, and Cloudflare D1 leaderboard integration (with `localStorage` fallback for offline `file://` usage).
-- `src/worker.js` — Cloudflare Worker serving `/api/leaderboard` (`GET`, `POST`, `DELETE`) backed by D1 and serving static assets.
+- `app.js` — Game state machine, Fisher-Yates random 25-question sampler, strict all-or-nothing MSQ grading engine, live `MM:SS` timer, animated option-by-option breakdown renderer, weak-module diagnostic analyzer, and Cloudflare D1 leaderboard integration (with `localStorage` fallback for offline `file://` usage).
+- `src/worker.js` — Cloudflare Worker serving `/api/leaderboard` (`GET`, `POST`) backed by D1 and serving static assets.
 - `migrations/0001_create_leaderboard.sql` — SQL schema creating the `leaderboard` table and ranking index.
 - `wrangler.jsonc` & `.assetsignore` — Cloudflare Workers + Static Assets + D1 binding configuration.
 - `README.md` — Course syllabus overview, scoring rules, and deployment guide.
@@ -43,13 +43,13 @@ An interactive, static Multiple-Select Question (MSQ) exam simulator and 6-modul
 
 ## Scoring & Gameplay Rules
 
-- **Sample Size:** Each session randomly draws **50 MSQs** via Fisher-Yates shuffle from `window.QUES_DATA`.
+- **Sample Size:** Each session randomly draws **25 MSQs** via Fisher-Yates shuffle from `window.QUES_DATA`.
 - **All-or-Nothing MSQ Grading:**
   - **+2 Marks** if and only if **all** correct options and **zero** incorrect options are selected.
   - **0 Marks** for partial matches, incorrect selections, or skipped questions.
-  - **Maximum Score:** **100 Marks**.
+  - **Maximum Score:** **50 Marks**.
 - **Skip Policy:** Skipping immediately grades the question as `0 Marks (Skipped)`, reveals the correct options, and renders the full option-by-option analytical breakdown.
-- **Leaderboard Ranking:** Stored in `localStorage` (`idb_mastery_arena_leaderboard_v1`), sorted primarily by **highest score descending**, then **fastest completion time ascending**.
+- **Leaderboard Ranking:** Stored in the Cloudflare D1 `leaderboard` table (with `localStorage` fallback offline), sorted by **highest accuracy (%) & score descending**, then **fastest completion time ascending**.
 
 ---
 
