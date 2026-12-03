@@ -549,7 +549,8 @@ pre.code-block {
   border-color: var(--border-strong);
 }
 
-.module-card.is-open {
+.module-card.is-open,
+.traps-cheat-card.is-open {
   border-color: var(--accent-indigo-border);
 }
 
@@ -634,7 +635,8 @@ pre.code-block {
   transition: transform 0.3s var(--ease-spring);
 }
 
-.module-card.is-open .btn-more-info .chevron {
+.module-card.is-open .btn-more-info .chevron,
+.traps-cheat-card.is-open .btn-more-info .chevron {
   transform: rotate(180deg);
 }
 
@@ -650,7 +652,8 @@ pre.code-block {
     transform 0.32s var(--ease-spring);
 }
 
-.module-card.is-open .module-drawer {
+.module-card.is-open .module-drawer,
+.traps-cheat-card.is-open .module-drawer {
   grid-template-rows: 1fr;
   opacity: 1;
   transform: translateY(0);
@@ -663,7 +666,8 @@ pre.code-block {
   gap: 14px;
 }
 
-.module-card.is-open .drawer-inner {
+.module-card.is-open .drawer-inner,
+.traps-cheat-card.is-open .drawer-inner {
   padding-top: 16px;
 }
 
